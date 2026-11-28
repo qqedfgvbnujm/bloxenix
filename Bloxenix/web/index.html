@@ -1440,10 +1440,11 @@
         let currentUser = null;
 
         function showView(viewName, syncRoute = true) {
-            if (syncRoute && viewName === 'download') {
-                const targetUrl = buildDownloadPageUrl(gameId);
-                if (location.pathname !== new URL(targetUrl, location.origin).pathname) history.pushState({}, '', targetUrl);
-            } else if (syncRoute && ['home', 'shop', 'studio', 'chat', 'profile', 'more'].includes(viewName)) {
+            if (viewName === 'download') {
+                window.location.href = buildDownloadPageUrl(gameId);
+                return;
+            }
+            if (syncRoute && ['home', 'shop', 'studio', 'chat', 'profile', 'more'].includes(viewName)) {
                 if (!location.pathname.startsWith('/web')) history.pushState({}, '', '/web');
             }
             document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
