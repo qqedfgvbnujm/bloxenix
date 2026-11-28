@@ -1,31 +1,24 @@
-# Netlify deployment
+# Unified Bloxenix website
 
-Deploy both sites from the repository `qqedfgvbnujm/bloxenix`, using the `main` branch.
+Deploy one Netlify site from this repository:
 
-## 1. Download / project information site
-
-- Netlify site name: `bloxenix-download`
-- Production branch: `main`
-- Base directory: `Bloxenix/download-site`
-- Build command: leave empty
-- Publish directory: `.`
-- Config file: `Bloxenix/download-site/netlify.toml`
-- Expected address: https://bloxenix-download.netlify.app
-
-This page contains the Bloxenix overview, a link to the Android release page on GitHub, and a link to the web client.
-
-## 2. Bloxenix Web client
-
-- Netlify site name: `blocenix-web`
+- Netlify site name / primary domain: `bloxenix` / `https://bloxenix.netlify.app`
 - Production branch: `main`
 - Base directory: `Bloxenix/web`
 - Build command: leave empty
 - Publish directory: `.`
-- Config file: `Bloxenix/web/netlify.toml`
-- Expected address: https://blocenix-web.netlify.app
 
-The existing `Bloxenix/web/index.html` client is preserved; only Netlify security headers/configuration were added.
+The single site serves all public pages:
 
-## Important
+- `/` redirects to `/web`
+- `/web` is the main Bloxenix Web application
+- `/download` is the application download page
+- `/download/<GAME_ID>` opens the same download page while preserving the requested game ID
 
-The repository changes do not create or claim Netlify sites automatically. In Netlify, create/import each site from this GitHub repository and apply the settings above. The requested `.netlify.app` names must be available in the Netlify account. The Android download button points to GitHub Releases; publish a release containing the APK before announcing it as available.
+`Bloxenix/web/_redirects` contains the Netlify rewrites required for these routes. The main page reads the game ID from the `/download/<GAME_ID>` path and retains legacy `?gameId=` / `?game=` query support.
+
+## Existing Netlify sites
+
+The old download-site source is retained for compatibility, but its page forwards visitors to the unified domain. The main web page also forwards visitors arriving through `bloxenix-web.netlify.app` to the canonical `bloxenix.netlify.app` address.
+
+In Netlify, connect or rename the production site so its primary site name is `bloxenix`. Netlify site names must be available; repository changes alone cannot reserve or rename a Netlify site. Do not deploy the old `Bloxenix/download-site` folder as a separate production site.
