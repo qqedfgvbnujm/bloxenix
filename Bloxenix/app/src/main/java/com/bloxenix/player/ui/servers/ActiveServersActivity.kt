@@ -161,7 +161,7 @@ fun ActiveServersScreen(
                         onApplyFilters(
                             playerRange.start.toInt(),
                             playerRange.endInclusive.toInt(),
-                            playerRange.start.let { ageRangeHours.start.toLong() } * 60L * 60L * 1000L,
+                            ageRangeHours.start.toLong() * 60L * 60L * 1000L,
                             ageRangeHours.endInclusive.toLong() * 60L * 60L * 1000L,
                             sortDescending
                         )
