@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import com.google.gson.Gson
 import com.google.gson.JsonObject
+import com.bloxenix.player.data.firebase.FirebaseClient
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -96,7 +97,7 @@ object SupabaseClient {
         java.net.URLEncoder.encode(value, "UTF-8").replace("+", "%20")
 
     private fun parseFilterClause(clause: String): Pair<String, String>? {
-        val match = Regex("""^\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*(>=|<=|!=|=|>|<|~)\\s*(.*?)\\s*$""")
+        val match = Regex("""^\s*([A-Za-z_][A-Za-z0-9_]*)\s*(>=|<=|!=|=|>|<|~)\s*(.*?)\s*$""")
             .matchEntire(clause) ?: return null
         val column = match.groupValues[1]
         val operator = match.groupValues[2]
@@ -232,7 +233,7 @@ object SupabaseClient {
         val endpoint = getEndpoint(context)
         val apiKey = getApiKey(context)
 
-        val fullMap = dataMap.toMutableMap()
+        val fullMap = FirebaseClient.sanitizeDataMap(dataMap).toMutableMap()
         if (documentId.isNotBlank()) fullMap["id"] = documentId
 
         val jsonBody = gson.toJson(fullMap)
@@ -243,7 +244,7 @@ object SupabaseClient {
             .url(url)
             .addHeader("apikey", apiKey)
             .addHeader("Authorization", "Bearer $apiKey")
-            .addHeader("Prefer", "return=representation")
+            .addHeader("Prefer", "return=representation,resolution=merge-duplicates")
             .post(bodyReq)
 
         client.newCall(requestBuilder.build()).enqueue(object : Callback {
@@ -287,7 +288,7 @@ object SupabaseClient {
         val endpoint = getEndpoint(context)
         val apiKey = getApiKey(context)
 
-        val jsonBody = gson.toJson(dataMap)
+        val jsonBody = gson.toJson(FirebaseClient.sanitizeDataMap(dataMap))
         val bodyReq = jsonBody.toRequestBody("application/json".toMediaType())
 
         val url = "$endpoint/rest/v1/$collectionId?id=eq.${encodeQueryValue(documentId)}"
@@ -338,7 +339,12 @@ object SupabaseClient {
         val endpoint = getEndpoint(context)
         val apiKey = getApiKey(context)
 
-        val url = "$endpoint/rest/v1/$collectionId?id=eq.$documentId"
+        val safeTable = collectionId.takeIf { it.matches(Regex("[A-Za-z_][A-Za-z0-9_]*")) }
+        if (safeTable == null) {
+            handler.post { onError("Invalid Supabase table name") }
+            return
+        }
+        val url = "$endpoint/rest/v1/$safeTable?id=eq.${encodeQueryValue(documentId)}"
         val requestBuilder = Request.Builder()
             .url(url)
             .addHeader("apikey", apiKey)
@@ -367,6 +373,6 @@ object SupabaseClient {
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
-        handler.post { onSuccess() }
+        handler.post { onError("Supabase tables must be created with database migrations") }
     }
 }
