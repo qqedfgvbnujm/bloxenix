@@ -46,6 +46,7 @@
                 <data android:scheme="https" />
                 <data android:scheme="http" />
                 <data android:host="bloxenix-download.netlify.app" />
+                <data android:host="bloxenix.netlify.app" />
             </intent-filter>
         </activity>
 
@@ -200,6 +201,7 @@
                 <data android:scheme="https" />
                 <data android:scheme="http" />
                 <data android:host="bloxenix-download.netlify.app" />
+                <data android:host="bloxenix.netlify.app" />
             </intent-filter>
         </activity>
 
@@ -221,6 +223,7 @@
                 <data android:scheme="https" />
                 <data android:scheme="http" />
                 <data android:host="bloxenix-download.netlify.app" />
+                <data android:host="bloxenix.netlify.app" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
