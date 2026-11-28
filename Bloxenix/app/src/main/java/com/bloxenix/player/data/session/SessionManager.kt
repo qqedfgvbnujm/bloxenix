@@ -133,30 +133,6 @@ object SessionManager {
     ) {
         val cleanInput = identifier.trim()
 
-        if (cleanInput.equals("bloxenix", ignoreCase = true)) {
-            if (password == "R7#vL!9xQ2mK$8wT^4pZ&1nH*6cY%3jF+5uD0sA@7eG#2rX$9iB^4qN&8--BloXenix") {
-                val sysUserMap = mapOf<String, Any?>(
-                    "id" to "us000000000000000",
-                    "username" to "bloxenix",
-                    "nickname" to "Bloxenix",
-                    "password" to "R7#vL!9xQ2mK$8wT^4pZ&1nH*6cY%3jF+5uD0sA@7eG#2rX$9iB^4qN&8--BloXenix",
-                    "email" to "bloxenix@bloxenix.app",
-                    "bloxys" to 999999999L,
-                    "experience" to 100000L,
-                    "isAdmin" to true,
-                    "isModerator" to true,
-                    "isSubscribed" to true
-                )
-                FirebaseClient.createRecord(Constants.COLLECTION_USERS, sysUserMap, {}, {})
-                saveActiveUserId(context, "us000000000000000")
-                onSuccess()
-                return
-            } else {
-                onError("Incorrect password")
-                return
-            }
-        }
-
         val filter = when {
             cleanInput.contains("@") -> {
                 if (!android.util.Patterns.EMAIL_ADDRESS.matcher(cleanInput).matches()) {
