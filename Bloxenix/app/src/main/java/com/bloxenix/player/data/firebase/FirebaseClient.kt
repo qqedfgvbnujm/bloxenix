@@ -175,7 +175,16 @@ object FirebaseClient {
             com.bloxenix.player.data.DatabaseManager.getActiveDatabase(it)
         }
         if (activeDb == "Supabase") {
-            SupabaseClient.getRecordsList(com.bloxenix.player.BloxenixApp.instance, collection, onSuccess, onError)
+            SupabaseClient.getRecordsList(
+                context = com.bloxenix.player.BloxenixApp.instance,
+                collectionId = collection,
+                filter = filter,
+                sort = sort,
+                page = page,
+                perPage = perPage,
+                onSuccess = onSuccess,
+                onError = onError
+            )
             return
         }
 
