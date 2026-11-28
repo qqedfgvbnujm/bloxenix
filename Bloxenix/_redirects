@@ -1,0 +1,4 @@
+/web /web/index.html 200
+/web/* /web/index.html 200
+/download /download/index.html 200
+/download/* /download/index.html 200
