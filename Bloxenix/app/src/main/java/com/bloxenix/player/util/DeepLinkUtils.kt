@@ -7,16 +7,16 @@ import com.bloxenix.player.ui.gamedetails.GameDetailsActivity
 
 object DeepLinkUtils {
 
-    const val GAME_LINK_BASE_URL = "https://bloxenix-download.netlify.app/"
+    const val GAME_LINK_BASE_URL = "https://bloxenix.netlify.app/download/"
 
     fun buildGameLink(gameId: String): String {
-        return GAME_LINK_BASE_URL + "?gameId=" + Uri.encode(gameId)
+        return GAME_LINK_BASE_URL + Uri.encode(gameId)
     }
 
     fun parseGameIdFromUrlString(fullStr: String?): String? {
         if (fullStr.isNullOrBlank()) return null
 
-        if (fullStr.contains("bloxenix-download.netlify.app", ignoreCase = true)) {
+        if (fullStr.contains("bloxenix.netlify.app", ignoreCase = true) || fullStr.contains("bloxenix-download.netlify.app", ignoreCase = true)) {
             val idx = fullStr.indexOf("gameId=", ignoreCase = true)
             if (idx >= 0) {
                 val rest = fullStr.substring(idx + 7)
@@ -52,7 +52,7 @@ object DeepLinkUtils {
         val scheme = data.scheme?.lowercase()
         val host = data.host?.lowercase()
 
-        if (host == "bloxenix-download.netlify.app") {
+        if (host == "bloxenix.netlify.app" || host == "bloxenix-download.netlify.app") {
             val gameId = data.getQueryParameter("gameId")
             if (!gameId.isNullOrBlank()) {
                 return gameId.trim()
@@ -60,6 +60,14 @@ object DeepLinkUtils {
             val id = data.getQueryParameter("id")
             if (!id.isNullOrBlank()) {
                 return id.trim()
+            }
+            val segments = data.pathSegments
+            val downloadIndex = segments.indexOfFirst { it.equals("download", ignoreCase = true) }
+            if (downloadIndex >= 0 && downloadIndex + 1 < segments.size) {
+                val pathId = segments[downloadIndex + 1].trim()
+                if (pathId.isNotBlank() && !pathId.equals("index.html", ignoreCase = true)) {
+                    return pathId
+                }
             }
             val lastSeg = data.lastPathSegment
             if (!lastSeg.isNullOrBlank() && !lastSeg.equals("index.html", ignoreCase = true)) {
