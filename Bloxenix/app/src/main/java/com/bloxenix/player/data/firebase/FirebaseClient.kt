@@ -38,7 +38,7 @@ fun JsonObject?.safeGetAsJsonArray(key: String): List<String> {
     }
 }
 
-object FirebaseClient {
+object DatabaseClient {
 
     val okHttpClient: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
@@ -248,3 +248,7 @@ object FirebaseClient {
 
 
 }
+
+/** Backward-compatible alias; migrate call sites to DatabaseClient. */
+@Deprecated("Use DatabaseClient; Supabase is the configured backend.")
+typealias FirebaseClient = DatabaseClient
