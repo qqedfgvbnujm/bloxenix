@@ -44,32 +44,10 @@ object AdminConfirmationHelper {
         dialog.show()
     }
 
+    @Deprecated("Offline mode is disabled; the callback always receives false.")
     fun showOfflineToggleFlow(context: Context, onConfirmed: (Boolean) -> Unit) {
-        val currentState = OfflineManager.isOffline()
-        val actionName = if (currentState) "Disable Offline Mode" else "Enable Offline Mode"
-        val dialog = AppCustomDialog(
-            context = context,
-            title = actionName,
-            message = "Are you sure you want to ${if (currentState) "disable" else "enable"} Offline Mode?",
-            positiveText = "Proceed",
-            negativeText = "Cancel",
-            onPositive = {
-                showAdminCodeStep(context) {
-                    showCountdownStep(context, "Confirm Offline Mode (5s)", "Please wait 5 seconds.", 5) {
-                        showCountdownStep(context, "Final Confirmation (15s)", "Please wait 15 seconds.", 15) {
-                            val newState = !currentState
-                            OfflineManager.setOffline(newState)
-                            com.bloxenix.player.data.local.LocalOfflineStore.IS_LOCAL_STORE_ENABLED = newState
-                            onConfirmed(newState)
-                        }
-                    }
-                }
-            },
-            negativeIsPrimary = true
-        )
-        dialog.show()
+        onConfirmed(false)
     }
-
     private fun showAdminCodeStep(context: Context, onVerified: () -> Unit) {
         val input = EditText(context).apply {
             hint = "A-00000000"
