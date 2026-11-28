@@ -36,7 +36,7 @@ object LocalOfflineStore {
      * Глобальный флаг включения локального сохранения.
      * Установите в false, чтобы отключить локальный режим.
      */
-    var IS_LOCAL_STORE_ENABLED = true
+    const val IS_LOCAL_STORE_ENABLED = false
 
     private const val PREFS_NAME = "bloxenix_local_offline_db"
     private val gson = Gson()
