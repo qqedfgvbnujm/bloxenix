@@ -114,7 +114,7 @@ object SupabaseClient {
             java.net.URLEncoder.encode(value, "UTF-8").replace("+", "%20")
 
         val query = mutableListOf("select=*", "limit=${perPage.coerceIn(1, 1000)}", "offset=${(page.coerceIn(1, 1000000) - 1) * perPage.coerceIn(1, 1000)}")
-        val conditionPattern = Regex("^\s*([A-Za-z_][A-Za-z0-9_]*)\s*(>=|<=|=|~|>|<)\s*['\"]?(.*?)['\"]?\s*$")
+        val conditionPattern = Regex("""^\s*([A-Za-z_][A-Za-z0-9_]*)\s*(>=|<=|=|~|>|<)\s*['"]?(.*?)['"]?\s*$""")
         val filterParts = filter?.split("||")?.map { it.trim() }?.filter { it.isNotEmpty() } ?: emptyList()
         val conditions = mutableListOf<String>()
 
@@ -145,9 +145,9 @@ object SupabaseClient {
 
         if (conditions.size == 1) {
             val parts = conditions[0].split(".", limit = 3)
-            query.add("\${parts[0]}=\${encodeQuery(parts[1] + "." + parts[2])}")
+            query.add("${parts[0]}=${encodeQuery(parts[1] + "." + parts[2])}")
         } else if (conditions.size > 1) {
-            query.add("or=\${encodeQuery("(" + conditions.joinToString(",") + ")")}")
+            query.add("or=${encodeQuery("(" + conditions.joinToString(",") + ")")}")
         }
 
         sort?.trim()?.takeIf { it.isNotEmpty() }?.let { sortValue ->
@@ -169,7 +169,7 @@ object SupabaseClient {
                     return
                 }
             }
-            query.add("order=\${encodeQuery("$column.$direction")}")
+            query.add("order=${encodeQuery("$column.$direction")}")
         }
 
         val url = "$endpoint/rest/v1/$collectionId?${query.joinToString("&")}"
