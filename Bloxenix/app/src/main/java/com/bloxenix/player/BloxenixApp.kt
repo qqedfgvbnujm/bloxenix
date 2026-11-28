@@ -17,6 +17,9 @@ class BloxenixApp : Application() {
     override fun onCreate() {
         super.onCreate()
         try {
+            com.bloxenix.player.data.supabase.SupabaseAuthClient.restoreSession(this)
+        } catch (_: Throwable) {}
+        try {
             AppCompatDelegate.setCompatVectorFromResourcesEnabled(true)
             com.bloxenix.player.util.ThemeManager.getCachedAccentColor(this)
         } catch (_: Throwable) {}
