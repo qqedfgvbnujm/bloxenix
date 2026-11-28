@@ -36,21 +36,7 @@
                     android:layout_height="wrap_content" />
             </LinearLayout>
 
-            <Button
-                android:id="@+id/btnGroqApiKey"
-                style="@style/ButtonSecondary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/admin_settings_groq_api_key_button" />
 
-            <Button
-                android:id="@+id/btnViewReports"
-                style="@style/ButtonSecondary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="@string/admin_settings_view_reports_button" />
 
             <Button
                 android:id="@+id/btnEraseAllData"
@@ -92,28 +78,6 @@
                 android:layout_marginTop="12dp"
                 android:text="@string/admin_settings_migrate_data_button" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="12dp"
-                android:background="@color/background_secondary"
-                android:padding="12dp">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/admin_settings_offline_mode_label"
-                    android:textColor="@color/text_primary"
-                    android:textStyle="bold" />
-
-                <com.google.android.material.switchmaterial.SwitchMaterial
-                    android:id="@+id/switchOfflineMode"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
-            </LinearLayout>
 
             <!-- Show Watermark in App -->
             <LinearLayout
