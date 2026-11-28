@@ -54,13 +54,6 @@
                 android:layout_marginTop="12dp"
                 android:text="@string/admin_settings_test_connections_button" />
 
-            <Button
-                android:id="@+id/btnDatabaseProvider"
-                style="@style/ButtonSecondary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="@string/admin_settings_db_provider_button" />
 
             <Button
                 android:id="@+id/btnAiProvider"
@@ -70,13 +63,6 @@
                 android:layout_marginTop="12dp"
                 android:text="@string/admin_settings_ai_provider_button" />
 
-            <Button
-                android:id="@+id/btnMigrateData"
-                style="@style/ButtonSecondary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="@string/admin_settings_migrate_data_button" />
 
 
             <!-- Show Watermark in App -->
