@@ -2134,15 +2134,6 @@
             }
         }
 
-        function toggleVersions(platform) {
-            const list = document.getElementById(`versions-${platform}`);
-            const chevron = document.getElementById(`chevron-${platform}`);
-            if (!list) return;
-            const opening = list.style.display === 'none' || !list.style.display;
-            list.style.display = opening ? 'flex' : 'none';
-            if (chevron) chevron.className = opening ? 'fa-solid fa-chevron-up' : 'fa-solid fa-chevron-down';
-        }
-
         function triggerAppDownload(platform, version) {
             const url = DOWNLOADS[platform]?.[version];
             if (!RELEASED || !url) {
