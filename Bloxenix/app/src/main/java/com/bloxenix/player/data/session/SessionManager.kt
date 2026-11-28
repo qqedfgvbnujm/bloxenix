@@ -31,7 +31,7 @@ object SessionManager {
             spec.clearPassword()
         }
         val encoder = Base64.getUrlEncoder().withoutPadding()
-        return "pbkdf2_sha256\$PASSWORD_ITERATIONS\$" + encoder.encodeToString(salt) + "\$" + encoder.encodeToString(hash)
+        return "pbkdf2_sha256\\${PASSWORD_ITERATIONS}\\$" + encoder.encodeToString(salt) + "\\$" + encoder.encodeToString(hash)
     }
 
     private fun verifyPassword(password: String, stored: String): Boolean {
@@ -195,7 +195,7 @@ object SessionManager {
                 val first = items.firstOrNull()
                 if (first != null) {
                     val storedPassword = first.get("password")?.asString ?: ""
-                    val passwordMatches = if (storedPassword.startsWith("pbkdf2_sha256$")) {
+                    val passwordMatches = if (storedPassword.startsWith("pbkdf2_sha256\\$")) {
                         verifyPassword(password, storedPassword)
                     } else {
                         // One-time migration for existing local test accounts with legacy plaintext passwords.
@@ -212,7 +212,7 @@ object SessionManager {
                         val updates = mutableMapOf<String, Any?>(
                             "lastActiveAt" to System.currentTimeMillis()
                         )
-                        if (!storedPassword.startsWith("pbkdf2_sha256$")) {
+                        if (!storedPassword.startsWith("pbkdf2_sha256\\$")) {
                             updates["password"] = hashPassword(password)
                             updates["passwordConfirm"] = null
                         }
