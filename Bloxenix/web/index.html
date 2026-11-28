@@ -2094,7 +2094,7 @@
             }
             launchCleanup = cleanup;
 
-            const url = buildDownloadPageUrl(gameId);
+            const url = `bloxenix://game/${encodeURIComponent(gameId)}`;
             if (/Android/i.test(navigator.userAgent)) {
                 window.location.href = url;
             } else {
