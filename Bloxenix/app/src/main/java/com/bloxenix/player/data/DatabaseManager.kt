@@ -94,7 +94,7 @@ object DatabaseManager {
         SupabaseClient.getRecord(
             context = context,
             collectionId = Constants.COLLECTION_SYSTEM,
-            documentId = "app_config",
+            documentId = "current_db_provider",
             onSuccess = { doc -> applySystemConfigJson(context, doc, onLoaded) },
             onError = { mainHandler.post { onLoaded?.invoke("Supabase") } }
         )
@@ -167,7 +167,7 @@ object DatabaseManager {
         }
 
         val config = mutableMapOf<String, Any?>(
-            "id" to "app_config",
+            "id" to "current_db_provider",
             "activeAiProvider" to currentAi,
             "wm_enabled" to currentWatermarkEnabled,
             "wm_text" to currentWatermarkText,
@@ -182,17 +182,17 @@ object DatabaseManager {
         SupabaseClient.getRecord(
             context,
             Constants.COLLECTION_SYSTEM,
-            "app_config",
+            "current_db_provider",
             onSuccess = {
                 SupabaseClient.updateRecord(
-                    context, Constants.COLLECTION_SYSTEM, "app_config", config,
+                    context, Constants.COLLECTION_SYSTEM, "current_db_provider", config,
                     onSuccess = { mainHandler.post { onComplete(true) } },
                     onError = { mainHandler.post { onComplete(false) } }
                 )
             },
             onError = {
                 SupabaseClient.createRecord(
-                    context, Constants.COLLECTION_SYSTEM, "app_config", config,
+                    context, Constants.COLLECTION_SYSTEM, "current_db_provider", config,
                     onSuccess = { mainHandler.post { onComplete(true) } },
                     onError = { mainHandler.post { onComplete(false) } }
                 )
