@@ -13,3 +13,7 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Generated build outputs for all Gradle modules
+**/build/
+**/.gradle/
