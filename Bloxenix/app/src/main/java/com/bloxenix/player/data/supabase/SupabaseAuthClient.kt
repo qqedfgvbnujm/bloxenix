@@ -12,6 +12,14 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import java.io.IOException
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import android.util.Base64
+import java.security.KeyStore
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
 
 /**
  * Minimal Supabase GoTrue client.
@@ -24,17 +32,84 @@ object SupabaseAuthClient {
         val userId: String,
         val accessToken: String,
         val refreshToken: String,
-        val expiresIn: Long
+        val expiresIn: Long,
+        val expiresAtMillis: Long = System.currentTimeMillis() + expiresIn.coerceAtLeast(0L) * 1000L
     )
 
     private val http = OkHttpClient()
     private val main = Handler(Looper.getMainLooper())
     private val jsonMediaType = "application/json; charset=utf-8".toMediaType()
+    private val sessionPrefsName = "bloxenix_secure_auth"
+    private val sessionPrefsKey = "encrypted_session"
+    private val keyAlias = "bloxenix_supabase_auth_v1"
+    private val gson = com.google.gson.Gson()
 
     @Volatile
     private var currentSession: AuthSession? = null
 
     fun getSession(): AuthSession? = currentSession
+
+    /**
+     * Restores the encrypted session after process restart. Expired access tokens are
+     * retained because their refresh token may still be valid.
+     */
+    fun restoreSession(context: Context): AuthSession? {
+        currentSession?.let { return it }
+        val encoded = context.getSharedPreferences(sessionPrefsName, Context.MODE_PRIVATE)
+            .getString(sessionPrefsKey, null) ?: return null
+        return try {
+            val encrypted = Base64.decode(encoded, Base64.NO_WRAP)
+            require(encrypted.size > 12) { "Invalid encrypted session" }
+            val iv = encrypted.copyOfRange(0, 12)
+            val ciphertext = encrypted.copyOfRange(12, encrypted.size)
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.DECRYPT_MODE, getOrCreateSecretKey(), GCMParameterSpec(128, iv))
+            val json = cipher.doFinal(ciphertext).toString(Charsets.UTF_8)
+            gson.fromJson(json, AuthSession::class.java).also { currentSession = it }
+        } catch (_: Exception) {
+            context.getSharedPreferences(sessionPrefsName, Context.MODE_PRIVATE)
+                .edit().remove(sessionPrefsKey).apply()
+            null
+        }
+    }
+
+    private fun persistSession(context: Context, session: AuthSession) {
+        try {
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.ENCRYPT_MODE, getOrCreateSecretKey())
+            val ciphertext = cipher.doFinal(gson.toJson(session).toByteArray(Charsets.UTF_8))
+            val packed = cipher.iv + ciphertext
+            val encoded = Base64.encodeToString(packed, Base64.NO_WRAP)
+            context.getSharedPreferences(sessionPrefsName, Context.MODE_PRIVATE)
+                .edit().putString(sessionPrefsKey, encoded).apply()
+        } catch (_: Exception) {
+            // Do not write plaintext tokens if secure persistence is unavailable.
+            context.getSharedPreferences(sessionPrefsName, Context.MODE_PRIVATE)
+                .edit().remove(sessionPrefsKey).apply()
+        }
+    }
+
+    private fun clearPersistedSession(context: Context) {
+        context.getSharedPreferences(sessionPrefsName, Context.MODE_PRIVATE)
+            .edit().remove(sessionPrefsKey).apply()
+    }
+
+    private fun getOrCreateSecretKey(): SecretKey {
+        val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        (keyStore.getKey(keyAlias, null) as? SecretKey)?.let { return it }
+        val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
+        generator.init(
+            KeyGenParameterSpec.Builder(
+                keyAlias,
+                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+            )
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setRandomizedEncryptionRequired(true)
+                .build()
+        )
+        return generator.generateKey()
+    }
 
     fun signUp(
         context: Context,
@@ -122,6 +197,7 @@ object SupabaseAuthClient {
                 response.use {
                     if (it.isSuccessful) {
                         currentSession = null
+                        clearPersistedSession(context)
                         main.post(onComplete)
                     } else {
                         main.post { onError(readError(it)) }
@@ -174,7 +250,10 @@ object SupabaseAuthClient {
                                 accessToken = access,
                                 refreshToken = refresh,
                                 expiresIn = root.get("expires_in")?.asLong ?: 0L
-                            ).also { currentSession = it }
+                            ).also {
+                                currentSession = it
+                                persistSession(context, it)
+                            }
                         } else null
                         main.post { onSuccess(session) }
                     } catch (e: Exception) {
