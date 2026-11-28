@@ -114,9 +114,17 @@ object SupabaseClient {
             java.net.URLEncoder.encode(value, "UTF-8").replace("+", "%20")
 
         val query = mutableListOf("select=*", "limit=${perPage.coerceIn(1, 1000)}", "offset=${(page.coerceIn(1, 1000000) - 1) * perPage.coerceIn(1, 1000)}")
-        val conditionPattern = Regex("^\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*(>=|<=|=|~|>|<)\\s*['\\\"]?(.*?)['\\\"]?\\s*$")
-        val conditions = filter?.split("||")?.mapNotNull { raw ->
-            val match = conditionPattern.matchEntire(raw.trim()) ?: return@mapNotNull null
+        val conditionPattern = Regex("^\s*([A-Za-z_][A-Za-z0-9_]*)\s*(>=|<=|=|~|>|<)\s*['\"]?(.*?)['\"]?\s*$")
+        val filterParts = filter?.split("||")?.map { it.trim() }?.filter { it.isNotEmpty() } ?: emptyList()
+        val conditions = mutableListOf<String>()
+
+        for (raw in filterParts) {
+            val match = conditionPattern.matchEntire(raw)
+            if (match == null || match.groupValues[3].trim().isEmpty()) {
+                handler.post { onError("Invalid Supabase filter") }
+                return
+            }
+
             val column = match.groupValues[1]
             val operator = when (match.groupValues[2]) {
                 "=" -> "eq"
@@ -125,29 +133,43 @@ object SupabaseClient {
                 "<" -> "lt"
                 ">=" -> "gte"
                 "<=" -> "lte"
-                else -> return@mapNotNull null
+                else -> {
+                    handler.post { onError("Unsupported Supabase filter operator") }
+                    return
+                }
             }
             val rawValue = match.groupValues[3].trim().removeSurrounding("'").removeSurrounding("\"")
             val value = if (operator == "ilike") "*$rawValue*" else rawValue
-            "$column.$operator.$value"
-        } ?: emptyList()
+            conditions.add("$column.$operator.$value")
+        }
 
-        if (conditions.isNotEmpty()) {
-            if (conditions.size == 1) {
-                val parts = conditions[0].split(".", limit = 3)
-                if (parts.size == 3) query.add("${parts[0]}=${encodeQuery(parts[1] + "." + parts[2])}")
-            } else {
-                query.add("or=${encodeQuery("(" + conditions.joinToString(",") + ")")}")
-            }
+        if (conditions.size == 1) {
+            val parts = conditions[0].split(".", limit = 3)
+            query.add("\${parts[0]}=\${encodeQuery(parts[1] + "." + parts[2])}")
+        } else if (conditions.size > 1) {
+            query.add("or=\${encodeQuery("(" + conditions.joinToString(",") + ")")}")
         }
 
         sort?.trim()?.takeIf { it.isNotEmpty() }?.let { sortValue ->
             val parts = sortValue.split(Regex("\\s+"))
-            val column = parts.first()
-            if (column.matches(Regex("[A-Za-z_][A-Za-z0-9_]*"))) {
-                val direction = if (parts.getOrNull(1)?.equals("desc", true) == true) "desc" else "asc"
-                query.add("order=${encodeQuery("$column.$direction")}")
+            val rawColumn = parts.first()
+            val descendingPrefix = rawColumn.startsWith("-")
+            val column = rawColumn.removePrefix("-").removePrefix("+")
+            if (!column.matches(Regex("[A-Za-z_][A-Za-z0-9_]*"))) {
+                handler.post { onError("Invalid Supabase sort column") }
+                return
             }
+            val explicitDirection = parts.getOrNull(1)?.lowercase()
+            val direction = when (explicitDirection) {
+                "asc" -> "asc"
+                "desc" -> "desc"
+                null -> if (descendingPrefix) "desc" else "asc"
+                else -> {
+                    handler.post { onError("Invalid Supabase sort direction") }
+                    return
+                }
+            }
+            query.add("order=\${encodeQuery("$column.$direction")}")
         }
 
         val url = "$endpoint/rest/v1/$collectionId?${query.joinToString("&")}"
