@@ -1488,7 +1488,7 @@
 
         async function initApp() {
             applyLanguage();
-            const initialPath = location.pathname.replace(/\\/+$/, '') || '/';
+            const initialPath = location.pathname.replace(/\/+$/, '') || '/';
             if (initialPath === '/') {
                 history.replaceState({}, '', '/web');
             }
@@ -2320,7 +2320,7 @@
         }
 
         window.addEventListener('popstate', () => {
-            const path = location.pathname.replace(/\\/+$/, '') || '/';
+            const path = location.pathname.replace(/\/+$/, '') || '/';
             if (path === '/download' || path.startsWith('/download/')) {
                 gameId = getGameIdFromUrl();
                 gameName = null;
