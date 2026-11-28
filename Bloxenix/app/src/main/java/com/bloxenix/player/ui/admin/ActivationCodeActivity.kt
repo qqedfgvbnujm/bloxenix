@@ -72,7 +72,7 @@ class ActivationCodeActivity : BaseActivity() {
                 }
 
                 val grantedRole = result.role?.lowercase()
-                if (!result.granted || grantedRole !in setOf("admin", "moderator")) {
+                if (!result.granted || (grantedRole != "admin" && grantedRole != "moderator")) {
                     errorState.value = "Invalid or expired activation code"
                     return
                 }
