@@ -63,12 +63,29 @@ object LocalOfflineStore {
             return seed
         }
         val jsonStr = prefs.getString(key, "[]") ?: "[]"
-        return try {
+        val records = try {
             val jsonArray = JsonParser.parseString(jsonStr).asJsonArray
             jsonArray.mapNotNull { if (it.isJsonObject) it.asJsonObject else null }.toMutableList()
         } catch (_: Throwable) {
             getInitialSeedData(collection)
         }
+
+        // Remove the legacy built-in system account's embedded credentials and elevated role
+        // from data already saved by older offline builds.
+        if (collection == Constants.COLLECTION_USERS) {
+            val legacySystemUser = records.firstOrNull {
+                it.get("id")?.takeIf { value -> !value.isJsonNull }?.asString == "us000000000000000"
+            }
+            if (legacySystemUser != null) {
+                legacySystemUser.remove("password")
+                legacySystemUser.remove("passwordConfirm")
+                legacySystemUser.addProperty("isAdmin", false)
+                legacySystemUser.addProperty("isModerator", false)
+                legacySystemUser.addProperty("isBloxysUnlimited", false)
+                saveCollectionRecords(collection, records)
+            }
+        }
+        return records
     }
 
     @Synchronized
