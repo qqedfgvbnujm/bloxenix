@@ -6,7 +6,8 @@ plugins {
 
 val supabasePublishableKey = providers.gradleProperty("SUPABASE_PUBLISHABLE_KEY")
     .orElse(providers.environmentVariable("SUPABASE_PUBLISHABLE_KEY"))
-    .getOrElse("")
+    // Publishable keys are designed for client-side use; RLS remains the security boundary.
+    .getOrElse("sb_publishable_ycuk9TScDpH7l6byjHA1iw_8rdSVqS3")
 
 android {
     namespace = "com.bloxenix.player"
