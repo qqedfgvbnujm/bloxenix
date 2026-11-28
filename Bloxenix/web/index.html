@@ -1459,7 +1459,7 @@
                 if (topBar) topBar.style.display = 'flex';
             }
 
-            if (viewName === 'auth' || viewName === 'register') {
+            if (viewName === 'auth' || viewName === 'register' || viewName === 'download') {
                 if (bottomNav) bottomNav.style.display = 'none';
             } else {
                 if (bottomNav) bottomNav.style.display = 'flex';
@@ -1488,6 +1488,11 @@
 
         async function initApp() {
             applyLanguage();
+            if (location.hostname.toLowerCase() === 'bloxenix-web.netlify.app') {
+                const legacyPath = location.pathname.startsWith('/download') ? location.pathname : '/web';
+                location.replace(SITE_BASE_URL + legacyPath + location.search + location.hash);
+                return;
+            }
             const initialPath = location.pathname.replace(/\/+$/, '') || '/';
             if (initialPath === '/') {
                 history.replaceState({}, '', '/web');
@@ -2321,6 +2326,9 @@
 
         window.addEventListener('popstate', () => {
             const path = location.pathname.replace(/\/+$/, '') || '/';
+            if (path === '/') {
+                history.replaceState({}, '', '/web');
+            }
             if (path === '/download' || path.startsWith('/download/')) {
                 gameId = getGameIdFromUrl();
                 gameName = null;
