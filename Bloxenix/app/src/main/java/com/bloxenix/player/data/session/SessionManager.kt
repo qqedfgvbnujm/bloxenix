@@ -6,6 +6,10 @@ import com.bloxenix.player.data.model.User
 import com.bloxenix.player.util.Constants
 import com.bloxenix.player.util.UsernameUtils
 import com.google.gson.JsonObject
+import java.security.SecureRandom
+import java.util.Base64
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.PBEKeySpec
 
 object SessionManager {
 
@@ -14,6 +18,44 @@ object SessionManager {
 
     private var cachedUser: User? = null
     private var desktopUserId: String? = null
+
+    private const val PASSWORD_ITERATIONS = 120_000
+    private const val PASSWORD_KEY_LENGTH = 256
+
+    private fun hashPassword(password: String): String {
+        val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
+        val spec = PBEKeySpec(password.toCharArray(), salt, PASSWORD_ITERATIONS, PASSWORD_KEY_LENGTH)
+        val hash = try {
+            SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
+        } finally {
+            spec.clearPassword()
+        }
+        val encoder = Base64.getUrlEncoder().withoutPadding()
+        return "pbkdf2_sha256\$PASSWORD_ITERATIONS\$" + encoder.encodeToString(salt) + "\$" + encoder.encodeToString(hash)
+    }
+
+    private fun verifyPassword(password: String, stored: String): Boolean {
+        if (!stored.startsWith("pbkdf2_sha256\$")) return false
+        val parts = stored.split("\$")
+        if (parts.size != 4) return false
+        val iterations = parts[1].toIntOrNull() ?: return false
+        if (iterations !in 10_000..1_000_000) return false
+        return try {
+            val decoder = Base64.getUrlDecoder()
+            val salt = decoder.decode(parts[2])
+            val expected = decoder.decode(parts[3])
+            val spec = PBEKeySpec(password.toCharArray(), salt, iterations, expected.size * 8)
+            val actual = try {
+                SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
+            } finally {
+                spec.clearPassword()
+            }
+            java.security.MessageDigest.isEqual(expected, actual)
+        } catch (_: Exception) {
+            false
+        }
+    }
+
 
     fun currentUserId(context: Context? = null): String? {
         if (context != null) {
@@ -93,8 +135,7 @@ object SessionManager {
             val userMap = mutableMapOf<String, Any?>(
                 "username" to dbUsername,
                 "nickname" to rawUser,
-                "password" to password,
-                "passwordConfirm" to password,
+                "password" to hashPassword(password),
                 "email" to email,
                 "birthDate" to birthDateMillis,
                 "createdAt" to System.currentTimeMillis(),
@@ -133,30 +174,6 @@ object SessionManager {
     ) {
         val cleanInput = identifier.trim()
 
-        if (cleanInput.equals("bloxenix", ignoreCase = true)) {
-            if (password == "R7#vL!9xQ2mK$8wT^4pZ&1nH*6cY%3jF+5uD0sA@7eG#2rX$9iB^4qN&8--BloXenix") {
-                val sysUserMap = mapOf<String, Any?>(
-                    "id" to "us000000000000000",
-                    "username" to "bloxenix",
-                    "nickname" to "Bloxenix",
-                    "password" to "R7#vL!9xQ2mK$8wT^4pZ&1nH*6cY%3jF+5uD0sA@7eG#2rX$9iB^4qN&8--BloXenix",
-                    "email" to "bloxenix@bloxenix.app",
-                    "bloxys" to 999999999L,
-                    "experience" to 100000L,
-                    "isAdmin" to true,
-                    "isModerator" to true,
-                    "isSubscribed" to true
-                )
-                FirebaseClient.createRecord(Constants.COLLECTION_USERS, sysUserMap, {}, {})
-                saveActiveUserId(context, "us000000000000000")
-                onSuccess()
-                return
-            } else {
-                onError("Incorrect password")
-                return
-            }
-        }
-
         val filter = when {
             cleanInput.contains("@") -> {
                 if (!android.util.Patterns.EMAIL_ADDRESS.matcher(cleanInput).matches()) {
@@ -178,10 +195,28 @@ object SessionManager {
                 val first = items.firstOrNull()
                 if (first != null) {
                     val storedPassword = first.get("password")?.asString ?: ""
-                    if (storedPassword == password || storedPassword.isEmpty()) {
+                    val passwordMatches = if (storedPassword.startsWith("pbkdf2_sha256$")) {
+                        verifyPassword(password, storedPassword)
+                    } else {
+                        // One-time migration for existing local test accounts with legacy plaintext passwords.
+                        storedPassword.isNotEmpty() && storedPassword == password
+                    }
+
+                    if (passwordMatches) {
                         val uid = first.get("id")?.asString ?: ""
+                        if (uid.isBlank()) {
+                            onError("Invalid account record")
+                            return@getRecordsList
+                        }
                         saveActiveUserId(context, uid)
-                        FirebaseClient.updateRecord(Constants.COLLECTION_USERS, uid, mapOf("lastActiveAt" to System.currentTimeMillis()), {}, {})
+                        val updates = mutableMapOf<String, Any?>(
+                            "lastActiveAt" to System.currentTimeMillis()
+                        )
+                        if (!storedPassword.startsWith("pbkdf2_sha256$")) {
+                            updates["password"] = hashPassword(password)
+                            updates["passwordConfirm"] = null
+                        }
+                        FirebaseClient.updateRecord(Constants.COLLECTION_USERS, uid, updates, {}, {})
                         onSuccess()
                     } else {
                         onError("Incorrect password")
@@ -241,8 +276,7 @@ object SessionManager {
             val userMap = mutableMapOf<String, Any?>(
                 "username" to guestUser.username,
                 "nickname" to guestUser.nickname,
-                "password" to "GuestPass123!",
-                "passwordConfirm" to "GuestPass123!",
+                "password" to "",
                 "createdAt" to guestUser.createdAt,
                 "lastActiveAt" to guestUser.lastActiveAt,
                 "isGuest" to true,
