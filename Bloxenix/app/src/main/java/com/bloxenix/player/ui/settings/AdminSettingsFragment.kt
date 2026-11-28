@@ -17,14 +17,12 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.bloxenix.player.R
 import com.bloxenix.player.data.firebase.FirebaseClient
-import com.bloxenix.player.data.local.LocalOfflineStore
 import com.bloxenix.player.data.model.User
 import com.bloxenix.player.data.repository.UserManagementRepository
 import com.bloxenix.player.data.session.SessionManager
 import com.bloxenix.player.data.supabase.SupabaseClient
 import com.bloxenix.player.ui.admin.UserManagementAdapter
 import com.bloxenix.player.util.Constants
-import com.bloxenix.player.util.OfflineManager
 
 class AdminSettingsFragment : Fragment() {
 
@@ -56,36 +54,12 @@ class AdminSettingsFragment : Fragment() {
             showConnectionTestDialog()
         }
 
-        val btnDbProvider = view.findViewById<Button>(R.id.btnDatabaseProvider)
-        updateDbProviderButtonText(btnDbProvider)
-        btnDbProvider.setOnClickListener {
-            showDatabaseProviderDialog(btnDbProvider)
-        }
-
         val btnAiProvider = view.findViewById<Button>(R.id.btnAiProvider)
         if (btnAiProvider != null) {
             updateAiProviderButtonText(btnAiProvider)
             btnAiProvider.setOnClickListener {
                 showAiProviderDialog(btnAiProvider)
             }
-        }
-
-        view.findViewById<Button>(R.id.btnMigrateData).setOnClickListener {
-            showMigrationDialog()
-        }
-
-        // UNLOCKED Offline Mode switch
-        val switchOffline = view.findViewById<Switch>(R.id.switchOfflineMode)
-        switchOffline.isEnabled = true
-        switchOffline.isChecked = OfflineManager.isOffline() || LocalOfflineStore.IS_LOCAL_STORE_ENABLED
-        switchOffline.setOnCheckedChangeListener { _, isChecked ->
-            OfflineManager.setOffline(isChecked)
-            LocalOfflineStore.IS_LOCAL_STORE_ENABLED = isChecked
-            Toast.makeText(
-                requireContext(),
-                if (isChecked) "Offline Mode enabled" else "Offline Mode disabled",
-                Toast.LENGTH_SHORT
-            ).show()
         }
 
         val switchWatermark = view.findViewById<Switch>(R.id.switchAppWatermark)
@@ -320,92 +294,34 @@ class AdminSettingsFragment : Fragment() {
     }
 
     private fun showConnectionTestDialog() {
-        val layout = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(32, 24, 32, 24)
-            gravity = android.view.Gravity.CENTER
-        }
-
-        val tvPing = TextView(requireContext()).apply {
-            text = "Status: Ready to test"
+        val status = TextView(requireContext()).apply {
+            text = "Supabase: ready to test"
             setTextColor(requireContext().getColor(R.color.text_secondary))
             textSize = 14f
             gravity = android.view.Gravity.CENTER
-            setPadding(0, 0, 0, 16)
+            setPadding(24, 24, 24, 24)
         }
-        layout.addView(tvPing)
 
-        val btnTestDb = Button(requireContext()).apply {
-            text = "Test Standard Database (Firebase)"
-            setOnClickListener {
-                tvPing.text = "Testing Standard DB (Firebase)..."
-                val start = System.currentTimeMillis()
-                FirebaseClient.getRecordsList(
-                    collection = Constants.COLLECTION_USERS,
-                    perPage = 1,
-                    onSuccess = {
-                        val ping = System.currentTimeMillis() - start
-                        tvPing.text = "Firebase Ping: ${ping}ms (Connected)"
-                        tvPing.setTextColor(requireContext().getColor(R.color.online_green))
-                    },
-                    onError = { err ->
-                        tvPing.text = "Firebase Error: $err"
-                        tvPing.setTextColor(requireContext().getColor(R.color.error_red))
-                    }
-                )
+        SupabaseClient.getRecordsList(
+            context = requireContext(),
+            collectionId = Constants.COLLECTION_USERS,
+            onSuccess = {
+                status.text = "Supabase: connected"
+                status.setTextColor(requireContext().getColor(R.color.online_green))
+            },
+            onError = { error ->
+                status.text = "Supabase error: $error"
+                status.setTextColor(requireContext().getColor(R.color.error_red))
             }
-        }
-        layout.addView(btnTestDb)
-
-        val btnTestRealtime = Button(requireContext()).apply {
-            text = "Test Additional Database (Supabase)"
-            setOnClickListener {
-                tvPing.text = "Testing Additional DB (Supabase)..."
-                val start = System.currentTimeMillis()
-                SupabaseClient.getRecordsList(
-                    context = requireContext(),
-                    collectionId = Constants.COLLECTION_USERS,
-                    onSuccess = {
-                        val ping = System.currentTimeMillis() - start
-                        tvPing.text = "Supabase Ping: ${ping}ms (Connected)"
-                        tvPing.setTextColor(requireContext().getColor(R.color.online_green))
-                    },
-                    onError = { err ->
-                        tvPing.text = "Supabase Error: $err"
-                        tvPing.setTextColor(requireContext().getColor(R.color.error_red))
-                    }
-                )
-            }
-        }
-        layout.addView(btnTestRealtime)
+        )
 
         com.bloxenix.player.ui.custom.AppCustomDialog(
             context = requireContext(),
-            title = "Database Connection Diagnostics",
+            title = "Supabase Connection Diagnostics",
             message = null,
             positiveText = "Close",
             onPositive = {}
-        ).apply { customView = layout }.show()
-    }
-
-    private fun updateDbProviderButtonText(btn: Button) {
-        val current = com.bloxenix.player.data.DatabaseManager.getActiveDatabase(requireContext())
-        btn.text = "Database Provider: $current"
-    }
-
-    private fun showDatabaseProviderDialog(btn: Button) {
-        val options = listOf(
-            "Firebase (Standard / Default)" to {
-                com.bloxenix.player.data.DatabaseManager.updateSystemConfig(requireContext(), providerName = "Firebase") {
-                    updateDbProviderButtonText(btn)
-                    Toast.makeText(requireContext(), "Active Database set to Firebase (synced to system_config)", Toast.LENGTH_SHORT).show()
-                }
-            },
-            "Supabase (Additional Database)" to {
-                showSupabaseConfigDialog(btn)
-            }
-        )
-        com.bloxenix.player.ui.custom.CustomMenuDialog(requireContext(), "Select Database Provider", options).show()
+        ).apply { customView = status }.show()
     }
 
     private fun updateAiProviderButtonText(btn: Button) {
@@ -443,83 +359,5 @@ class AdminSettingsFragment : Fragment() {
         com.bloxenix.player.ui.custom.CustomMenuDialog(requireContext(), "Select AI Provider", options).show()
     }
 
-    private fun showSupabaseConfigDialog(btn: Button? = null) {
-        val ctx = requireContext()
-        val etEndpoint = EditText(ctx).apply { hint = "Endpoint (e.g. https://xyz.supabase.co)"; setText(SupabaseClient.getEndpoint(ctx)) }
-        val etApiKey = EditText(ctx).apply { hint = "Anon API Key"; setText(SupabaseClient.getApiKey(ctx)) }
-        val etProjectId = EditText(ctx).apply { hint = "Project ID"; setText(SupabaseClient.getProjectId(ctx)) }
 
-        val layout = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(32, 24, 32, 24)
-            addView(TextView(ctx).apply { text = "Supabase Connection Parameters Required:"; setTypeface(null, android.graphics.Typeface.BOLD); setPadding(0,0,0,12) })
-            addView(etEndpoint)
-            addView(etApiKey)
-            addView(etProjectId)
-        }
-
-        com.bloxenix.player.ui.custom.AppCustomDialog(
-            context = ctx,
-            title = "Configure Supabase Connection",
-            message = null,
-            positiveText = "Save Config & Switch",
-            negativeText = "Cancel",
-            onPositive = {
-                val endpoint = etEndpoint.text.toString()
-                val api = etApiKey.text.toString()
-                val project = etProjectId.text.toString()
-
-                SupabaseClient.saveConfig(ctx, endpoint, api, project)
-
-                val supabaseMap = mapOf(
-                    "endpoint" to endpoint,
-                    "apiKey" to api,
-                    "projectId" to project
-                )
-
-                com.bloxenix.player.data.DatabaseManager.updateSystemConfig(
-                    context = ctx,
-                    providerName = "Supabase",
-                    supabaseConfig = supabaseMap,
-                    onComplete = {
-                        btn?.let { updateDbProviderButtonText(it) }
-                        Toast.makeText(ctx, "Supabase database configured & synced to system_config!", Toast.LENGTH_SHORT).show()
-                    }
-                )
-            }
-        ).apply { customView = layout }.show()
-    }
-
-    private fun showMigrationDialog() {
-        val ctx = requireContext()
-        val tvStatus = TextView(ctx).apply {
-            text = "Click Start to migrate all collections from Firebase to Supabase."
-            setPadding(32, 24, 32, 24)
-        }
-
-        com.bloxenix.player.ui.custom.AppCustomDialog(
-            context = ctx,
-            title = "Fast Database Migration",
-            message = null,
-            positiveText = "Start Migration",
-            negativeText = "Cancel",
-            onPositive = {
-                tvStatus.text = "Migrating data..."
-                com.bloxenix.player.data.migration.DatabaseMigrationManager.migrateFirebaseToSupabase(
-                    context = ctx,
-                    onProgress = { collection, pct ->
-                        tvStatus.text = "Migrating $collection... ($pct%)"
-                    },
-                    onSuccess = { total ->
-                        tvStatus.text = "Migration Completed! Transferred $total items to Supabase."
-                        Toast.makeText(ctx, "Migrated $total items!", Toast.LENGTH_LONG).show()
-                    },
-                    onError = { err ->
-                        tvStatus.text = "Migration Error: $err"
-                        Toast.makeText(ctx, err, Toast.LENGTH_LONG).show()
-                    }
-                )
-            }
-        ).apply { customView = tvStatus }.show()
-    }
 }
