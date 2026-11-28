@@ -37,20 +37,11 @@ object DatabaseManager {
     private var inGameSessionProvider: String? = null
     private var isCurrentlyChecking = false
 
-    fun getActiveDatabase(context: Context): String {
-        if (inGameSessionProvider != null) {
-            return inGameSessionProvider!!
-        }
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_ACTIVE_DB, "Firebase") ?: "Firebase"
-    }
+    // Supabase is the only supported database provider.
+    fun getActiveDatabase(context: Context): String = "Supabase"
 
-    fun setActiveDatabase(context: Context, dbName: String) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_ACTIVE_DB, dbName)
-            .apply()
-    }
+    @Deprecated("Supabase is the permanent database provider.")
+    fun setActiveDatabase(context: Context, dbName: String) = Unit
 
     fun startGameplaySession(context: Context) {
         inGameSessionProvider = getActiveDatabase(context)
@@ -74,34 +65,7 @@ object DatabaseManager {
             return
         }
 
-        val activeDb = getActiveDatabase(context)
-        if (activeDb == "Supabase") {
-            pingSupabase(context, callback)
-        } else {
-            pingFirebase(callback)
-        }
-    }
-
-    private fun pingFirebase(callback: (Boolean) -> Unit) {
-        val pingClient = FirebaseClient.okHttpClient.newBuilder()
-            .connectTimeout(5, TimeUnit.SECONDS)
-            .readTimeout(5, TimeUnit.SECONDS)
-            .build()
-
-        val url = "${FirebaseClient.baseUrl()}/${Constants.COLLECTION_USERS}.json?shallow=true"
-        val request = Request.Builder().url(url).get().build()
-
-        pingClient.newCall(request).enqueue(object : Callback {
-            override fun onFailure(call: Call, e: IOException) {
-                mainHandler.post { callback(false) }
-            }
-
-            override fun onResponse(call: Call, response: Response) {
-                val isSuccess = response.isSuccessful
-                response.close()
-                mainHandler.post { callback(isSuccess) }
-            }
-        })
+        pingSupabase(context, callback)
     }
 
     private fun pingSupabase(context: Context, callback: (Boolean) -> Unit) {
@@ -123,31 +87,17 @@ object DatabaseManager {
     }
 
     fun loadSystemConfig(context: Context, onLoaded: ((String) -> Unit)? = null) {
-        val activeDb = getActiveDatabase(context)
-        if (activeDb == "Supabase" && SupabaseClient.isConfigured(context)) {
-            SupabaseClient.getRecord(
-                context = context,
-                collectionId = Constants.COLLECTION_SYSTEM,
-                documentId = "current_db_provider",
-                onSuccess = { doc ->
-                    applySystemConfigJson(context, doc, onLoaded)
-                },
-                onError = {
-                    onLoaded?.invoke(getActiveDatabase(context))
-                }
-            )
-        } else {
-            FirebaseClient.getRecord(
-                collection = Constants.COLLECTION_SYSTEM,
-                id = "current_db_provider",
-                onSuccess = { jsonObj ->
-                    applySystemConfigJson(context, jsonObj, onLoaded)
-                },
-                onError = {
-                    onLoaded?.invoke(getActiveDatabase(context))
-                }
-            )
+        if (!SupabaseClient.isConfigured(context)) {
+            mainHandler.post { onLoaded?.invoke("Supabase") }
+            return
         }
+        SupabaseClient.getRecord(
+            context = context,
+            collectionId = Constants.COLLECTION_SYSTEM,
+            documentId = "app_config",
+            onSuccess = { doc -> applySystemConfigJson(context, doc, onLoaded) },
+            onError = { mainHandler.post { onLoaded?.invoke("Supabase") } }
+        )
     }
 
     fun getActiveAiProvider(context: Context): String {
@@ -164,8 +114,7 @@ object DatabaseManager {
 
     private fun applySystemConfigJson(context: Context, json: JsonObject, onLoaded: ((String) -> Unit)?) {
         try {
-            val provider = json.get("activeProvider")?.asString ?: "Firebase"
-            setActiveDatabase(context, provider)
+            val provider = "Supabase"
 
             val aiProvider = json.get("activeAiProvider")?.asString ?: "Groq AI (BxAI)"
             setActiveAiProvider(context, aiProvider)
@@ -187,15 +136,6 @@ object DatabaseManager {
                     .apply()
             }
 
-            if (json.has("supabaseEndpoint")) {
-                val endpoint = json.get("supabaseEndpoint")?.asString.orEmpty()
-                val key = json.get("supabaseApiKey")?.asString.orEmpty()
-                val project = json.get("supabaseProjectId")?.asString.orEmpty()
-                if (endpoint.isNotEmpty() && key.isNotEmpty()) {
-                    SupabaseClient.saveConfig(context, endpoint, key, project)
-                }
-            }
-
             mainHandler.post { onLoaded?.invoke(provider) }
         } catch (_: Throwable) {
             mainHandler.post { onLoaded?.invoke(getActiveDatabase(context)) }
@@ -211,55 +151,53 @@ object DatabaseManager {
         watermarkText: String? = null,
         onComplete: (Boolean) -> Unit = {}
     ) {
-        val currentDb = providerName ?: getActiveDatabase(context)
         val currentAi = aiProviderName ?: getActiveAiProvider(context)
-        setActiveDatabase(context, currentDb)
         setActiveAiProvider(context, currentAi)
 
         val adminPrefs = context.getSharedPreferences("bloxenix_admin_prefs", Context.MODE_PRIVATE)
-        val curWmEnabled = watermarkEnabled ?: adminPrefs.getBoolean("wm_enabled", true)
-        val curWmText = watermarkText ?: adminPrefs.getString("wm_text", "BLOXENIX BETA") ?: "BLOXENIX BETA"
+        val currentWatermarkEnabled = watermarkEnabled ?: adminPrefs.getBoolean("wm_enabled", true)
+        val currentWatermarkText = watermarkText
+            ?: adminPrefs.getString("wm_text", "BLOXENIX BETA") ?: "BLOXENIX BETA"
 
         if (watermarkEnabled != null || watermarkText != null) {
-            adminPrefs.edit().putBoolean("wm_enabled", curWmEnabled).putString("wm_text", curWmText).apply()
+            adminPrefs.edit()
+                .putBoolean("wm_enabled", currentWatermarkEnabled)
+                .putString("wm_text", currentWatermarkText)
+                .apply()
         }
 
-        val configMap = mutableMapOf<String, Any?>(
-            "id" to "current_db_provider",
-            "activeProvider" to currentDb,
+        val config = mutableMapOf<String, Any?>(
+            "id" to "app_config",
             "activeAiProvider" to currentAi,
-            "wm_enabled" to curWmEnabled,
-            "wm_text" to curWmText,
-            "groqApiKey" to com.bloxenix.player.util.GroqKeyManager.getLocalGroqKey(context),
+            "wm_enabled" to currentWatermarkEnabled,
+            "wm_text" to currentWatermarkText,
             "updatedAt" to System.currentTimeMillis()
         )
 
-        supabaseConfig?.let {
-            configMap["supabaseEndpoint"] = it["endpoint"]
-            configMap["supabaseApiKey"] = it["apiKey"]
-            configMap["supabaseProjectId"] = it["projectId"]
+        if (!SupabaseClient.isConfigured(context)) {
+            mainHandler.post { onComplete(false) }
+            return
         }
 
-        FirebaseClient.createRecord(Constants.COLLECTION_SYSTEM, configMap, {
-            mainHandler.post { onComplete(true) }
-        }, {
-            FirebaseClient.updateRecord(Constants.COLLECTION_SYSTEM, "current_db_provider", configMap, {
-                mainHandler.post { onComplete(true) }
-            }, {
-                mainHandler.post { onComplete(false) }
-            })
-        })
-
-        if (SupabaseClient.isConfigured(context)) {
-            SupabaseClient.createRecord(
-                context,
-                Constants.COLLECTION_SYSTEM,
-                "current_db_provider",
-                configMap,
-                {},
-                {}
-            )
-        }
+        SupabaseClient.getRecord(
+            context,
+            Constants.COLLECTION_SYSTEM,
+            "app_config",
+            onSuccess = {
+                SupabaseClient.updateRecord(
+                    context, Constants.COLLECTION_SYSTEM, "app_config", config,
+                    onSuccess = { mainHandler.post { onComplete(true) } },
+                    onError = { mainHandler.post { onComplete(false) } }
+                )
+            },
+            onError = {
+                SupabaseClient.createRecord(
+                    context, Constants.COLLECTION_SYSTEM, "app_config", config,
+                    onSuccess = { mainHandler.post { onComplete(true) } },
+                    onError = { mainHandler.post { onComplete(false) } }
+                )
+            }
+        )
     }
 
     fun enqueueOfflineChange(context: Context, collection: String, actionType: String, dataMap: Map<String, Any?>) {
@@ -288,49 +226,37 @@ object DatabaseManager {
     }
 
     fun syncLocalDataToDatabase(context: Context, onComplete: () -> Unit = {}) {
-        if (com.bloxenix.player.data.local.LocalOfflineStore.IS_LOCAL_STORE_ENABLED) {
+        val queue = getOfflineQueue(context)
+        if (queue.isEmpty() || !SupabaseClient.isConfigured(context)) {
             mainHandler.post { onComplete() }
             return
         }
 
-        val queue = getOfflineQueue(context)
-        if (queue.isEmpty()) {
-            onComplete()
-            return
-        }
-
-        val activeDb = getActiveDatabase(context)
         var pending = queue.size
-
-        fun itemDone() {
+        var hadFailure = false
+        fun itemDone(success: Boolean) {
+            if (!success) hadFailure = true
             pending--
-            if (pending <= 0) {
-                context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                    .edit()
-                    .remove(KEY_OFFLINE_QUEUE)
-                    .apply()
+            if (pending == 0) {
+                if (!hadFailure) {
+                    context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                        .edit()
+                        .remove(KEY_OFFLINE_QUEUE)
+                        .apply()
+                }
                 mainHandler.post { onComplete() }
             }
         }
 
-        for (item in queue) {
-            if (activeDb == "Supabase" && SupabaseClient.isConfigured(context)) {
-                SupabaseClient.createRecord(
-                    context,
-                    item.collection,
-                    item.id,
-                    item.dataMap,
-                    { itemDone() },
-                    { itemDone() }
-                )
-            } else {
-                FirebaseClient.createRecord(
-                    item.collection,
-                    item.dataMap,
-                    { itemDone() },
-                    { itemDone() }
-                )
-            }
+        queue.forEach { item ->
+            SupabaseClient.createRecord(
+                context,
+                item.collection,
+                item.id,
+                item.dataMap,
+                { itemDone(true) },
+                { itemDone(false) }
+            )
         }
     }
 }
