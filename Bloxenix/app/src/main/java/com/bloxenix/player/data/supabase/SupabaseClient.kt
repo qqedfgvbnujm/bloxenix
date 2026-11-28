@@ -114,7 +114,7 @@ object SupabaseClient {
         fun encodeQuery(value: String): String =
             java.net.URLEncoder.encode(value, "UTF-8").replace("+", "%20")
 
-        val query = mutableListOf("select=*", "limit=${perPage.coerceIn(1, 1000)}", "offset=${(page.coerceAtLeast(1) - 1) * perPage.coerceIn(1, 1000)}")
+        val query = mutableListOf("select=*", "limit=${perPage.coerceIn(1, 1000)}", "offset=${(page.coerceIn(1, 1000000) - 1) * perPage.coerceIn(1, 1000)}")
         val conditionPattern = Regex("^\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*(>=|<=|=|~|>|<)\\s*['\\\"]?(.*?)['\\\"]?\\s*$")
         val conditions = filter?.split("||")?.mapNotNull { raw ->
             val match = conditionPattern.matchEntire(raw.trim()) ?: return@mapNotNull null
@@ -128,7 +128,7 @@ object SupabaseClient {
                 "<=" -> "lte"
                 else -> return@mapNotNull null
             }
-            val rawValue = match.groupValues[3].trim().trim('\\'', '\\"')
+            val rawValue = match.groupValues[3].trim().removeSurrounding("'").removeSurrounding("\"")
             val value = if (operator == "ilike") "*$rawValue*" else rawValue
             "$column.$operator.$value"
         } ?: emptyList()
