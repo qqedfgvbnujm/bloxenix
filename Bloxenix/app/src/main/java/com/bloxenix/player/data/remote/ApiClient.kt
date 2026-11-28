@@ -67,7 +67,8 @@ private val mockCloudFunctions = object : BloxenixCloudFunctionsService {
     }
 
     override fun verifyActivationCode(request: VerifyActivationCodeRequest): Call<VerifyActivationCodeResponse> {
-        return createMockCall(VerifyActivationCodeResponse(granted = true, role = "admin"))
+        // Local/mock mode must never grant administrative privileges.
+        return createMockCall(VerifyActivationCodeResponse(granted = false, role = null))
     }
 }
 
