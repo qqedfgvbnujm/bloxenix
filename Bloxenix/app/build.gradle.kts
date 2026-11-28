@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "com.bloxenix.player"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.bloxenix.player"
