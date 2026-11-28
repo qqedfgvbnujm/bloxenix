@@ -24,8 +24,8 @@ import javax.crypto.spec.GCMParameterSpec
 /**
  * Minimal Supabase GoTrue client.
  *
- * Tokens intentionally remain in memory in this first step. Persistent token storage
- * must use Android Keystore-backed encryption before SessionManager is switched over.
+ * Session tokens are persisted only as AES-GCM ciphertext protected by Android Keystore.
+ * The app must never store access or refresh tokens as plaintext preferences.
  */
 object SupabaseAuthClient {
     data class AuthSession(
@@ -173,6 +173,29 @@ object SupabaseAuthClient {
             },
             onError
         )
+    }
+
+    /**
+     * Supplies a valid session, refreshing it shortly before expiration when necessary.
+     * Call this before authenticated operations; the returned session is also persisted.
+     */
+    fun refreshSessionIfNeeded(
+        context: Context,
+        onReady: (AuthSession) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        val session = currentSession ?: restoreSession(context)
+        if (session == null) {
+            main.post { onError("No active Supabase session") }
+            return
+        }
+
+        if (session.expiresAtMillis > System.currentTimeMillis() + 60_000L) {
+            main.post { onReady(session) }
+            return
+        }
+
+        refreshSession(context, session.refreshToken, onReady, onError)
     }
 
     fun signOut(
