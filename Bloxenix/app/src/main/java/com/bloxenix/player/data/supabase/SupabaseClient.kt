@@ -19,7 +19,7 @@ object SupabaseClient {
     private const val PREFS_NAME = "bloxenix_supabase_prefs"
 
     private const val DEFAULT_ENDPOINT = "https://jnfggwdcicbayjttxuhd.supabase.co"
-    private const val DEFAULT_API_KEY = ""
+    private const val DEFAULT_API_KEY = "sb_publishable_ycuk9TScDpH7l6byjHA1iw_8rdSVqS3"
     private const val DEFAULT_PROJECT_ID = "jnfggwdcicbayjttxuhd"
 
     fun getEndpoint(context: Context): String =
