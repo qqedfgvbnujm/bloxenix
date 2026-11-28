@@ -3,6 +3,7 @@ package com.bloxenix.player.data.supabase
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import com.bloxenix.player.BuildConfig
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import okhttp3.*
@@ -16,32 +17,25 @@ object SupabaseClient {
     private val gson = Gson()
     private val handler = Handler(Looper.getMainLooper())
 
-    private const val PREFS_NAME = "bloxenix_supabase_prefs"
-
     private const val DEFAULT_ENDPOINT = "https://jnfggwdcicbayjttxuhd.supabase.co"
-    private const val DEFAULT_API_KEY = "sb_secret_ylVutiGSSYy910Gv4k1l7A_Qg6rm-l2"
     private const val DEFAULT_PROJECT_ID = "jnfggwdcicbayjttxuhd"
 
     fun getEndpoint(context: Context): String =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString("endpoint", DEFAULT_ENDPOINT) ?: DEFAULT_ENDPOINT
 
-    fun getApiKey(context: Context): String =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString("apiKey", DEFAULT_API_KEY) ?: DEFAULT_API_KEY
+    /** Client apps may use only the publishable/anon key, never a secret/service-role key. */
+    fun getApiKey(context: Context): String = BuildConfig.SUPABASE_PUBLISHABLE_KEY
 
     fun getProjectId(context: Context): String =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString("projectId", DEFAULT_PROJECT_ID) ?: DEFAULT_PROJECT_ID
 
+    @Deprecated("Configure SUPABASE_PUBLISHABLE_KEY through Gradle properties or the build environment.")
     fun saveConfig(context: Context, endpoint: String, apiKey: String, projectId: String = "bloxenix") {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString("endpoint", endpoint.trimEnd('/'))
-            .putString("apiKey", apiKey.trim())
-            .putString("projectId", projectId.trim())
-            .apply()
+        // Runtime credential configuration is disabled; credentials must not be stored in app preferences.
     }
 
     fun isConfigured(context: Context): Boolean {
-        return getEndpoint(context).isNotBlank() && getApiKey(context).isNotBlank()
+        return getEndpoint(context).isNotBlank() && getApiKey(context).isNotBlank() && !getApiKey(context).startsWith("sb_secret_")
     }
 
     fun getRecord(
