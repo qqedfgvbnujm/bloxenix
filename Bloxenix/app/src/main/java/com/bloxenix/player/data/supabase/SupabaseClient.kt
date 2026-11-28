@@ -22,14 +22,13 @@ object SupabaseClient {
     private const val DEFAULT_ENDPOINT = "https://jnfggwdcicbayjttxuhd.supabase.co"
     private const val DEFAULT_PROJECT_ID = "jnfggwdcicbayjttxuhd"
 
-    fun getEndpoint(context: Context): String =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString("endpoint", DEFAULT_ENDPOINT) ?: DEFAULT_ENDPOINT
+    // Supabase endpoint is fixed to the project selected by the owner.
+    fun getEndpoint(context: Context): String = DEFAULT_ENDPOINT
 
     /** Client apps may use only the publishable/anon key, never a secret/service-role key. */
     fun getApiKey(context: Context): String = BuildConfig.SUPABASE_PUBLISHABLE_KEY
 
-    fun getProjectId(context: Context): String =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString("projectId", DEFAULT_PROJECT_ID) ?: DEFAULT_PROJECT_ID
+    fun getProjectId(context: Context): String = DEFAULT_PROJECT_ID
 
     @Deprecated("Configure SUPABASE_PUBLISHABLE_KEY through Gradle properties or the build environment.")
     fun saveConfig(context: Context, endpoint: String, apiKey: String, projectId: String = "bloxenix") {
