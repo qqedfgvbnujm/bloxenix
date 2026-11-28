@@ -1028,7 +1028,7 @@
         <section id="view-download" class="app-view">
             <div class="download-page-header">
                 <div class="download-brand">
-                    <button class="icon-btn" onclick="showView('home')" aria-label="Back to Bloxenix Web">
+                    <button class="icon-btn" onclick="returnToWeb()" aria-label="Back to Bloxenix Web">
                         <i class="fa-solid fa-arrow-left"></i>
                     </button>
                     <div class="app-logo">
@@ -1481,6 +1481,11 @@
             if (viewName === 'shop') loadShopItems();
             if (viewName === 'studio') loadStudioWorlds();
             if (viewName === 'chat') loadChatData();
+        }
+
+        function returnToWeb() {
+            if (!location.pathname.startsWith('/web')) history.pushState({}, '', '/web');
+            initApp();
         }
 
         function fbPass(p) { return p + '::bloxenix'; }
@@ -2336,10 +2341,8 @@
                 showView('download', false);
                 renderOpenButton();
                 loadGameName();
-            } else if (currentUser) {
-                showView('home', false);
             } else {
-                showView('auth', false);
+                initApp();
             }
         });
 
