@@ -52,6 +52,7 @@ class EditorActivity : BaseActivity() {
     private var touchDownX = 0f
     private var touchDownY = 0f
     private var isSaving = false
+    private var lastSavedWorldJson: String? = null
 
     private val tapThreshold = 12f
     private val gson = Gson()
@@ -130,6 +131,7 @@ class EditorActivity : BaseActivity() {
     private fun setupEditor(worldData: WorldData) {
         try {
             editorState = EditorState(worldData)
+            lastSavedWorldJson = editorState.toJson()
             camera = Camera()
 
             glSurfaceView = GLSurfaceView(this).apply {
@@ -1480,18 +1482,14 @@ class EditorActivity : BaseActivity() {
         ).show()
     }
 
-    /**
-     * Saves the current editor state to Firebase Storage.
-     * The callback runs only after Firebase confirms the upload succeeded.
-     * No automatic save is performed.
-     */
-    private fun saveWorldToStorage(onComplete: () -> Unit) {
+    /** Saves the current world JSON to the configured database. */
+    private fun saveWorldToStorage(onComplete: () -> Unit, showErrors: Boolean = true) {
         if (isSaving) {
             Toast.makeText(
                 this,
                 "Save is already in progress",
                 Toast.LENGTH_SHORT
-            ).show()
+            ).takeIf { showErrors }?.show()
             return
         }
 
@@ -1515,7 +1513,7 @@ class EditorActivity : BaseActivity() {
                 "Failed to serialize world",
                 e
             )
-            Toast.makeText(
+            if (showErrors) Toast.makeText(
                 this,
                 "Failed to prepare world data",
                 Toast.LENGTH_LONG
@@ -1529,11 +1527,12 @@ class EditorActivity : BaseActivity() {
             dataMap = mapOf("worldJson" to json, "updatedAt" to System.currentTimeMillis()),
             onSuccess = {
                 isSaving = false
+                lastSavedWorldJson = json
                 onComplete()
             },
             onError = { error ->
                 isSaving = false
-                Toast.makeText(this, "Failed to save world: $error", Toast.LENGTH_LONG).show()
+                if (showErrors) Toast.makeText(this, "Failed to save world: $error", Toast.LENGTH_LONG).show()
             }
         )
     }
@@ -1545,10 +1544,14 @@ class EditorActivity : BaseActivity() {
             glSurfaceView.onResume()
         }
         handler.post(movementRunnable)
+        handler.postDelayed(autosaveRunnable, AUTOSAVE_INTERVAL_MS)
     }
 
     override fun onPause() {
         handler.removeCallbacksAndMessages(null)
+        if (::editorState.isInitialized && lastSavedWorldJson != runCatching { editorState.toJson() }.getOrNull()) {
+            saveWorldToStorage({}, showErrors = false)
+        }
         if (::glSurfaceView.isInitialized) {
             glSurfaceView.onPause()
         }
@@ -1564,6 +1567,18 @@ class EditorActivity : BaseActivity() {
     private var joystickX = 0f
     private var joystickZ = 0f
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val autosaveRunnable = object : Runnable {
+        override fun run() {
+            if (isFinishing || isDestroyed) return
+            if (::editorState.isInitialized && !isSaving) {
+                val currentJson = runCatching { editorState.toJson() }.getOrNull()
+                if (currentJson != null && currentJson != lastSavedWorldJson) {
+                    saveWorldToStorage({}, showErrors = false)
+                }
+            }
+            handler.postDelayed(this, AUTOSAVE_INTERVAL_MS)
+        }
+    }
     private val movementRunnable = object : Runnable {
         override fun run() {
             if (joystickX != 0f || joystickZ != 0f) {
@@ -1887,5 +1902,6 @@ class EditorActivity : BaseActivity() {
 
     companion object {
         private const val REQUEST_EDITOR_PAUSE = 2001
+        private const val AUTOSAVE_INTERVAL_MS = 15_000L
     }
 }
