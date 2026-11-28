@@ -58,7 +58,7 @@ object SupabaseClient {
         val requestBuilder = Request.Builder()
             .url(url)
             .addHeader("apikey", apiKey)
-            .addHeader("Authorization", "Bearer $apiKey")
+            .addHeader("Authorization", "Bearer ${SupabaseAuthClient.getSession()?.accessToken ?: apiKey}")
             .addHeader("Accept", "application/json")
             .get()
 
@@ -154,7 +154,7 @@ object SupabaseClient {
         val requestBuilder = Request.Builder()
             .url(url)
             .addHeader("apikey", apiKey)
-            .addHeader("Authorization", "Bearer $apiKey")
+            .addHeader("Authorization", "Bearer ${SupabaseAuthClient.getSession()?.accessToken ?: apiKey}")
             .addHeader("Accept", "application/json")
             .get()
 
@@ -208,7 +208,7 @@ object SupabaseClient {
         val requestBuilder = Request.Builder()
             .url(url)
             .addHeader("apikey", apiKey)
-            .addHeader("Authorization", "Bearer $apiKey")
+            .addHeader("Authorization", "Bearer ${SupabaseAuthClient.getSession()?.accessToken ?: apiKey}")
             .addHeader("Prefer", "return=representation")
             .post(bodyReq)
 
@@ -260,7 +260,7 @@ object SupabaseClient {
         val requestBuilder = Request.Builder()
             .url(url)
             .addHeader("apikey", apiKey)
-            .addHeader("Authorization", "Bearer $apiKey")
+            .addHeader("Authorization", "Bearer ${SupabaseAuthClient.getSession()?.accessToken ?: apiKey}")
             .addHeader("Prefer", "return=representation")
             .patch(bodyReq)
 
@@ -308,7 +308,7 @@ object SupabaseClient {
         val requestBuilder = Request.Builder()
             .url(url)
             .addHeader("apikey", apiKey)
-            .addHeader("Authorization", "Bearer $apiKey")
+            .addHeader("Authorization", "Bearer ${SupabaseAuthClient.getSession()?.accessToken ?: apiKey}")
             .delete()
 
         client.newCall(requestBuilder.build()).enqueue(object : Callback {
