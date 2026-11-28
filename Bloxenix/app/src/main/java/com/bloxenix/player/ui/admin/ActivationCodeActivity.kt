@@ -16,8 +16,14 @@ import androidx.compose.ui.unit.sp
 import com.bloxenix.player.R
 import com.bloxenix.player.data.firebase.FirebaseClient
 import com.bloxenix.player.data.session.SessionManager
+import com.bloxenix.player.data.remote.ApiClient
+import com.bloxenix.player.data.remote.VerifyActivationCodeRequest
+import com.bloxenix.player.data.remote.VerifyActivationCodeResponse
 import com.bloxenix.player.ui.base.BaseActivity
 import com.bloxenix.player.util.Constants
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 
 class ActivationCodeActivity : BaseActivity() {
 
@@ -46,14 +52,38 @@ class ActivationCodeActivity : BaseActivity() {
             errorState.value = "You must be logged in"
             return
         }
-
-        if (code.startsWith("A-")) {
-            applyRole("admin")
-        } else if (code.startsWith("M-")) {
-            applyRole("moderator")
-        } else {
-            errorState.value = "Invalid code format"
+        if (code.isBlank()) {
+            errorState.value = "Enter an activation code"
+            return
         }
+
+        errorState.value = "Verifying code..."
+        ApiClient.cloudFunctions.verifyActivationCode(
+            VerifyActivationCodeRequest(code = code, userId = uid)
+        ).enqueue(object : Callback<VerifyActivationCodeResponse> {
+            override fun onResponse(
+                call: Call<VerifyActivationCodeResponse>,
+                response: Response<VerifyActivationCodeResponse>
+            ) {
+                val result = response.body()
+                if (!response.isSuccessful || result == null) {
+                    errorState.value = "Activation verification failed"
+                    return
+                }
+
+                val grantedRole = result.role?.lowercase()
+                if (!result.granted || grantedRole !in setOf("admin", "moderator")) {
+                    errorState.value = "Invalid or expired activation code"
+                    return
+                }
+
+                applyRole(grantedRole)
+            }
+
+            override fun onFailure(call: Call<VerifyActivationCodeResponse>, t: Throwable) {
+                errorState.value = "Could not verify activation code. Check your connection and try again."
+            }
+        })
     }
 
     private fun applyRole(role: String) {
@@ -69,9 +99,8 @@ class ActivationCodeActivity : BaseActivity() {
         FirebaseClient.updateRecord(Constants.COLLECTION_USERS, uid, updates, {
             SessionManager.clearCache()
             finish()
-        }, {
-            SessionManager.clearCache()
-            finish()
+        }, { error ->
+            errorState.value = "Could not update account: $error"
         })
     }
 }
