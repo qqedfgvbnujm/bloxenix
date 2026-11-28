@@ -42,21 +42,30 @@ class ActiveServersActivity : BaseActivity() {
             ActiveServersScreen(
                 servers = serversState.value,
                 onClose = { finish() },
-                onServerClick = { server -> joinServer(server) }
+                onServerClick = { server -> joinServer(server) },
+                onApplyFilters = { minPlayers, maxPlayers, minAgeMs, maxAgeMs, sortDescending ->
+                    loadServers(minPlayers, maxPlayers, minAgeMs, maxAgeMs, sortDescending)
+                }
             )
         }
 
         loadServers()
     }
 
-    private fun loadServers() {
+    private fun loadServers(
+        minPlayers: Int = 0,
+        maxPlayers: Int = Int.MAX_VALUE,
+        minAgeMs: Long = 0L,
+        maxAgeMs: Long = Constants.SERVER_MAX_AGE_MS,
+        sortDescending: Boolean = true
+    ) {
         ServerRepository.getServersForGame(
             gameId = gameId,
-            minPlayers = 0,
-            maxPlayers = Int.MAX_VALUE,
-            minAgeMs = 0L,
-            maxAgeMs = Constants.SERVER_MAX_AGE_MS,
-            sortDescending = true,
+            minPlayers = minPlayers,
+            maxPlayers = maxPlayers,
+            minAgeMs = minAgeMs,
+            maxAgeMs = maxAgeMs,
+            sortDescending = sortDescending,
             onSuccess = { servers ->
                 serversState.value = servers
             },
@@ -76,16 +85,19 @@ class ActiveServersActivity : BaseActivity() {
 fun ActiveServersScreen(
     servers: List<Server>,
     onClose: () -> Unit,
-    onServerClick: (Server) -> Unit
+    onServerClick: (Server) -> Unit,
+    onApplyFilters: (Int, Int, Long, Long, Boolean) -> Unit
 ) {
+    var playerRange by remember { mutableStateOf(0f..100f) }
+    var ageRangeHours by remember { mutableStateOf(0f..168f) }
+    var sortDescending by remember { mutableStateOf(true) }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(colorResource(R.color.background_primary))
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize()
-        ) {
+        Column(modifier = Modifier.fillMaxSize()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -109,17 +121,74 @@ fun ActiveServersScreen(
                 }
             }
 
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+            ) {
+                Text(
+                    text = "Players: ${playerRange.start.toInt()}–${playerRange.endInclusive.toInt()}",
+                    color = colorResource(R.color.text_primary)
+                )
+                RangeSlider(
+                    value = playerRange,
+                    onValueChange = { playerRange = it },
+                    valueRange = 0f..100f
+                )
+                Text(
+                    text = "Server age: ${ageRangeHours.start.toInt()}–${ageRangeHours.endInclusive.toInt()} hours",
+                    color = colorResource(R.color.text_primary)
+                )
+                RangeSlider(
+                    value = ageRangeHours,
+                    onValueChange = { ageRangeHours = it },
+                    valueRange = 0f..168f
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("Sort by players", color = colorResource(R.color.text_primary))
+                    FilterChip(
+                        selected = sortDescending,
+                        onClick = { sortDescending = !sortDescending },
+                        label = { Text(if (sortDescending) "Most first" else "Fewest first") }
+                    )
+                }
+                Button(
+                    onClick = {
+                        onApplyFilters(
+                            playerRange.start.toInt(),
+                            playerRange.endInclusive.toInt(),
+                            playerRange.start.let { ageRangeHours.start.toLong() } * 60L * 60L * 1000L,
+                            ageRangeHours.endInclusive.toLong() * 60L * 60L * 1000L,
+                            sortDescending
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Apply filters")
+                }
+            }
+
             if (servers.isEmpty()) {
                 Box(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(text = "No active servers found", color = colorResource(R.color.text_secondary))
+                    Text(
+                        text = "No active servers found",
+                        color = colorResource(R.color.text_secondary)
+                    )
                 }
             } else {
                 LazyColumn(
                     modifier = Modifier
-                        .fillMaxSize()
+                        .fillMaxWidth()
+                        .weight(1f)
                         .padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
