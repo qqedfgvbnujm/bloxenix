@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bloxenix</string>
+    <string name="splash_status">ゲームデータを読み込んでいます</string>
+    <string name="no_internet_title">インターネット接続がありません</string>
+    <string name="no_internet_message">Bloxenixに接続できませんでした。インターネット接続を確認してもう一度お試しください。</string>
+    <string name="retry">再試行</string>
+    <string name="play_offline_games">オフラインでプレイ</string>
+    <string name="offline_games_title">ダウンロード済みのゲーム</string>
+    <string name="offline_games_empty">まだダウンロードしたゲームはありません</string>
+    <string name="back">戻る</string>
+    <string name="loading_offline_game">%1$s をオフラインで読み込み中…</string>
+    <string name="log_in">ログイン</string>
+    <string name="sign_up">新規登録</string>
+    <string name="username">ユーザー名</string>
+    <string name="password">パスワード</string>
+    <string name="email">メールアドレス</string>
+    <string name="email_optional">メール (任意)</string>
+    <string name="username_email_uid">ユーザー名、メールまたはUID</string>
+    <string name="confirm_password">パスワードの確認</string>
+    <string name="set_date_of_birth">生年月日を設定</string>
+
+    <!-- More Menu & Common -->
+    <string name="more_title">その他</string>
+    <string name="log_out">ログアウト</string>
+    <string name="info_title">アプリ情報</string>
+    <string name="currency_title">通貨</string>
+    <string name="subscription_title">X+</string>
+    <string name="friends_title">フレンド</string>
+    <string name="messages_title">メッセージ</string>
+    <string name="users_title">ユーザー</string>
+    <string name="notifications_title">通知</string>
+    <string name="streak_title">連続ログイン</string>
+    <string name="exp_title">Exp</string>
+    <string name="promos_title">プロモコード</string>
+    <string name="shop_title">ショップ</string>
+    <string name="groups_title">グループ</string>
+    <string name="ai_assistant_title">Bloxenix AI</string>
+    <string name="studio_title">Studio</string>
+    <string name="settings_title">設定</string>
+    <string name="theme_manager">テーママネージャー</string>
+    <string name="plugins">プラグイン</string>
+    <string name="giveaways">giveaways</string>
+    <string name="prize_wheel">プライズホイール</string>
+    <string name="continue_playing">プレイを続ける</string>
+    <string name="recommended">おすすめ</string>
+    <string name="all_games">すべてのゲーム</string>
+    <string name="play">プレイ</string>
+    <string name="download">ダウンロード</string>
+    <string name="active_servers">アクティブなサーバー</string>
+
+    <!-- Experience & Luck -->
+    <string name="try_my_luck">運試しをする</string>
+    <string name="exp_level_format">%1$d Lvl</string>
+    <string name="exp_progress_format">%1$d/100 Exp</string>
+    <string name="exp_combined_format">%1$d/100 Exp · Lvl %2$d</string>
+    <string name="total_experience_prefix">累計経験値: </string>
+    <string name="luck_win">すごい！+100 Exp を獲得しました！</string>
+    <string name="luck_fail">次は運が向くといいですね！</string>
+
+    <!-- Settings -->
+    <string name="nickname">ニックネーム</string>
+    <string name="save">保存</string>
+    <string name="change_password">パスワード変更</string>
+    <string name="avatar">Avatar</string>
+    <string name="use_character">キャラクターを使用</string>
+    <string name="gallery_price">ギャラリー (50 B)</string>
+    <string name="interface_language">インターフェース言語</string>
+    <string name="game_language">ゲーム言語</string>
+    <string name="region">地域</string>
+    <string name="accent_color">アクセントカラー</string>
+
+    <!-- Editor -->
+    <string name="shapes">図形</string>
+    <string name="materials">素材</string>
+    <string name="color">色</string>
+    <string name="custom_color">カスタムカラー</string>
+    <string name="tools_coding">ツール</string>
+    <string name="undo">元に戻す</string>
+    <string name="redo">やり直し</string>
+    <string name="play_test">▶ テスト</string>
+    <string name="weld_tool_active">Weld有効。2つのパーツを選択。</string>
+    <string name="parts_welded">パーツが結合されました！</string>
+
+    <!-- Other UI -->
+    <string name="currency_symbol_b">B</string>
+    <string name="added_to_favorites">Oお気に入りに追加しました</string>
+    <string name="report_sent">通報を送信しました</string>
+</resources>

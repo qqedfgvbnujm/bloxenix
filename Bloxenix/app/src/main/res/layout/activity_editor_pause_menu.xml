@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/overlay_dark"
+    android:gravity="center"
+    android:padding="24dp">
+
+    <Button android:id="@+id/btnContinueEditing" style="@style/ButtonPrimary" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Continue editing game" />
+
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider" android:layout_marginTop="16dp" android:layout_marginBottom="16dp" />
+
+    <Button android:id="@+id/btnSaveEditor" style="@style/ButtonSecondary" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Save" />
+    <Button android:id="@+id/btnSaveExitEditor" style="@style/ButtonSecondary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Save &amp; exit" />
+    <Button android:id="@+id/btnExitNoSaveEditor" style="@style/ButtonSecondary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Exit without save" />
+
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider" android:layout_marginTop="16dp" android:layout_marginBottom="16dp" />
+
+    <Button android:id="@+id/btnEditorSettings" style="@style/ButtonSecondary" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Settings" />
+    <Button android:id="@+id/btnRemoveDuplicates" style="@style/ButtonSecondary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Delete duplicate blocks (0)" />
+
+</LinearLayout>

@@ -1,0 +1,12 @@
+For billing configuration:
+
+150 Bloxys --> 150_bl, 1.00$
+500 Bloxys --> 500_bl, 3.00
+1000 Bloxys --> 1000_bl, 5.00$
+2500 Bloxys --> 2500_bl, 10.00$
+5000 Bloxys --> 5000_bl, 17.50$
+10000 Bloxys --> 10000_bl, 20.00$
+
+1 Month subscription --> 1_month, 10.00, 1),
+        SubscriptionOffer("6_months", "6 months", 45.00, 6),
+        SubscriptionOffer("1_year",

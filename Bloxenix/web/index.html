@@ -1,0 +1,2170 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bloxenix Web</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --background-primary: #0A0A0A;
+            --background-secondary: #141414;
+            --background-card: #1E1E1E;
+            --surface-elevated: #252525;
+            --bloxenix-red: #FF4B4B;
+            --bloxenix-red-dark: #D32F2F;
+            --text-primary: #FFFFFF;
+            --text-secondary: #9E9E9E;
+            --text-disabled: #424242;
+            --gold-bloxys: #FFD700;
+            --online-green: #00E676;
+            --error-red: #FF5252;
+            --badge-admin: #FF1744;
+            --badge-mod: #2196F3;
+            --badge-subscribed: #AA00FF;
+            --divider: rgba(255, 255, 255, 0.1);
+            --transition: all 0.2s ease-in-out;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--background-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--background-primary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2D2D2D;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--bloxenix-red);
+        }
+
+        .top-bar {
+            height: 56px;
+            background: var(--background-secondary);
+            border-bottom: 1px solid var(--divider);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .app-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .app-logo {
+            width: 28px;
+            height: 28px;
+            background: var(--bloxenix-red);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 900;
+            font-size: 16px;
+            overflow: hidden;
+        }
+
+        .app-title {
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            color: var(--text-primary);
+        }
+
+        .top-bar-spacer {
+            flex: 1;
+        }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: var(--text-primary);
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .currency-pill {
+            height: 32px;
+            background: rgba(255, 215, 0, 0.12);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 16px;
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--gold-bloxys);
+            cursor: pointer;
+            margin: 0 6px;
+        }
+
+        .main-container {
+            flex: 1;
+            padding: 16px;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding-bottom: 80px;
+        }
+
+        .section-card {
+            background: var(--background-secondary);
+            border-radius: 24px;
+            border: 1px solid var(--divider);
+            padding: 16px;
+            margin-top: 14px;
+        }
+
+        .section-label {
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .player-card {
+            background: var(--background-card);
+            border-radius: 32px;
+            border: 1px solid var(--divider);
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .player-card:hover {
+            border-color: rgba(255, 75, 75, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .player-avatar-circle {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: var(--background-secondary);
+            border: 2px solid var(--bloxenix-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--bloxenix-red);
+        }
+
+        .player-avatar-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .player-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .player-header-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .player-nickname {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .badge-tag {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: #fff;
+            text-transform: uppercase;
+        }
+
+        .badge-admin { background: var(--badge-admin); }
+        .badge-mod { background: var(--badge-mod); }
+        .badge-sub { background: var(--badge-subscribed); }
+
+        .player-username {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .player-exp {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--bloxenix-red);
+            margin-top: 2px;
+        }
+
+        .games-horizontal {
+            display: flex;
+            gap: 14px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 14px;
+        }
+
+        .game-item-card {
+            width: 160px;
+            flex-shrink: 0;
+            background: var(--background-card);
+            border: 1px solid var(--divider);
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .games-grid .game-item-card {
+            width: 100%;
+        }
+
+        .game-item-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--bloxenix-red);
+        }
+
+        .game-cover {
+            width: 100%;
+            height: 110px;
+            background: var(--surface-elevated);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .game-info {
+            padding: 10px;
+        }
+
+        .game-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .game-author {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .game-stats-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 6px;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .bottom-nav {
+            height: 64px;
+            background: var(--background-secondary);
+            border-top: 1px solid var(--divider);
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            flex: 1;
+            height: 100%;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .nav-btn span {
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .nav-btn.active {
+            color: var(--text-primary);
+        }
+
+        .nav-btn.active i {
+            color: var(--bloxenix-red);
+        }
+
+        .app-view {
+            display: none;
+        }
+
+        .app-view.active {
+            display: block;
+        }
+
+        .auth-container {
+            max-width: 420px;
+            margin: 40px auto;
+            background: var(--background-secondary);
+            border: 1px solid var(--divider);
+            border-radius: 28px;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            height: 48px;
+            background: var(--background-card);
+            border: 1px solid var(--divider);
+            border-radius: 12px;
+            padding: 0 16px;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--bloxenix-red);
+        }
+
+        .btn-action {
+            width: 100%;
+            height: 50px;
+            background: var(--bloxenix-red);
+            color: #fff;
+            border: none;
+            border-radius: 25px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 8px;
+        }
+
+        .btn-action:hover {
+            background: var(--bloxenix-red-dark);
+        }
+
+        .btn-secondary {
+            background: var(--background-card);
+            color: var(--text-primary);
+            border: 1px solid var(--divider);
+        }
+
+        .more-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .more-item {
+            background: var(--background-card);
+            border: 1px solid var(--divider);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .more-item:hover {
+            border-color: var(--bloxenix-red);
+            background: var(--surface-elevated);
+        }
+
+        .more-item i {
+            font-size: 24px;
+            color: var(--bloxenix-red);
+        }
+
+        .more-item span {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .form-error { color: var(--error-red); font-size: 12px; text-align: left; min-height: 16px; margin: -4px 0 8px; }
+        .form-hint { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+        .date-btn { display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-align: left; }
+        .date-btn span.placeholder { color: var(--text-secondary); }
+        .drum-wrap { position: relative; display: flex; height: 180px; overflow: hidden; border-radius: 16px; background: var(--background-card);
+            -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
+        .drum-highlight { position: absolute; left: 8px; right: 8px; top: 72px; height: 36px; border-radius: 10px; background: rgba(255,255,255,0.07);
+            border: 1px solid var(--divider); pointer-events: none; }
+        .drum-col { position: relative; flex: 1; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+        .drum-col[data-col="month"] { flex: 1.7; }
+        .drum-list { position: absolute; left: 0; right: 0; top: 0; transform: translateY(-36px); }
+        .drum-list.settle { transition: transform 0.15s ease-out; }
+        .drum-item { height: 36px; line-height: 36px; text-align: center; font-size: 16px; color: var(--text-secondary); white-space: nowrap; }
+        .drum-item.sel { color: var(--text-primary); font-weight: 700; }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-body {
+            background: var(--background-secondary);
+            border: 1px solid var(--divider);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            padding: 24px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            font-size: 20px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .ai-box {
+            background: var(--background-card);
+            border: 1px solid var(--divider);
+            border-radius: 16px;
+            height: 380px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            margin-top: 16px;
+        }
+
+        .ai-messages {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .msg-bubble {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .msg-bot {
+            background: var(--surface-elevated);
+            color: var(--text-primary);
+            align-self: flex-start;
+            border-top-left-radius: 2px;
+        }
+
+        .msg-user {
+            background: var(--bloxenix-red);
+            color: #fff;
+            align-self: flex-end;
+            border-top-right-radius: 2px;
+        }
+
+        .ai-input-row {
+            display: flex;
+            padding: 10px;
+            gap: 8px;
+            background: var(--background-secondary);
+            border-top: 1px solid var(--divider);
+        }
+
+        .theme-dots-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .color-dot {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: var(--transition);
+        }
+
+        .color-dot:hover, .color-dot.active {
+            transform: scale(1.15);
+            border-color: #fff;
+        }
+
+        /* Floating Download FAB */
+        .fab-download {
+            position: fixed;
+            bottom: 76px;
+            right: 20px;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: var(--bloxenix-red);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 4px 16px rgba(255, 75, 75, 0.45);
+            cursor: pointer;
+            z-index: 1000;
+            transition: var(--transition);
+        }
+        .fab-download:hover {
+            transform: scale(1.1);
+            background: var(--bloxenix-red-dark);
+            box-shadow: 0 6px 22px rgba(255, 75, 75, 0.65);
+        }
+        .fab-download:active {
+            transform: scale(0.95);
+        }
+
+        /* Download Page Styles */
+        .download-page-header {
+            height: 56px;
+            background: var(--background-secondary);
+            border-bottom: 1px solid var(--divider);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            margin: -16px -16px 20px -16px;
+        }
+
+        .download-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .download-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .download-card {
+            background: var(--background-card);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid var(--divider);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            transition: var(--transition);
+        }
+
+        .download-card:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        .platform-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .platform-icon {
+            font-size: 32px;
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .platform-icon.android {
+            background: rgba(61, 220, 132, 0.15);
+            color: #3DDC84;
+        }
+
+        .platform-icon.windows {
+            background: rgba(0, 164, 239, 0.15);
+            color: #00A4EF;
+        }
+
+        .platform-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .platform-sub {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .download-main-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .all-versions-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--bloxenix-red);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+            align-self: flex-start;
+            transition: var(--transition);
+        }
+
+        .all-versions-toggle:hover {
+            text-decoration: underline;
+            opacity: 0.9;
+        }
+
+        .versions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--divider);
+        }
+
+        .version-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--surface-elevated);
+            padding: 12px 16px;
+            border-radius: 12px;
+        }
+
+        .version-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .version-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge-latest {
+            background: var(--online-green);
+            color: #000;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .version-date {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .btn-sm {
+            height: 34px;
+            padding: 0 14px;
+            font-size: 12px;
+            width: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="fab-download" id="fabDownload" onclick="showView('download')" title="Download Bloxenix App">
+        <i class="fa-solid fa-download"></i>
+    </div>
+
+    <header class="top-bar">
+        <div class="app-brand" onclick="showView('home')">
+            <div class="app-logo">
+                <img src="https://i.ibb.co/hJn2QkpC/image.png" alt="Bloxenix Logo" style="width:100%; height:100%; object-fit:contain; border-radius:6px;">
+            </div>
+            <span class="app-title">Bloxenix</span>
+        </div>
+
+        <div class="top-bar-spacer"></div>
+
+        <button class="icon-btn" onclick="openSearchModal()" aria-label="Search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+
+        <button class="icon-btn" onclick="openNotificationsModal()" aria-label="Notifications">
+            <i class="fa-solid fa-bell"></i>
+        </button>
+
+        <div class="currency-pill" onclick="openCurrencyModal()">
+            <i class="fa-solid fa-coins"></i>
+            <span id="topCurrency">0</span>
+        </div>
+
+        <button class="icon-btn" onclick="showView('more')" aria-label="More">
+            <i class="fa-solid fa-ellipsis-vertical"></i>
+        </button>
+    </header>
+
+    <main class="main-container">
+
+        <section id="view-auth" class="app-view">
+            <div class="auth-container">
+                <img src="https://i.ibb.co/hJn2QkpC/image.png" alt="Bloxenix Logo" style="width:64px; height:64px; object-fit:contain; border-radius:16px; margin:0 auto 16px; display:block;">
+                <h2 id="authTitle" style="margin-bottom: 8px;">Sign in to Bloxenix</h2>
+                <p id="authSub" style="color: var(--text-secondary); font-size: 13px; margin-bottom: 24px;">Enter your login details or create an account</p>
+
+                <div class="form-group">
+                    <label for="authIdentifier" id="authLabelId">Username / Email / ID</label>
+                    <input type="text" id="authIdentifier" class="form-input" placeholder="username">
+                </div>
+
+                <div class="form-group">
+                    <label for="authPassword" id="authLabelPass">Password</label>
+                    <input type="password" id="authPassword" class="form-input" placeholder="••••••••">
+                </div>
+
+                <button class="btn-action" id="authLoginBtn" onclick="handleLogin()">Log In</button>
+                <button class="btn-action btn-secondary" id="authRegisterBtn" style="margin-top: 10px;" onclick="showView('register')">Create account</button>
+                <button class="btn-action btn-secondary" id="authGuestBtn" style="margin-top: 10px;" onclick="handleGuestLogin()">Play as Guest</button>
+            </div>
+        </section>
+
+        <section id="view-register" class="app-view">
+            <div class="auth-container">
+                <h2 id="regTitle" style="margin-bottom: 8px;"></h2>
+                <p id="regSub" style="color: var(--text-secondary); font-size: 13px; margin-bottom: 24px;"></p>
+
+                <div class="form-group">
+                    <label for="regUsername" id="regLabelUser"></label>
+                    <input type="text" id="regUsername" class="form-input" maxlength="30" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" oninput="sanitizeUsername(this)">
+                    <div class="form-hint" id="regUserHint"></div>
+                </div>
+
+                <div class="form-group">
+                    <label id="regLabelBirth"></label>
+                    <button type="button" class="form-input date-btn" id="regBirthBtn" onclick="openDatePicker()">
+                        <span id="regBirthText" class="placeholder"></span>
+                        <i class="fa-solid fa-calendar-days"></i>
+                    </button>
+                </div>
+
+                <div class="form-group">
+                    <label for="regEmail" id="regLabelEmail"></label>
+                    <input type="email" id="regEmail" class="form-input" autocomplete="email">
+                </div>
+
+                <div class="form-group">
+                    <label for="regPassword" id="regLabelPass"></label>
+                    <input type="password" id="regPassword" class="form-input" maxlength="25" autocomplete="new-password">
+                </div>
+
+                <div class="form-group">
+                    <label for="regPassword2" id="regLabelPass2"></label>
+                    <input type="password" id="regPassword2" class="form-input" maxlength="25" autocomplete="new-password">
+                </div>
+
+                <div class="form-error" id="regError"></div>
+                <button class="btn-action" id="regSubmitBtn" onclick="handleRegister()"></button>
+                <button class="btn-action btn-secondary" id="regBackBtn" style="margin-top: 10px;" onclick="showView('auth')"></button>
+            </div>
+        </section>
+
+        <section id="view-home" class="app-view active">
+            <div class="player-card" id="playerCard" onclick="showView('profile')">
+                <div class="player-avatar-circle" id="playerAvatarCircle">
+                    <span id="avatarLetter">B</span>
+                </div>
+                <div class="player-info">
+                    <div class="player-header-row">
+                        <span class="player-nickname" id="playerNickname">Loading...</span>
+                        <div id="playerBadges"></div>
+                    </div>
+                    <span class="player-username" id="playerUsername">@loading</span>
+                    <span class="player-exp" id="playerExp">0 EXP • Lv. 0</span>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-label" id="lblContinuePlaying">CONTINUE PLAYING</div>
+                <div class="games-horizontal" id="continuePlayingList">
+                    <div class="empty-state">No recently played games</div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-label" id="lblRecommended">RECOMMENDED</div>
+                <div class="games-horizontal" id="recommendedList">
+                    <div class="empty-state">Loading recommended Firebase games...</div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-label" id="lblAllGames">ALL GAMES</div>
+                <div class="games-grid" id="allGamesGrid">
+                    <div class="empty-state">Loading all Firebase games...</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-shop" class="app-view">
+            <h2 id="titleShop" style="margin-bottom: 16px;">Avatar Shop</h2>
+            <div class="games-grid" id="shopItemsGrid">
+                <div class="empty-state">Loading shop items from Firebase...</div>
+            </div>
+        </section>
+
+        <section id="view-studio" class="app-view">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h2 id="titleStudio">Studio Projects</h2>
+                <button class="btn-action" id="btnNewWorld" style="width: auto; padding: 0 20px; height: 40px;" onclick="createNewWorld()">+ New World</button>
+            </div>
+            <div class="games-grid" id="studioWorldsGrid">
+                <div class="empty-state">Loading your Firebase worlds...</div>
+            </div>
+        </section>
+
+        <section id="view-chat" class="app-view">
+            <h2 id="titleChat" style="margin-bottom: 16px;">Messages & Friends</h2>
+            <div class="section-card" id="chatList">
+                <div class="empty-state">Chats & Friends active in real-time Firebase</div>
+            </div>
+        </section>
+
+        <section id="view-profile" class="app-view">
+            <div class="section-card">
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <div class="player-avatar-circle" style="width: 80px; height: 80px;" id="profileAvatarCircle">
+                        <span id="profileAvatarLetter">B</span>
+                    </div>
+                    <div>
+                        <h2 id="profNickname">---</h2>
+                        <p style="color: var(--text-secondary); font-size: 13px;" id="profUsername">@---</p>
+                        <p style="color: var(--bloxenix-red); font-weight: bold; margin-top: 4px;" id="profExp">0 EXP</p>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <span class="section-label">Theme Color</span>
+                    <div class="theme-dots-row">
+                        <div class="color-dot active" style="background:#FF4B4B;" onclick="changeTheme('#FF4B4B')"></div>
+                        <div class="color-dot" style="background:#2196F3;" onclick="changeTheme('#2196F3')"></div>
+                        <div class="color-dot" style="background:#00E676;" onclick="changeTheme('#00E676')"></div>
+                        <div class="color-dot" style="background:#9C27B0;" onclick="changeTheme('#9C27B0')"></div>
+                        <div class="color-dot" style="background:#FFD700;" onclick="changeTheme('#FFD700')"></div>
+                    </div>
+                </div>
+            </div>
+            <button class="btn-action btn-secondary" id="btnLogout" style="margin-top: 20px;" onclick="logout()">Log Out</button>
+        </section>
+
+        <section id="view-more" class="app-view">
+            <h2 id="titleMore" style="margin-bottom: 16px;">More</h2>
+            <div class="more-grid">
+                <div class="more-item" onclick="showView('chat')"><i class="fa-solid fa-users"></i><span>Friends</span></div>
+                <div class="more-item" onclick="showView('shop')"><i class="fa-solid fa-store"></i><span>Avatar Shop</span></div>
+                <div class="more-item" onclick="showView('studio')"><i class="fa-solid fa-code"></i><span>Studio</span></div>
+                <div class="more-item" onclick="openCurrencyModal()"><i class="fa-solid fa-coins"></i><span>Currency</span></div>
+                <div class="more-item" onclick="openPromosModal()"><i class="fa-solid fa-gift"></i><span>Promos</span></div>
+                <div class="more-item" onclick="openLuckyWheelModal()"><i class="fa-solid fa-compass"></i><span>Lucky Wheel</span></div>
+                <div class="more-item" onclick="openBxAiModal()"><i class="fa-solid fa-robot"></i><span>BxAI Assistant</span></div>
+                <div class="more-item" onclick="openAchievementsModal()"><i class="fa-solid fa-award"></i><span>Achievements</span></div>
+                <div class="more-item" onclick="showView('download')"><i class="fa-solid fa-download"></i><span>Download App</span></div>
+            </div>
+        </section>
+
+        <section id="view-download" class="app-view">
+            <div class="download-page-header">
+                <div class="download-brand">
+                    <button class="icon-btn" onclick="showView('home')" aria-label="Back">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <div class="app-logo">
+                        <img src="https://i.ibb.co/hJn2QkpC/image.png" alt="Bloxenix Logo" style="width:100%; height:100%; object-fit:contain; border-radius:6px;">
+                    </div>
+                    <span class="app-title">Bloxenix</span>
+                </div>
+            </div>
+
+            <div class="download-container">
+                <!-- Android Block -->
+                <div class="download-card">
+                    <div class="platform-header">
+                        <div class="platform-icon android">
+                            <i class="fa-brands fa-android"></i>
+                        </div>
+                        <div>
+                            <div class="platform-title">Android</div>
+                            <div class="platform-sub">Application for Android smartphones and tablets</div>
+                        </div>
+                    </div>
+                    <button class="btn-action download-main-btn" onclick="triggerAppDownload('android', '1.0.0-β')">
+                        <i class="fa-solid fa-download"></i> Download latest 1.0.0-β
+                    </button>
+                    <div class="all-versions-toggle" onclick="toggleVersions('android')">
+                        <span>All versions</span>
+                        <i class="fa-solid fa-chevron-down" id="chevron-android"></i>
+                    </div>
+                    <div class="versions-list" id="versions-android" style="display: none;">
+                        <div class="version-item">
+                            <div class="version-info">
+                                <div class="version-name">1.0.0-β <span class="badge-latest">Latest</span></div>
+                                <div class="version-date">Current release (APK)</div>
+                            </div>
+                            <button class="btn-action btn-secondary btn-sm" onclick="triggerAppDownload('android', '1.0.0-β')">
+                                <i class="fa-solid fa-download"></i> Download
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Windows Block -->
+                <div class="download-card">
+                    <div class="platform-header">
+                        <div class="platform-icon windows">
+                            <i class="fa-brands fa-windows"></i>
+                        </div>
+                        <div>
+                            <div class="platform-title">Windows</div>
+                            <div class="platform-sub">Application for Windows PC</div>
+                        </div>
+                    </div>
+                    <button class="btn-action download-main-btn" onclick="triggerAppDownload('windows', '1.0.0-β')">
+                        <i class="fa-solid fa-download"></i> Download latest 1.0.0-β
+                    </button>
+                    <div class="all-versions-toggle" onclick="toggleVersions('windows')">
+                        <span>All versions</span>
+                        <i class="fa-solid fa-chevron-down" id="chevron-windows"></i>
+                    </div>
+                    <div class="versions-list" id="versions-windows" style="display: none;">
+                        <div class="version-item">
+                            <div class="version-info">
+                                <div class="version-name">1.0.0-β <span class="badge-latest">Latest</span></div>
+                                <div class="version-date">Current release (EXE)</div>
+                            </div>
+                            <button class="btn-action btn-secondary btn-sm" onclick="triggerAppDownload('windows', '1.0.0-β')">
+                                <i class="fa-solid fa-download"></i> Download
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <nav class="bottom-nav">
+        <button class="nav-btn active" id="btnNavHome" onclick="showView('home')">
+            <i class="fa-solid fa-house"></i>
+            <span id="navHomeText">Home</span>
+        </button>
+        <button class="nav-btn" id="btnNavShop" onclick="showView('shop')">
+            <i class="fa-solid fa-store"></i>
+            <span id="navShopText">Shop</span>
+        </button>
+        <button class="nav-btn" id="btnNavStudio" onclick="showView('studio')">
+            <i class="fa-solid fa-cubes"></i>
+            <span id="navStudioText">Studio</span>
+        </button>
+        <button class="nav-btn" id="btnNavChat" onclick="showView('chat')">
+            <i class="fa-solid fa-comments"></i>
+            <span id="navChatText">Chat</span>
+        </button>
+        <button class="nav-btn" id="btnNavProfile" onclick="showView('profile')">
+            <i class="fa-solid fa-user"></i>
+            <span id="navProfileText">Profile</span>
+        </button>
+    </nav>
+
+    <div class="modal-overlay" id="dateModal">
+        <div class="modal-body" style="max-width: 340px;">
+            <i class="fa-solid fa-xmark close-btn" onclick="closeDatePicker()"></i>
+            <h3 id="dateTitle" style="margin-bottom: 16px;"></h3>
+            <div class="drum-wrap">
+                <div class="drum-highlight"></div>
+                <div class="drum-col" data-col="day"></div>
+                <div class="drum-col" data-col="month"></div>
+                <div class="drum-col" data-col="year"></div>
+            </div>
+            <div class="form-error" id="dateError" style="margin-top: 10px;"></div>
+            <button class="btn-action" id="dateDoneBtn" onclick="confirmDate()"></button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="gameModal">
+        <div class="modal-body">
+            <i class="fa-solid fa-xmark close-btn" onclick="closeGameModal()"></i>
+            <div id="gameModalContent">
+                <div class="empty-state">Loading game details...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="launcherModal">
+        <div class="modal-body" style="text-align: center;">
+            <i class="fa-solid fa-xmark close-btn" onclick="closeLauncherModal()"></i>
+            <i class="fa-solid fa-rocket" style="font-size: 48px; color: var(--bloxenix-red); margin-bottom: 16px;"></i>
+            <h2 id="launcherModalTitle" style="margin-bottom: 8px;">Launching Bloxenix App...</h2>
+            <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 24px;" id="launcherModalSub">Opening the game in your installed Bloxenix app on your device.</p>
+
+            <div style="background: var(--background-card); padding: 16px; border-radius: 16px; border: 1px solid var(--divider); margin-bottom: 20px;">
+                <p style="font-size: 13px; margin-bottom: 12px; color: var(--text-primary);" id="launcherDownloadPrompt">Don't have the Bloxenix App installed yet?</p>
+                <button class="btn-action" onclick="goToDownloadPage()">
+                    <i class="fa-solid fa-download"></i> Download App
+                </button>
+            </div>
+
+            <button class="btn-action btn-secondary" onclick="retryDeepLink()">Re-open App</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="promosModal">
+        <div class="modal-body">
+            <i class="fa-solid fa-xmark close-btn" onclick="closePromosModal()"></i>
+            <h2>Promos & Gift Codes</h2>
+            <p style="color: var(--text-secondary); font-size: 13px; margin: 8px 0 16px;">Enter a promo code to receive instant Bloxys rewards!</p>
+            <div class="form-group">
+                <label for="promoInput" style="display:none;">Promo Code</label>
+                <input type="text" id="promoInput" class="form-input" placeholder="e.g. WELCOME2025" style="text-transform: uppercase;" aria-label="Promo Code">
+            </div>
+            <button class="btn-action" onclick="redeemPromo()">Redeem Code</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="bxaiModal">
+        <div class="modal-body">
+            <i class="fa-solid fa-xmark close-btn" onclick="closeBxAiModal()"></i>
+            <h2>BxAI Assistant</h2>
+            <div class="ai-box">
+                <div class="ai-messages" id="aiMsgContainer">
+                    <div class="msg-bubble msg-bot">Hello! I am BxAI, your assistant in Bloxenix. Ask me anything about games, studio scripts, or platform rules!</div>
+                </div>
+                <div class="ai-input-row">
+                    <input type="text" id="aiInput" class="form-input" placeholder="Ask BxAI..." style="height: 38px;" aria-label="Ask BxAI" onkeydown="if(event.key==='Enter') sendAiMessage()">
+                    <button class="btn-action" style="width: auto; padding: 0 16px; height: 38px; margin: 0;" onclick="sendAiMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script>
+        // Вставьте сюда конфиг из Firebase Console → Project settings → Your apps → Web app
+        const FIREBASE_CONFIG = {
+            apiKey: "AIzaSyC3l7m4IKnpXGxPrqbYAmdUHrbGV5b3N2g",
+            authDomain: "bloxenix-qdvu.firebaseapp.com",
+            projectId: "bloxenix-qdvu",
+            storageBucket: "bloxenix-qdvu.firebasestorage.app",
+            messagingSenderId: "272029093452",
+            appId: "1:272029093452:android:936c5fbe7c4114441beee9"
+        };
+        firebase.initializeApp(FIREBASE_CONFIG);
+        const fbAuth = firebase.auth();
+        const fbDb = firebase.firestore();
+        const USERNAME_EMAIL_DOMAIN = "users.bloxenix.app";
+        let activeGameIdToLaunch = null;
+        let allLoadedGamesCache = [];
+
+        const translations = {
+            en: {
+                authTitle: "Sign in to Bloxenix",
+                authSub: "Enter your login details or create an account",
+                authLabelId: "Username",
+                authLabelPass: "Password",
+                authLoginBtn: "Log In",
+                authGuestBtn: "Play as Guest",
+                navHome: "Home",
+                navShop: "Shop",
+                navStudio: "Studio",
+                navChat: "Chat",
+                navProfile: "Profile",
+                continuePlaying: "CONTINUE PLAYING",
+                recommended: "RECOMMENDED",
+                allGames: "ALL GAMES",
+                noRecentGames: "No recently played games",
+                loadingRecommended: "Loading recommended Firebase games...",
+                loadingAllGames: "Loading all Firebase games...",
+                loadingShop: "Loading shop items from Firebase...",
+                shopTitle: "Avatar Shop",
+                shopEmpty: "Shop is currently empty",
+                studioTitle: "Studio Projects",
+                newWorldBtn: "+ New World",
+                loadingStudio: "Loading your Firebase worlds...",
+                noStudioWorlds: "You have no created worlds yet",
+                messagesTitle: "Messages & Friends",
+                loadingChat: "Chats & Friends active in real-time Firebase",
+                logoutBtn: "Log Out",
+                moreTitle: "More",
+                creatorBy: "by",
+                buyBtn: "Buy",
+                playBtn: "Play",
+                creatorLabel: "Creator",
+                noDesc: "No description provided.",
+                loadingGameDetails: "Loading game details...",
+                loadGameError: "Failed to load game",
+                loginErrPrompt: "Please enter login",
+                registerBtn: "Create account",
+                weakPass: "Password must be at least 6 characters",
+                registerErr: "Registration error: ",
+                regTitle: "Create account", regSub: "Fill in the details to join Bloxenix",
+                regLabelUser: "Username", regUserHint: "Letters, digits and _ only",
+                regLabelBirth: "Date of birth", regBirthPlaceholder: "Select date",
+                regLabelEmail: "Email (optional)", regLabelPass: "Password", regLabelPass2: "Confirm password",
+                regSubmit: "Sign up", regBack: "Back to login", dateTitle: "Date of birth", dateDone: "Done",
+                errUserEmpty: "Enter a username", errUserChars: "Username can contain only letters, digits and _",
+                errBirthEmpty: "Select your date of birth", errBirthFuture: "Date of birth cannot be in the future",
+                errEmail: "Enter a valid email or leave it empty", errPassLen: "Password must be 3 to 25 characters",
+                errPassMatch: "Passwords do not match", usernameTaken: "This username is already taken",
+                loginUseUsername: "Log in with your username",
+                wrongPass: "Incorrect password",
+                userNotFound: "User not found",
+                loginErr: "Login error: ",
+                guestErr: "Guest login error: ",
+                buySuccess: "Item successfully purchased!",
+                insufficientFunds: "Insufficient Bloxys",
+                authPrompt: "Please authenticate",
+                newWorldPrompt: "Enter new world name:",
+                worldCreated: "World successfully created!",
+                createWorldErr: "Error creating world: ",
+                currencyTitle: "Bloxys Currency Management",
+                noNotifications: "No new notifications",
+                searchPrompt: "Search Bloxenix:"
+            },
+            ru: {
+                authTitle: "Вход в Bloxenix",
+                authSub: "Введите логин или создайте аккаунт",
+                authLabelId: "Юзернейм",
+                authLabelPass: "Пароль",
+                authLoginBtn: "Войти",
+                authGuestBtn: "Войти как Гость",
+                navHome: "Главная",
+                navShop: "Магазин",
+                navStudio: "Студия",
+                navChat: "Чат",
+                navProfile: "Профиль",
+                continuePlaying: "ПРОДОЛЖИТЬ ИГРУ",
+                recommended: "РЕКОМЕНДОВАННЫЕ",
+                allGames: "ВСЕ ИГРЫ",
+                noRecentGames: "Нет недавно сыгранных игр",
+                loadingRecommended: "Загрузка рекомендованных игр Firebase...",
+                loadingAllGames: "Загрузка всех игр Firebase...",
+                loadingShop: "Загрузка товаров из Firebase...",
+                shopTitle: "Магазин Аватаров",
+                shopEmpty: "Магазин пока пуст",
+                studioTitle: "Проекты Студии",
+                newWorldBtn: "+ Новый Мир",
+                loadingStudio: "Загрузка ваших миров Firebase...",
+                noStudioWorlds: "У вас пока нет созданных миров",
+                messagesTitle: "Сообщения & Друзья",
+                loadingChat: "Чаты и друзья в реальном времени Firebase",
+                logoutBtn: "Выйти из аккаунта",
+                moreTitle: "Дополнительно",
+                creatorBy: "от",
+                buyBtn: "Купить",
+                playBtn: "Играть",
+                creatorLabel: "Создатель",
+                noDesc: "Описание отсутствует.",
+                loadingGameDetails: "Загрузка информации об игре...",
+                loadGameError: "Ошибка загрузки игры",
+                loginErrPrompt: "Введите логин",
+                registerBtn: "Создать аккаунт",
+                weakPass: "Пароль должен быть не короче 6 символов",
+                registerErr: "Ошибка регистрации: ",
+                regTitle: "Создание аккаунта", regSub: "Заполните данные, чтобы присоединиться к Bloxenix",
+                regLabelUser: "Юзернейм", regUserHint: "Только буквы, цифры и _",
+                regLabelBirth: "Дата рождения", regBirthPlaceholder: "Выберите дату",
+                regLabelEmail: "Электронная почта (необязательно)", regLabelPass: "Пароль", regLabelPass2: "Подтвердите пароль",
+                regSubmit: "Зарегистрироваться", regBack: "Назад ко входу", dateTitle: "Дата рождения", dateDone: "Готово",
+                errUserEmpty: "Введите юзернейм", errUserChars: "Юзернейм может содержать только буквы, цифры и _",
+                errBirthEmpty: "Выберите дату рождения", errBirthFuture: "Дата рождения не может быть в будущем",
+                errEmail: "Введите корректную почту или оставьте поле пустым", errPassLen: "Пароль должен быть от 3 до 25 символов",
+                errPassMatch: "Пароли не совпадают", usernameTaken: "Этот юзернейм уже занят",
+                loginUseUsername: "Входите по юзернейму",
+                wrongPass: "Неверный пароль",
+                userNotFound: "Пользователь не найден",
+                loginErr: "Ошибка входа: ",
+                guestErr: "Ошибка входа гостем: ",
+                buySuccess: "Предмет успешно куплен!",
+                insufficientFunds: "Недостаточно Bloxys",
+                authPrompt: "Авторизуйтесь",
+                newWorldPrompt: "Введите название нового мира:",
+                worldCreated: "Мир успешно создан!",
+                createWorldErr: "Ошибка создания мира: ",
+                currencyTitle: "Управление валютой Bloxys",
+                noNotifications: "Нет новых уведомлений",
+                searchPrompt: "Поиск по Bloxenix:"
+            }
+        };
+
+        function getSystemLanguage() {
+            const sysLang = (navigator.language || (navigator.languages && navigator.languages[0]) || 'en').toLowerCase();
+            if (sysLang.startsWith('ru')) return 'ru';
+            return 'en';
+        }
+
+        const currentLang = getSystemLanguage();
+        function t(key) {
+            return (translations[currentLang] && translations[currentLang][key]) || translations['en'][key] || key;
+        }
+
+        function applyLanguage() {
+            document.documentElement.lang = currentLang;
+
+            document.getElementById('authTitle').innerText = t('authTitle');
+            document.getElementById('authSub').innerText = t('authSub');
+            document.getElementById('authLabelId').innerText = t('authLabelId');
+            document.getElementById('authLabelPass').innerText = t('authLabelPass');
+            document.getElementById('authLoginBtn').innerText = t('authLoginBtn');
+            document.getElementById('authGuestBtn').innerText = t('authGuestBtn');
+
+            document.getElementById('lblContinuePlaying').innerText = t('continuePlaying');
+            document.getElementById('lblRecommended').innerText = t('recommended');
+            document.getElementById('lblAllGames').innerText = t('allGames');
+
+            document.getElementById('titleShop').innerText = t('shopTitle');
+            document.getElementById('titleStudio').innerText = t('studioTitle');
+            document.getElementById('btnNewWorld').innerText = t('newWorldBtn');
+            document.getElementById('titleChat').innerText = t('messagesTitle');
+            document.getElementById('titleMore').innerText = t('moreTitle');
+            document.getElementById('btnLogout').innerText = t('logoutBtn');
+
+            document.getElementById('navHomeText').innerText = t('navHome');
+            document.getElementById('navShopText').innerText = t('navShop');
+            document.getElementById('navStudioText').innerText = t('navStudio');
+            document.getElementById('navChatText').innerText = t('navChat');
+            document.getElementById('navProfileText').innerText = t('navProfile');
+        }
+
+        const DB = {
+            async list(collection, { where = [], orderBy = '', desc = false, limit = 50 } = {}) {
+                let q = fbDb.collection(collection);
+                where.forEach(([f, op, v]) => { q = q.where(f, op, v); });
+                const serverSort = orderBy && where.length === 0;
+                if (serverSort) q = q.orderBy(orderBy, desc ? 'desc' : 'asc').limit(limit);
+                const snap = await q.get();
+                let items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                if (orderBy && !serverSort) {
+                    items.sort((a, b) => (desc ? -1 : 1) * ((a[orderBy] || 0) - (b[orderBy] || 0)));
+                }
+                return { items: items.slice(0, limit) };
+            },
+
+            async get(collection, id) {
+                const snap = await fbDb.collection(collection).doc(id).get();
+                if (!snap.exists) throw new Error('Not found');
+                return { id: snap.id, ...snap.data() };
+            },
+
+            async create(collection, data, id) {
+                const payload = { createdAt: Date.now(), ...data };
+                if (id) {
+                    await fbDb.collection(collection).doc(id).set(payload);
+                    return { id, ...payload };
+                }
+                const ref = await fbDb.collection(collection).add(payload);
+                return { id: ref.id, ...payload };
+            },
+
+            async update(collection, id, data) {
+                await fbDb.collection(collection).doc(id).update(data);
+            },
+
+            getFileUrl(collection, id, filename) {
+                return (filename && /^https?:\/\//.test(filename)) ? filename : '';
+            }
+        };
+
+        let currentUser = null;
+
+        function showView(viewName) {
+            document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+            const topBar = document.querySelector('header.top-bar');
+            const bottomNav = document.querySelector('nav.bottom-nav');
+            const fab = document.getElementById('fabDownload');
+
+            if (viewName === 'auth' || viewName === 'register' || viewName === 'download') {
+                if (topBar) topBar.style.display = 'none';
+            } else {
+                if (topBar) topBar.style.display = 'flex';
+            }
+
+            if (viewName === 'auth' || viewName === 'register') {
+                if (bottomNav) bottomNav.style.display = 'none';
+            } else {
+                if (bottomNav) bottomNav.style.display = 'flex';
+            }
+
+            if (fab) {
+                fab.style.display = (viewName === 'auth' || viewName === 'register' || viewName === 'download') ? 'none' : 'flex';
+            }
+
+            const target = document.getElementById(`view-${viewName}`);
+            if (target) target.classList.add('active');
+
+            const navMap = { home: 'btnNavHome', shop: 'btnNavShop', studio: 'btnNavStudio', chat: 'btnNavChat', profile: 'btnNavProfile' };
+            if (navMap[viewName]) {
+                const btn = document.getElementById(navMap[viewName]);
+                if (btn) btn.classList.add('active');
+            }
+
+            if (viewName === 'shop') loadShopItems();
+            if (viewName === 'studio') loadStudioWorlds();
+            if (viewName === 'chat') loadChatData();
+        }
+
+        function fbPass(p) { return p + '::bloxenix'; }
+        function toEmail(id) { return `${id.toLowerCase()}@${USERNAME_EMAIL_DOMAIN}`; }
+
+        async function initApp() {
+            applyLanguage();
+            const regBtn = document.getElementById('authRegisterBtn');
+            if (regBtn) regBtn.innerText = t('registerBtn');
+            applyRegisterLang();
+
+            const fbUser = await new Promise(resolve => {
+                const unsub = fbAuth.onAuthStateChanged(u => { unsub(); resolve(u); });
+            });
+            if (fbUser) {
+                try {
+                    currentUser = await DB.get('users', fbUser.uid);
+                    renderUserProfile();
+                    loadGames();
+                    showView('home');
+                    return;
+                } catch (err) {
+                    await fbAuth.signOut();
+                }
+            }
+            showView('auth');
+        }
+
+        async function handleLogin() {
+            const id = document.getElementById('authIdentifier').value.trim();
+            const pass = document.getElementById('authPassword').value;
+            if (!id) return alert(t('loginErrPrompt'));
+            if (id.includes('@')) return alert(t('loginUseUsername'));
+
+            try {
+                const cred = await fbAuth.signInWithEmailAndPassword(toEmail(id), fbPass(pass));
+                currentUser = await DB.get('users', cred.user.uid);
+                renderUserProfile();
+                loadGames();
+                showView('home');
+            } catch (err) {
+                if (err.code === 'auth/user-not-found') alert(t('userNotFound'));
+                else if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') alert(t('wrongPass'));
+                else alert(t('loginErr') + err.message);
+            }
+        }
+
+        function applyRegisterLang() {
+            const map = { regTitle: 'regTitle', regSub: 'regSub', regLabelUser: 'regLabelUser', regUserHint: 'regUserHint',
+                regLabelBirth: 'regLabelBirth', regLabelEmail: 'regLabelEmail', regLabelPass: 'regLabelPass',
+                regLabelPass2: 'regLabelPass2', regSubmitBtn: 'regSubmit', regBackBtn: 'regBack',
+                dateTitle: 'dateTitle', dateDoneBtn: 'dateDone' };
+            Object.entries(map).forEach(([id, key]) => { document.getElementById(id).innerText = t(key); });
+            updateBirthButton();
+        }
+
+        function sanitizeUsername(el) {
+            el.value = el.value.replace(/[^A-Za-z0-9_]/g, '');
+            document.getElementById('regError').innerText = '';
+        }
+
+        const YEAR_MIN = 1900, YEAR_MAX = 2100, ROW_H = 36;
+        const MONTH_NAMES = Array.from({ length: 12 }, (_, i) =>
+            new Intl.DateTimeFormat(currentLang === 'ru' ? 'ru-RU' : 'en-US', { month: 'long' }).format(new Date(2000, i, 1)));
+        let pick = { y: 2010, m: 0, d: 1 };
+        let birthDate = null;
+        let drumBuilt = false;
+
+        const daysIn = (y, m) => new Date(y, m + 1, 0).getDate();
+        const pad2 = n => String(n).padStart(2, '0');
+
+        function drumStep(col, dir) {
+            let { y, m, d } = pick;
+            if (col === 'day') {
+                const dt = new Date(y, m, d + dir);
+                y = dt.getFullYear(); m = dt.getMonth(); d = dt.getDate();
+            } else if (col === 'month') {
+                m += dir;
+                if (m > 11) { m = 0; y++; }
+                if (m < 0) { m = 11; y--; }
+                d = Math.min(d, daysIn(y, m));
+            } else {
+                y += dir;
+                d = Math.min(d, daysIn(y, m));
+            }
+            if (y < YEAR_MIN || y > YEAR_MAX) return false;
+            pick = { y, m, d };
+            return true;
+        }
+
+        function drumValue(col, k) {
+            const { y, m, d } = pick;
+            if (col === 'day') return new Date(y, m, d + k).getDate();
+            if (col === 'month') return MONTH_NAMES[(((m + k) % 12) + 12) % 12];
+            const yy = y + k;
+            return (yy < YEAR_MIN || yy > YEAR_MAX) ? '' : yy;
+        }
+
+        function renderDrums() {
+            document.querySelectorAll('.drum-col').forEach(colEl => {
+                const col = colEl.dataset.col;
+                colEl.querySelectorAll('.drum-item').forEach(item => {
+                    item.textContent = drumValue(col, Number(item.dataset.k));
+                });
+            });
+        }
+
+        function buildDrums() {
+            if (drumBuilt) return;
+            drumBuilt = true;
+            document.querySelectorAll('.drum-col').forEach(colEl => {
+                const col = colEl.dataset.col;
+                const list = document.createElement('div');
+                list.className = 'drum-list';
+                for (let k = -3; k <= 3; k++) {
+                    const it = document.createElement('div');
+                    it.className = 'drum-item' + (k === 0 ? ' sel' : '');
+                    it.dataset.k = k;
+                    list.appendChild(it);
+                }
+                colEl.appendChild(list);
+
+                let drag = 0, startY = 0, moved = 0, active = false;
+                const setDrag = v => { list.style.transform = `translateY(${-ROW_H + v}px)`; };
+                const settle = () => { list.classList.add('settle'); drag = 0; setDrag(0); };
+                const applyDrag = () => {
+                    while (drag <= -ROW_H) { if (!drumStep(col, 1)) { drag = 0; break; } drag += ROW_H; }
+                    while (drag >= ROW_H) { if (!drumStep(col, -1)) { drag = 0; break; } drag -= ROW_H; }
+                    renderDrums();
+                    setDrag(drag);
+                };
+
+                colEl.addEventListener('pointerdown', e => {
+                    active = true; moved = 0; startY = e.clientY; drag = 0;
+                    list.classList.remove('settle');
+                    colEl.setPointerCapture(e.pointerId);
+                });
+                colEl.addEventListener('pointermove', e => {
+                    if (!active) return;
+                    const dy = e.clientY - startY;
+                    startY = e.clientY;
+                    moved += Math.abs(dy);
+                    drag += dy;
+                    applyDrag();
+                });
+                const end = e => {
+                    if (!active) return;
+                    active = false;
+                    if (moved < 6 && e.type === 'pointerup') {
+                        const row = Math.floor((e.clientY - colEl.getBoundingClientRect().top) / ROW_H) - 2;
+                        const dir = Math.sign(row);
+                        for (let i = 0; i < Math.abs(row); i++) drumStep(col, dir);
+                        renderDrums();
+                    }
+                    settle();
+                };
+                colEl.addEventListener('pointerup', end);
+                colEl.addEventListener('pointercancel', end);
+
+                let wheelAcc = 0;
+                colEl.addEventListener('wheel', e => {
+                    e.preventDefault();
+                    wheelAcc += e.deltaY;
+                    while (Math.abs(wheelAcc) >= 40) {
+                        drumStep(col, wheelAcc > 0 ? 1 : -1);
+                        wheelAcc -= Math.sign(wheelAcc) * 40;
+                    }
+                    renderDrums();
+                }, { passive: false });
+            });
+        }
+
+        function openDatePicker() {
+            buildDrums();
+            if (birthDate) pick = { ...birthDate };
+            document.getElementById('dateError').innerText = '';
+            renderDrums();
+            document.getElementById('dateModal').classList.add('active');
+        }
+
+        function closeDatePicker() {
+            document.getElementById('dateModal').classList.remove('active');
+        }
+
+        function confirmDate() {
+            const chosen = new Date(pick.y, pick.m, pick.d);
+            if (chosen > new Date()) {
+                document.getElementById('dateError').innerText = t('errBirthFuture');
+                return;
+            }
+            birthDate = { ...pick };
+            updateBirthButton();
+            document.getElementById('regError').innerText = '';
+            closeDatePicker();
+        }
+
+        function updateBirthButton() {
+            const el = document.getElementById('regBirthText');
+            if (!el) return;
+            if (birthDate) {
+                el.classList.remove('placeholder');
+                el.innerText = new Date(birthDate.y, birthDate.m, birthDate.d)
+                    .toLocaleDateString(currentLang === 'ru' ? 'ru-RU' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+            } else {
+                el.classList.add('placeholder');
+                el.innerText = t('regBirthPlaceholder');
+            }
+        }
+
+        async function handleRegister() {
+            const errEl = document.getElementById('regError');
+            const fail = key => { errEl.innerText = t(key); };
+            errEl.innerText = '';
+
+            const rawName = document.getElementById('regUsername').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const pass = document.getElementById('regPassword').value;
+            const pass2 = document.getElementById('regPassword2').value;
+
+            if (!rawName) return fail('errUserEmpty');
+            if (!/^[A-Za-z0-9_]+$/.test(rawName)) return fail('errUserChars');
+            if (!birthDate) return fail('errBirthEmpty');
+            if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail('errEmail');
+            if (pass.length < 3 || pass.length > 25) return fail('errPassLen');
+            if (pass !== pass2) return fail('errPassMatch');
+
+            const username = rawName.toLowerCase();
+            let cred;
+            try {
+                cred = await fbAuth.createUserWithEmailAndPassword(toEmail(username), fbPass(pass));
+            } catch (err) {
+                if (err.code === 'auth/email-already-in-use') return fail('usernameTaken');
+                errEl.innerText = t('registerErr') + err.message;
+                return;
+            }
+
+            try {
+                const profile = {
+                    username: username,
+                    nickname: rawName,
+                    birthDate: `${birthDate.y}-${pad2(birthDate.m + 1)}-${pad2(birthDate.d)}`,
+                    isGuest: false,
+                    bloxys: 100,
+                    experience: 0
+                };
+                if (email) profile.email = email;
+                currentUser = await DB.create('users', profile, cred.user.uid);
+                renderUserProfile();
+                loadGames();
+                showView('home');
+            } catch (err) {
+                await cred.user.delete().catch(() => {});
+                errEl.innerText = t('registerErr') + err.message;
+            }
+        }
+
+        function generateId(prefix = 'gm') {
+            const cleanPrefix = (prefix.length >= 2 ? prefix.substring(0, 2) : (prefix + 'x').substring(0, 2)).toLowerCase();
+            const digits = Array.from({ length: 15 }, () => Math.floor(Math.random() * 10)).join('');
+            return cleanPrefix + digits;
+        }
+
+        async function handleGuestLogin() {
+            try {
+                const cred = await fbAuth.signInAnonymously();
+                const guestNum = Math.floor(Math.random() * 89999 + 10000);
+                const guestName = 'guest_' + guestNum;
+                const guestUid = generateId('gu');
+                currentUser = await DB.create('users', {
+                    username: guestName,
+                    nickname: 'Guest Player',
+                    isGuest: true,
+                    bloxys: 100,
+                    experience: 0,
+                    recentGameIds: ['gm827673577916376']
+                }, guestUid);
+                renderUserProfile();
+                loadGames();
+                showView('home');
+            } catch (err) {
+                alert(t('guestErr') + err.message);
+            }
+        }
+
+        async function logout() {
+            await fbAuth.signOut();
+            currentUser = null;
+            showView('auth');
+        }
+
+        function renderUserProfile() {
+            if (!currentUser) return;
+
+            document.getElementById('topCurrency').innerText = currentUser.isBloxysUnlimited ? '∞' : (currentUser.bloxys || 0);
+
+            const nickname = currentUser.nickname || currentUser.username || 'Player';
+            document.getElementById('playerNickname').innerText = nickname;
+            document.getElementById('playerUsername').innerText = '@' + (currentUser.username || 'user');
+
+            const level = Math.floor((currentUser.experience || 0) / 100);
+            const exp = (currentUser.experience || 0) % 100;
+            document.getElementById('playerExp').innerText = `${exp} EXP • Lv. ${level}`;
+
+            const avatarCircle = document.getElementById('playerAvatarCircle');
+            if (currentUser.avatarUrl) {
+                avatarCircle.innerHTML = `<img src="${currentUser.avatarUrl}">`;
+            } else {
+                avatarCircle.innerHTML = `<span>${nickname.charAt(0).toUpperCase()}</span>`;
+            }
+
+            const badgesContainer = document.getElementById('playerBadges');
+            badgesContainer.innerHTML = '';
+            if (currentUser.isAdmin) badgesContainer.innerHTML += `<span class="badge-tag badge-admin">ADMIN</span> `;
+            if (currentUser.isModerator) badgesContainer.innerHTML += `<span class="badge-tag badge-mod">MOD</span> `;
+            if (currentUser.isSubscribed) badgesContainer.innerHTML += `<span class="badge-tag badge-sub">SUB</span>`;
+
+            document.getElementById('profNickname').innerText = nickname;
+            document.getElementById('profUsername').innerText = '@' + currentUser.username;
+            document.getElementById('profExp').innerText = `${currentUser.experience || 0} EXP (Lv. ${level})`;
+        }
+
+        async function loadGames() {
+            try {
+                const res = await DB.list('worlds', { where: [['published', '==', true]], orderBy: 'createdAt', desc: true, limit: 50 });
+                allLoadedGamesCache = res.items || [];
+                renderGamesList(allLoadedGamesCache);
+            } catch (err) {
+                console.error("Error loading games:", err);
+            }
+        }
+
+        function renderGamesList(games) {
+            const allGrid = document.getElementById('allGamesGrid');
+            if (games.length === 0) {
+                allGrid.innerHTML = `<div class="empty-state">${t('allGames')} (0)</div>`;
+            } else {
+                allGrid.innerHTML = games.map(g => renderGameCard(g)).join('');
+            }
+
+            const recommended = [...games].sort((a, b) => (b.likes || 0) - (a.likes || 0)).slice(0, 10);
+            const recList = document.getElementById('recommendedList');
+            if (recommended.length === 0) {
+                recList.innerHTML = `<div class="empty-state">${t('recommended')} (0)</div>`;
+            } else {
+                recList.innerHTML = recommended.map(g => renderGameCard(g)).join('');
+            }
+
+            const recListCont = document.getElementById('continuePlayingList');
+            const recentIds = currentUser?.recentGameIds || [];
+            const recentGames = games.filter(g => recentIds.includes(g.id));
+            if (recentGames.length === 0) {
+                recListCont.innerHTML = `<div class="empty-state">${t('noRecentGames')}</div>`;
+            } else {
+                recListCont.innerHTML = recentGames.map(g => renderGameCard(g)).join('');
+            }
+        }
+
+        function getGameRatingAvg(game) {
+            if (game.ratingCount > 0) {
+                return (game.ratingSum / game.ratingCount);
+            }
+            const total = (game.likes || 0) + (game.dislikes || 0);
+            if (total > 0) {
+                return ((game.likes || 0) / total) * 10.0;
+            }
+            return 0.0;
+        }
+
+        function renderGameCard(game) {
+            const iconUrl = game.iconUrl || DB.getFileUrl('worlds', game.id, game.icon) || 'https://picsum.photos/300/200?random=' + game.id;
+            const avgRating = getGameRatingAvg(game).toFixed(1);
+            return `
+                <div class="game-item-card" onclick="launchGame('${game.id}')">
+                    <div class="game-cover">
+                        <img src="${iconUrl}" alt="${game.name}">
+                    </div>
+                    <div class="game-info">
+                        <div class="game-name">${game.name}</div>
+                        <div class="game-author">${t('creatorBy')} ${game.authorUsername || 'Creator'}</div>
+                        <div class="game-stats-row">
+                            <span style="color:var(--gold-bloxys); font-weight:bold;"><i class="fa-solid fa-star"></i> ${avgRating} / 10</span>
+                            <span><i class="fa-solid fa-user"></i> ${game.visits || 0}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function openGameDetails(gameId) {
+            document.getElementById('gameModal').classList.add('active');
+            const content = document.getElementById('gameModalContent');
+            content.innerHTML = `<div class="empty-state">${t('loadingGameDetails')}</div>`;
+
+            try {
+                const game = await DB.get('worlds', gameId);
+                const coverUrl = game.previewUrl || game.iconUrl || DB.getFileUrl('worlds', game.id, game.icon) || 'https://picsum.photos/600/300?random=' + game.id;
+                const avgRating = getGameRatingAvg(game).toFixed(1);
+
+                content.innerHTML = `
+                    <img src="${coverUrl}" style="width:100%; height:200px; object-fit:cover; border-radius:16px; margin-bottom:16px;">
+                    <h2>${game.name}</h2>
+                    <p style="color:var(--text-secondary); font-size:13px; margin-bottom:8px;">${t('creatorLabel')}: ${game.authorUsername || 'Unknown'}</p>
+                    <p style="color:var(--gold-bloxys); font-weight:bold; font-size:15px; margin-bottom:12px;"><i class="fa-solid fa-star"></i> ${avgRating} / 10 (${game.ratingCount || (game.likes + game.dislikes) || 0} votes)</p>
+                    <p style="margin-bottom:20px; font-size:14px;">${game.description || t('noDesc')}</p>
+
+                    <div style="background:var(--background-card); padding:16px; border-radius:12px; margin-bottom:16px; text-align:center;">
+                        <label style="display:block; font-size:13px; margin-bottom:8px; color:var(--text-secondary);">Your Rating (0 to 10 Stars):</label>
+                        <input type="range" id="webRatingInput" min="0" max="10" step="0.5" value="5" style="width:100%; margin-bottom:8px;" oninput="document.getElementById('webRatingVal').innerText = parseFloat(this.value).toFixed(1)">
+                        <div style="font-size:16px; font-weight:bold; color:var(--gold-bloxys); margin-bottom:12px;">★ <span id="webRatingVal">5.0</span> / 10</div>
+                        <button class="btn-action btn-secondary" style="height:36px; font-size:13px;" onclick="submitWebRating('${game.id}')">Submit Rating</button>
+                    </div>
+
+                    <button class="btn-action" onclick="playGame('${game.id}')">${t('playBtn')}</button>
+                `;
+            } catch (err) {
+                content.innerHTML = `<div class="empty-state">${t('loadGameError')}: ${err.message}</div>`;
+            }
+        }
+
+        async function submitWebRating(gameId) {
+            const val = parseFloat(document.getElementById('webRatingInput').value) || 5.0;
+            if (!currentUser) return alert(t('authPrompt'));
+            try {
+                const game = await DB.get('worlds', gameId);
+                const currentSum = game.ratingSum || 0.0;
+                const currentCount = game.ratingCount || 0;
+                const ratings = game.ratings || {};
+                const prev = ratings[currentUser.id];
+
+                let newSum = currentSum;
+                let newCount = currentCount;
+                if (prev !== undefined) {
+                    newSum = currentSum - prev + val;
+                } else {
+                    newSum = currentSum + val;
+                    newCount = currentCount + 1;
+                }
+                ratings[currentUser.id] = val;
+
+                await DB.update('worlds', gameId, {
+                    ratingSum: newSum,
+                    ratingCount: newCount,
+                    ratings: ratings
+                });
+                alert(`Rating ${val.toFixed(1)} ★ submitted!`);
+                openGameDetails(gameId);
+            } catch (err) {
+                alert('Error submitting rating: ' + err.message);
+            }
+        }
+
+        function closeGameModal() {
+            document.getElementById('gameModal').classList.remove('active');
+        }
+
+        const DOWNLOAD_URL = 'https://bloxenix-download.netlify.app';
+        let launchCleanup = null;
+
+        function launchGame(gameId) {
+            activeGameIdToLaunch = gameId;
+            closeGameModal();
+            if (launchCleanup) launchCleanup();
+
+            const modal = document.getElementById('launcherModal');
+            modal.classList.add('active');
+
+            let appOpened = false;
+            const onLeave = () => { appOpened = true; };
+            const onHidden = () => { if (document.hidden) appOpened = true; };
+            window.addEventListener('blur', onLeave);
+            window.addEventListener('pagehide', onLeave);
+            document.addEventListener('visibilitychange', onHidden);
+
+            const timer = setTimeout(() => {
+                const opened = appOpened || document.hidden || !document.hasFocus();
+                cleanup();
+                if (!opened) {
+                    window.location.href = `${DOWNLOAD_URL}/?game=${encodeURIComponent(gameId)}`;
+                } else {
+                    closeLauncherModal();
+                }
+            }, 2000);
+
+            function cleanup() {
+                clearTimeout(timer);
+                window.removeEventListener('blur', onLeave);
+                window.removeEventListener('pagehide', onLeave);
+                document.removeEventListener('visibilitychange', onHidden);
+                launchCleanup = null;
+            }
+            launchCleanup = cleanup;
+
+            const url = `https://bloxenix-download.netlify.app/?gameId=${encodeURIComponent(gameId)}`;
+            if (/Android/i.test(navigator.userAgent)) {
+                window.location.href = url;
+            } else {
+                const frame = document.createElement('iframe');
+                frame.style.display = 'none';
+                frame.src = url;
+                document.body.appendChild(frame);
+                setTimeout(() => frame.remove(), 3000);
+            }
+        }
+
+        function playGame(gameId) { launchGame(gameId); }
+
+        function closeLauncherModal() {
+            if (launchCleanup) launchCleanup();
+            document.getElementById('launcherModal').classList.remove('active');
+        }
+
+        function retryDeepLink() {
+            if (activeGameIdToLaunch) launchGame(activeGameIdToLaunch);
+        }
+
+        function goToDownloadPage() {
+            window.location.href = DOWNLOAD_URL;
+        }
+
+        function toggleVersions(platform) {
+            const list = document.getElementById(`versions-${platform}`);
+            const chevron = document.getElementById(`chevron-${platform}`);
+            if (!list) return;
+
+            if (list.style.display === 'none' || !list.style.display) {
+                list.style.display = 'flex';
+                if (chevron) chevron.className = 'fa-solid fa-chevron-up';
+            } else {
+                list.style.display = 'none';
+                if (chevron) chevron.className = 'fa-solid fa-chevron-down';
+            }
+        }
+
+        function triggerAppDownload(platform, version) {
+            const ext = platform === 'android' ? 'apk' : 'exe';
+            const fileName = `Bloxenix-${version}.${ext}`;
+            const blob = new Blob([`Bloxenix ${platform} app package v${version}`], { type: 'application/octet-stream' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        async function loadShopItems() {
+            const grid = document.getElementById('shopItemsGrid');
+            try {
+                const res = await DB.list('shopItems', { orderBy: 'createdAt', desc: true, limit: 30 });
+                const items = res.items || [];
+                if (items.length === 0) {
+                    grid.innerHTML = `<div class="empty-state">${t('shopEmpty')}</div>`;
+                } else {
+                    grid.innerHTML = items.map(item => `
+                        <div class="game-item-card" style="padding:12px; text-align:center;">
+                            <i class="fa-solid fa-shirt" style="font-size:40px; color:var(--bloxenix-red); margin-bottom:8px;"></i>
+                            <div class="game-name">${item.name}</div>
+                            <div style="color:var(--gold-bloxys); font-weight:bold; margin:8px 0;"><i class="fa-solid fa-coins"></i> ${item.price}</div>
+                            <button class="btn-action" style="height:32px; font-size:12px;" onclick="buyShopItem('${item.id}')">${t('buyBtn')}</button>
+                        </div>
+                    `).join('');
+                }
+            } catch (err) {
+                grid.innerHTML = `<div class="empty-state">${t('shopEmpty')}</div>`;
+            }
+        }
+
+        async function buyShopItem(id) {
+            if (!currentUser) return alert(t('authPrompt'));
+            const userRef = fbDb.collection('users').doc(currentUser.id);
+            const itemRef = fbDb.collection('shopItems').doc(id);
+            try {
+                const newBloxys = await fbDb.runTransaction(async tx => {
+                    const [u, it] = await Promise.all([tx.get(userRef), tx.get(itemRef)]);
+                    if (!it.exists) throw new Error('Item not found');
+                    const balance = u.data().bloxys || 0;
+                    const price = it.data().price || 0;
+                    if (balance < price) throw new Error('INSUFFICIENT');
+                    tx.update(userRef, { bloxys: balance - price });
+                    return balance - price;
+                });
+                currentUser.bloxys = newBloxys;
+                renderUserProfile();
+                alert(t('buySuccess'));
+            } catch (err) {
+                alert(err.message === 'INSUFFICIENT' ? t('insufficientFunds') : err.message);
+            }
+        }
+
+        async function loadStudioWorlds() {
+            const grid = document.getElementById('studioWorldsGrid');
+            if (!currentUser) return grid.innerHTML = `<div class="empty-state">${t('authPrompt')}</div>`;
+
+            try {
+                const res = await DB.list('worlds', { where: [['authorId', '==', currentUser.id]], orderBy: 'createdAt', desc: true, limit: 30 });
+                const items = res.items || [];
+                if (items.length === 0) {
+                    grid.innerHTML = `<div class="empty-state">${t('noStudioWorlds')}</div>`;
+                } else {
+                    grid.innerHTML = items.map(g => renderGameCard(g)).join('');
+                }
+            } catch (err) {
+                grid.innerHTML = `<div class="empty-state">${t('noStudioWorlds')}</div>`;
+            }
+        }
+
+        async function createNewWorld() {
+            if (!currentUser) return alert(t('authPrompt'));
+            const name = prompt(t('newWorldPrompt'));
+            if (!name) return;
+
+            try {
+                const newWorldId = generateId('gm');
+                await DB.create('worlds', {
+                    name: name,
+                    description: 'New Bloxenix World',
+                    authorId: currentUser.id,
+                    authorUsername: currentUser.username,
+                    published: true,
+                    likes: 0,
+                    visits: 0
+                }, newWorldId);
+                alert(t('worldCreated'));
+                loadStudioWorlds();
+            } catch (err) {
+                alert(t('createWorldErr') + err.message);
+            }
+        }
+
+        async function loadChatData() {
+            const container = document.getElementById('chatList');
+            container.innerHTML = `<div class="empty-state">${t('loadingChat')}</div>`;
+        }
+
+        function openPromosModal() {
+            document.getElementById('promosModal').classList.add('active');
+        }
+        function closePromosModal() {
+            document.getElementById('promosModal').classList.remove('active');
+        }
+        async function redeemPromo() {
+            const code = document.getElementById('promoInput').value.trim().toUpperCase();
+            if (!code) return;
+
+            const rewards = { 'WELCOME': 500, 'BLOX2025': 1000, 'VIP': 2500 };
+            if (rewards[code]) {
+                const bonus = rewards[code];
+                currentUser.bloxys = (currentUser.bloxys || 0) + bonus;
+                renderUserProfile();
+                closePromosModal();
+                alert(`Promo code redeemed! Received +${bonus} Bloxys!`);
+            } else {
+                alert('Invalid or expired promo code.');
+            }
+        }
+
+        function openBxAiModal() {
+            document.getElementById('bxaiModal').classList.add('active');
+        }
+        function closeBxAiModal() {
+            document.getElementById('bxaiModal').classList.remove('active');
+        }
+        function sendAiMessage() {
+            const input = document.getElementById('aiInput');
+            const q = input.value.trim();
+            if (!q) return;
+
+            const container = document.getElementById('aiMsgContainer');
+            container.innerHTML += `<div class="msg-bubble msg-user">${q}</div>`;
+            input.value = '';
+            container.scrollTop = container.scrollHeight;
+
+            setTimeout(() => {
+                let ans = "I am BxAI! For scripts, you can use Lua in Bloxenix Studio or ask me for help!";
+                if (q.toLowerCase().includes('script') || q.toLowerCase().includes('code')) {
+                    ans = "Here is a Lua sample for Bloxenix:\nfunction onTouch(part)\n  part.Color = Color3.fromRGB(255, 0, 0)\nend";
+                }
+                container.innerHTML += `<div class="msg-bubble msg-bot">${ans}</div>`;
+                container.scrollTop = container.scrollHeight;
+            }, 800);
+        }
+
+        function openLuckyWheelModal() {
+            const reward = Math.floor(Math.random() * 5 + 1) * 100;
+            currentUser.bloxys = (currentUser.bloxys || 0) + reward;
+            renderUserProfile();
+            alert(`Lucky Wheel Spin! You won +${reward} Bloxys!`);
+        }
+
+        function openAchievementsModal() {
+            alert("Achievements Progress: Level 1 Explorer unlocked!");
+        }
+
+        function changeTheme(hexColor) {
+            document.documentElement.style.setProperty('--bloxenix-red', hexColor);
+            document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function openCurrencyModal() {
+            alert(t('currencyTitle'));
+        }
+
+        function openSearchModal() {
+            const q = prompt(t('searchPrompt'));
+            if (q) {
+                const filtered = allLoadedGamesCache.filter(g => (g.name || '').toLowerCase().includes(q.toLowerCase()));
+                renderGamesList(filtered);
+            }
+        }
+
+        function openNotificationsModal() {
+            alert(t('noNotifications'));
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>

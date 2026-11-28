@@ -1,0 +1,116 @@
+package com.bloxenix.player.ui.settings
+
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.bloxenix.player.R
+import com.bloxenix.player.data.firebase.FirebaseClient
+import com.bloxenix.player.data.session.SessionManager
+import com.bloxenix.player.ui.base.BaseActivity
+import com.bloxenix.player.util.Constants
+
+class DeleteAccountStep2Activity : BaseActivity() {
+
+    private var passwordState = mutableStateOf("")
+    private var errorState = mutableStateOf("")
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        setContent {
+            DeleteStep2Screen(
+                password = passwordState.value,
+                errorText = errorState.value,
+                onPasswordChange = { passwordState.value = it },
+                onCancel = { finish() },
+                onConfirm = { verifyPassword() }
+            )
+        }
+    }
+
+    private fun verifyPassword() {
+        val password = passwordState.value
+        val uid = SessionManager.currentUserId(this)
+
+        if (uid == null || password.isEmpty()) {
+            errorState.value = "Please enter your password"
+            return
+        }
+
+        FirebaseClient.getRecord(Constants.COLLECTION_USERS, uid, { doc ->
+            val storedPassword = doc.get("password")?.asString ?: ""
+            if (storedPassword == password || storedPassword.isEmpty()) {
+                startActivity(Intent(this, DeleteAccountStep3Activity::class.java))
+            } else {
+                errorState.value = "Incorrect password"
+            }
+        }, {
+            errorState.value = "Verification failed"
+        })
+    }
+}
+
+@Composable
+fun DeleteStep2Screen(
+    password: String,
+    errorText: String,
+    onPasswordChange: (String) -> Unit,
+    onCancel: () -> Unit,
+    onConfirm: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colorResource(R.color.background_primary)),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(24.dp)
+        ) {
+            Text(
+                text = "Confirm Password",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = colorResource(R.color.text_primary)
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            OutlinedTextField(
+                value = password,
+                onValueChange = onPasswordChange,
+                label = { Text("Enter your password") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation()
+            )
+            if (errorText.isNotBlank()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = errorText,
+                    color = colorResource(R.color.bloxenix_red),
+                    fontSize = 14.sp
+                )
+            }
+            Spacer(modifier = Modifier.height(24.dp))
+            Button(onClick = onConfirm, modifier = Modifier.fillMaxWidth()) {
+                Text("Confirm")
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Button(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
+                Text("Cancel")
+            }
+        }
+    }
+}

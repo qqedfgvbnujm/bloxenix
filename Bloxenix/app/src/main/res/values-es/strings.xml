@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bloxenix</string>
+    <string name="splash_status">Cargando recursos del juego</string>
+    <string name="no_internet_title">Sin conexión a internet</string>
+    <string name="no_internet_message">No pudimos conectarnos a Bloxenix. Comprueba tu conexión a internet e inténtalo de nuevo.</string>
+    <string name="retry">Reintentar</string>
+    <string name="play_offline_games">Jugar sin conexión</string>
+    <string name="offline_games_title">Juegos descargados</string>
+    <string name="offline_games_empty">Aún no tienes juegos descargados</string>
+    <string name="back">Atrás</string>
+    <string name="loading_offline_game">Cargando %1$s sin conexión…</string>
+    <string name="log_in">Iniciar sesión</string>
+    <string name="sign_up">Registrarse</string>
+    <string name="username">Nombre de usuario</string>
+    <string name="password">Contraseña</string>
+    <string name="email">Correo electrónico</string>
+    <string name="email_optional">Correo (opcional)</string>
+    <string name="username_email_uid">Usuario, correo o UID</string>
+    <string name="confirm_password">Confirmar contraseña</string>
+    <string name="set_date_of_birth">Establecer fecha de nacimiento</string>
+
+    <!-- More Menu & Common -->
+    <string name="more_title">Más</string>
+    <string name="log_out">Cerrar sesión</string>
+    <string name="info_title">Información</string>
+    <string name="currency_title">Moneda</string>
+    <string name="subscription_title">X+</string>
+    <string name="friends_title">Amigos</string>
+    <string name="messages_title">Mensajes</string>
+    <string name="users_title">Usuarios</string>
+    <string name="notifications_title">Notificaciones</string>
+    <string name="streak_title">Racha</string>
+    <string name="exp_title">Exp</string>
+    <string name="promos_title">Códigos promocionales</string>
+    <string name="shop_title">Tienda</string>
+    <string name="groups_title">Grupos</string>
+    <string name="ai_assistant_title">Bloxenix IA</string>
+    <string name="studio_title">Studio</string>
+    <string name="settings_title">Ajustes</string>
+    <string name="theme_manager">Administrador de temas</string>
+    <string name="plugins">Plugins</string>
+    <string name="giveaways">Sorteos</string>
+    <string name="prize_wheel">Ruleta de premios</string>
+    <string name="continue_playing">CONTINUAR JUGANDO</string>
+    <string name="recommended">RECOMENDADO</string>
+    <string name="all_games">TODOS LOS JUEGOS</string>
+    <string name="play">Jugar</string>
+    <string name="download">Descargar</string>
+    <string name="active_servers">Servidores activos</string>
+
+    <!-- Experience & Luck -->
+    <string name="try_my_luck">Probar suerte</string>
+    <string name="exp_level_format">%1$d Niv</string>
+    <string name="exp_progress_format">%1$d/100 Exp</string>
+    <string name="exp_combined_format">%1$d/100 Exp · Niv %2$d</string>
+    <string name="total_experience_prefix">Experiencia total: </string>
+    <string name="luck_win">¡Increíble! ¡Obtuviste +100 Exp!</string>
+    <string name="luck_fail">¡Más suerte la próxima vez!</string>
+
+    <!-- Settings -->
+    <string name="nickname">Apodo</string>
+    <string name="save">Guardar</string>
+    <string name="change_password">Cambiar contraseña</string>
+    <string name="avatar">Avatar</string>
+    <string name="use_character">Usar personaje</string>
+    <string name="gallery_price">Galería (50 B)</string>
+    <string name="interface_language">Idioma de interfaz</string>
+    <string name="game_language">Idioma del juego</string>
+    <string name="region">Región</string>
+    <string name="accent_color">Color de acento</string>
+
+    <!-- Editor -->
+    <string name="shapes">Formas</string>
+    <string name="materials">Materiales</string>
+    <string name="color">Color</string>
+    <string name="custom_color">Color personalizado</string>
+    <string name="tools_coding">Herramientas</string>
+    <string name="undo">Deshacer</string>
+    <string name="redo">Rehacer</string>
+    <string name="play_test">▶ Prueba</string>
+    <string name="weld_tool_active">Weld activo. Elige 2 partes.</string>
+    <string name="parts_welded">¡Partes soldadas!</string>
+
+    <!-- Other UI -->
+    <string name="currency_symbol_b">B</string>
+    <string name="added_to_favorites">Añadido a favoritos</string>
+    <string name="report_sent">Denuncia enviada</string>
+</resources>

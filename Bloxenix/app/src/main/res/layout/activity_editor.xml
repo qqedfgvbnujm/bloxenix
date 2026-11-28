@@ -1,0 +1,506 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/black">
+
+    <FrameLayout
+        android:id="@+id/editorGlContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:id="@+id/leftToolPanel"
+        android:layout_width="200dp"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:background="@color/editor_panel_bg"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="8dp">
+
+                <TextView style="@style/EditorSectionLabel" android:text="@string/shapes" />
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvShapes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <TextView style="@style/EditorSectionLabel" android:text="@string/materials" android:layout_marginTop="12dp" />
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvMaterials"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <TextView style="@style/EditorSectionLabel" android:text="@string/color" android:layout_marginTop="12dp" />
+                <LinearLayout
+                    android:id="@+id/containerColorSwatches"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+                <Button
+                    android:id="@+id/btnCustomColor"
+                    style="@style/ButtonSecondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/custom_color"
+                    android:textSize="12sp" />
+
+                <TextView style="@style/EditorSectionLabel" android:text="@string/tools_coding" android:layout_marginTop="12dp" />
+
+                <GridLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:columnCount="3">
+
+                    <ImageButton android:id="@+id/toolMove" style="@style/EditorToolButton" android:src="@drawable/ic_tool_move" />
+                    <ImageButton android:id="@+id/toolRotate" style="@style/EditorToolButton" android:src="@drawable/ic_tool_rotate" />
+                    <ImageButton android:id="@+id/toolScale" style="@style/EditorToolButton" android:src="@drawable/ic_tool_scale" />
+                    <ImageButton android:id="@+id/toolSelect" style="@style/EditorToolButton" android:src="@drawable/ic_tool_select" />
+                    <ImageButton android:id="@+id/toolScript" style="@style/EditorToolButton" android:src="@drawable/ic_tool_script" />
+                    <ImageButton android:id="@+id/toolAnchored" style="@style/EditorToolButton" android:src="@drawable/ic_tool_anchor" />
+                    <ImageButton android:id="@+id/toolWeld" style="@style/EditorToolButton" android:src="@drawable/ic_tool_weld" />
+                </GridLayout>
+
+                <LinearLayout
+                    android:id="@+id/panelObjectProperties"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone"
+                    android:layout_marginTop="12dp">
+
+                    <TextView style="@style/EditorSectionLabel" android:text="@string/editor_light_properties_title" />
+                    <CheckBox android:id="@+id/checkLightEnabled" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/editor_light_enabled_check" android:textColor="@color/white" android:textSize="12sp" />
+                    <LinearLayout android:id="@+id/layoutLightSettings" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                        <Button android:id="@+id/btnLightColor" style="@style/ButtonSecondary" android:layout_width="match_parent" android:layout_height="36dp" android:text="@string/editor_light_color_button" android:textSize="12sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/editor_light_intensity_label" android:textColor="@color/text_secondary" android:textSize="12sp" />
+                        <SeekBar android:id="@+id/seekLightIntensity" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/editor_light_range_label" android:textColor="@color/text_secondary" android:textSize="12sp" />
+                        <SeekBar android:id="@+id/seekLightRange" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" />
+                    </LinearLayout>
+
+                    <TextView style="@style/EditorSectionLabel" android:text="@string/editor_sound_properties_title" android:layout_marginTop="8dp" />
+                    <EditText android:id="@+id/etSoundUrl" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/editor_sound_url_hint" android:textColor="@color/white" android:background="@color/overlay_light_black" android:textSize="12sp" android:padding="6dp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/editor_sound_volume_label" android:textColor="@color/text_secondary" android:textSize="12sp" />
+                    <SeekBar android:id="@+id/seekSoundVolume" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="8dp">
+
+                    <Button
+                        android:id="@+id/btnUndo"
+                        style="@style/ButtonSecondary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/undo"
+                        android:textSize="12sp" />
+
+                    <Button
+                        android:id="@+id/btnRedo"
+                        style="@style/ButtonSecondary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="4dp"
+                        android:text="@string/redo"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btnPlayTest"
+                    style="@style/ButtonPrimary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/play_test" />
+
+            </LinearLayout>
+        </ScrollView>
+
+        <ImageButton
+            android:id="@+id/btnCollapseLeftPanel"
+            android:layout_width="match_parent"
+            android:layout_height="32dp"
+            android:background="@color/white_20_alpha"
+            android:src="@android:drawable/ic_media_previous"
+            app:tint="@color/white" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/btnExpandLeftPanel"
+        android:layout_width="24dp"
+        android:layout_height="48dp"
+        android:background="@color/editor_panel_bg"
+        android:src="@android:drawable/ic_media_next"
+        android:visibility="gone"
+        app:tint="@color/white"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
+
+    <ImageButton
+        android:id="@+id/btnCollapseRightPanel"
+        android:layout_width="24dp"
+        android:layout_height="48dp"
+        android:background="@color/editor_panel_bg"
+        android:src="@android:drawable/ic_media_previous"
+        app:tint="@color/white"
+        app:layout_constraintEnd_toStartOf="@id/rightFilesPanel"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
+
+    <LinearLayout
+        android:id="@+id/rightFilesPanel"
+        android:layout_width="220dp"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:background="@color/editor_panel_bg"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:padding="6dp"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/tvCurrentFilePath"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="/"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:maxLines="1"
+                android:ellipsize="start" />
+
+            <ImageButton
+                android:id="@+id/btnNewFile"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@android:color/transparent"
+                android:src="@android:drawable/ic_menu_add"
+                app:tint="@color/white" />
+
+            <ImageButton
+                android:id="@+id/btnNewFolder"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@android:color/transparent"
+                android:src="@android:drawable/ic_input_add"
+                app:tint="@color/white" />
+        </LinearLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvFileTree"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/btnExpandRightPanel"
+        android:layout_width="24dp"
+        android:layout_height="48dp"
+        android:background="@color/editor_panel_bg"
+        android:src="@android:drawable/ic_media_previous"
+        android:visibility="gone"
+        app:tint="@color/white"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="12dp"
+        android:orientation="horizontal"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/rightFilesPanel">
+
+        <ImageButton
+            android:id="@+id/btnEditorToolbox"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@color/scrim_medium"
+            android:src="@android:drawable/ic_menu_add"
+            app:tint="@color/white" />
+
+        <ImageButton
+            android:id="@+id/btnEditorBxAi"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:background="@color/scrim_medium"
+            android:src="@android:drawable/ic_menu_send"
+            app:tint="@color/bloxenix_red" />
+
+        <ImageButton
+            android:id="@+id/btnEditorPause"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:background="@color/scrim_medium"
+            android:src="@android:drawable/ic_media_pause"
+            app:tint="@color/white" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/rightPanelAccessoryEmote"
+        android:layout_width="240dp"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:background="@color/editor_dark_elevated"
+        android:padding="12dp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/tvAccessoryEmoteHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/editor_item_settings_title"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:paddingBottom="8dp" />
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/layoutBodyPartContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingBottom="10dp">
+
+                    <TextView
+                        style="@style/EditorSectionLabel"
+                        android:text="@string/editor_target_body_part_label" />
+
+                    <TextView
+                        android:id="@+id/btnSelectBodyPart"
+                        style="@style/ButtonSecondary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/editor_head_label"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/EditorSectionLabel"
+                    android:text="@string/editor_item_name_label" />
+
+                <EditText
+                    android:id="@+id/etCreationTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/overlay_light_black"
+                    android:hint="@string/editor_item_name_hint"
+                    android:padding="8dp"
+                    android:textColor="@color/white"
+                    android:textSize="12sp" />
+
+                <TextView
+                    style="@style/EditorSectionLabel"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/editor_price_label" />
+
+                <EditText
+                    android:id="@+id/etCreationPrice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/overlay_light_black"
+                    android:hint="@string/editor_price_hint"
+                    android:inputType="number"
+                    android:padding="8dp"
+                    android:textColor="@color/white"
+                    android:textSize="12sp" />
+
+                <Switch
+                    android:id="@+id/switchUgc"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/editor_ugc_creator_item_label"
+                    android:textColor="@color/white"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvUgcNotice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/editor_ugc_cost_notice"
+                    android:textColor="@color/text_secondary"
+                    android:maxLines="3"
+                    android:ellipsize="end"
+                    android:textSize="12sp" />
+
+                <Switch
+                    android:id="@+id/switchLimited"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/editor_limited_item_label"
+                    android:textColor="@color/white"
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:id="@+id/layoutLimitedOptions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        style="@style/EditorSectionLabel"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/editor_max_serial_copies_label" />
+
+                    <EditText
+                        android:id="@+id/etMaxCopies"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@color/overlay_light_black"
+                        android:hint="@string/editor_max_serial_copies_hint"
+                        android:inputType="number"
+                        android:padding="8dp"
+                        android:textColor="@color/white"
+                        android:textSize="12sp" />
+
+                    <Switch
+                        android:id="@+id/switchTimeLimit"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/editor_time_limit_label"
+                        android:textColor="@color/white"
+                        android:textSize="12sp" />
+
+                    <Button
+                        android:id="@+id/btnSetTimeLimitEnd"
+                        style="@style/ButtonSecondary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/editor_set_end_date_button"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+            </LinearLayout>
+        </ScrollView>
+
+        <Button
+            android:id="@+id/btnSaveDraftAccessory"
+            style="@style/ButtonSecondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/editor_save_draft_button" />
+
+        <Button
+            android:id="@+id/btnPublishAccessory"
+            style="@style/ButtonPrimary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/editor_publish_item_button" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/bottomPanelEmoteTimeline"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/editor_dark_elevated"
+        android:orientation="vertical"
+        android:padding="10dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/rightPanelAccessoryEmote"
+        app:layout_constraintStart_toEndOf="@id/leftToolPanel">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvTimelineTickLabel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="⏱️ Tick 0 / 200 (0.0s)"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnResetCurrentTick"
+                style="@style/ButtonSecondary"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:paddingHorizontal="12dp"
+                android:text="@string/editor_reset_tick_button"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <SeekBar
+            android:id="@+id/seekTimelineTicks"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:max="200"
+            android:progress="0" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:text="0s   |   1s   |   2s   |   3s   |   4s   |   5s   |   10s   |   15s   |   20s (200 ticks)"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <com.bloxenix.player.ui.gameplay.JoystickView
+        android:id="@+id/joystickViewEditor"
+        android:layout_width="160dp"
+        android:layout_height="160dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginBottom="16dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@id/leftToolPanel" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

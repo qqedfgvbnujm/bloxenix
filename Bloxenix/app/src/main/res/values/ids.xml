@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="etSoundUrl" type="id" />
+    <item name="tag_original_drawable" type="id" />
+    <item name="global_watermark_view" type="id" />
+</resources>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bloxenix_red">#FF4B4B</color>
+    <color name="bloxenix_red_dark">#D32F2F</color>
+    <color name="bloxenix_red_glow">#4DFF4B4B</color>
+    <color name="bloxenix_orange">#FF9800</color>
+    <color name="bloxenix_yellow">#FFEB3B</color>
+    <color name="bloxenix_green">#4CAF50</color>
+    <color name="bloxenix_cyan">#00BCD4</color>
+    <color name="bloxenix_blue">#2196F3</color>
+    <color name="bloxenix_purple">#9C27B0</color>
+
+    <color name="background_primary">#0A0A0A</color>
+    <color name="background_secondary">#141414</color>
+    <color name="background_card">#1E1E1E</color>
+    <color name="surface_elevated">#252525</color>
+
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#9E9E9E</color>
+    <color name="text_disabled">#424242</color>
+
+    <color name="gold_bloxys">#FFD700</color>
+    <color name="online_green">#00E676</color>
+    <color name="offline_gray">#616161</color>
+    <color name="error_red">#FF5252</color>
+
+    <color name="badge_public">#FFD600</color>
+    <color name="badge_private">#AA00FF</color>
+    <color name="badge_admin">#FF1744</color>
+
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="transparent">#00000000</color>
+    <color name="overlay_dark">#E6000000</color>
+    <color name="hud_button_bg">#66000000</color>
+    <color name="divider">#1AFFFFFF</color>
+
+    <!-- UI/UX Colors extracted from layouts -->
+    <color name="editor_panel_bg">#DD1A1A1A</color>
+    <color name="editor_dark_elevated">#EE1A1A24</color>
+    <color name="scrim_medium">#88000000</color>
+    <color name="overlay_light_black">#44000000</color>
+    <color name="white_20_alpha">#33FFFFFF</color>
+    <color name="white_53_alpha">#88FFFFFF</color>
+    <color name="hud_fps_green">#00FF88</color>
+    <color name="shop_gold">#FFD54F</color>
+    <color name="shop_card_bg">#1B1B22</color>
+    <color name="shop_surface_bg">#22222B</color>
+    <color name="overlay_black_60">#A0000000</color>
+</resources>

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@color/background_secondary"
+    android:padding="20dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Create server"
+        android:textColor="@color/text_primary"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="16dp">
+
+        <Button
+            android:id="@+id/btnTypePublic"
+            style="@style/ButtonPrimary"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Public" />
+
+        <Button
+            android:id="@+id/btnTypePrivate"
+            style="@style/ButtonSecondary"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:text="Private" />
+    </LinearLayout>
+
+    <RadioGroup
+        android:id="@+id/groupPrivateOptions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:visibility="gone">
+
+        <RadioButton
+            android:id="@+id/radioFriends"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Make server for my friends"
+            android:textColor="@color/text_primary"
+            android:checked="true" />
+
+        <RadioButton
+            android:id="@+id/radioFriendsOfFriends"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Make server for my friend's friends"
+            android:textColor="@color/text_primary" />
+
+        <RadioButton
+            android:id="@+id/radioOnlyMe"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Make server only for me"
+            android:textColor="@color/text_primary" />
+    </RadioGroup>
+
+    <Button
+        android:id="@+id/btnConfirmCreateServer"
+        style="@style/ButtonPrimary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="Create server" />
+
+</LinearLayout>

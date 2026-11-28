@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "272029093452",
+    "firebase_url": "https://bloxenix-qdvu-default-rtdb.firebaseio.com",
+    "project_id": "bloxenix-qdvu",
+    "storage_bucket": "bloxenix-qdvu.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:272029093452:android:936c5fbe7c4114441beee9",
+        "android_client_info": {
+          "package_name": "com.bloxenix.player"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "272029093452-1u7gqavcueuouc6brqg0heqpsqh4am7f.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC3l7m4IKnpXGxPrqbYAmdUHrbGV5b3N2g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "272029093452-1u7gqavcueuouc6brqg0heqpsqh4am7f.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "272029093452-2rpi3qgtr7q05rt0858t7r16r8rn8v6c.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.bloxenix.client"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/black">
+
+    <FrameLayout
+        android:id="@+id/glContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Larger Joystick Touch Zone -->
+    <FrameLayout
+        android:id="@+id/joystickZone"
+        android:layout_width="320dp"
+        android:layout_height="320dp"
+        android:layout_gravity="bottom|start"
+        android:background="#00000000">
+
+        <com.bloxenix.player.ui.gameplay.JoystickView
+            android:id="@+id/joystickView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </FrameLayout>
+
+    <ImageButton
+        android:id="@+id/btnJump"
+        android:layout_width="68dp"
+        android:layout_height="68dp"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="20dp"
+        android:background="@drawable/bg_jump_button"
+        android:padding="18dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_arrow_up" />
+
+    <TextView
+        android:id="@+id/tvPerformanceHud"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_margin="12dp"
+        android:background="#77000000"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="4dp"
+        android:text="60 FPS | Ping: -- ms"
+        android:textColor="#00FF88"
+        android:textSize="12sp"
+        android:fontFamily="sans-serif-medium" />
+
+    <!-- Consolidated Top-Right HUD Buttons: Voice Chat, Text Chat, '...', Pause -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_margin="12dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <LinearLayout
+            android:id="@+id/micVolumeContainer"
+            android:layout_width="6dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="6dp"
+            android:background="#33FFFFFF"
+            android:orientation="vertical"
+            android:gravity="bottom"
+            android:visibility="gone">
+
+            <View
+                android:id="@+id/viewMicVolumeFill"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:background="@color/online_green" />
+        </LinearLayout>
+
+        <!-- 1. Voice Chat -->
+        <ImageButton
+            android:id="@+id/btnMic"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_hud_button"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_mic"
+            app:tint="@color/white" />
+
+        <!-- 2. Text Chat -->
+        <ImageButton
+            android:id="@+id/btnChat"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_hud_button"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_chat"
+            app:tint="@color/white" />
+
+        <!-- 3. '...' More Actions Menu (Controls, Photo Mode, Emotes) -->
+        <ImageButton
+            android:id="@+id/btnMoreHud"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_hud_button"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_hud_more"
+            app:tint="@color/white" />
+
+        <!-- 4. Pause Button with App Launcher Icon overlay -->
+        <FrameLayout
+            android:id="@+id/btnPauseContainer"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_hud_button">
+
+            <ImageButton
+                android:id="@+id/btnPause"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@android:color/transparent"
+                android:scaleType="centerInside"
+                android:padding="8dp"
+                android:src="@drawable/ic_pause"
+                app:tint="@color/white" />
+        </FrameLayout>
+    </LinearLayout>
+
+</FrameLayout>

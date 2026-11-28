@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bloxenix</string>
+    <string name="splash_status">Загрузка игровых ресурсов</string>
+    <string name="no_internet_title">Нет подключения к интернету</string>
+    <string name="no_internet_message">Не удалось подключиться к Bloxenix. Проверьте подключение к интернету и попробуйте снова.</string>
+    <string name="retry">Повторить</string>
+    <string name="play_offline_games">Играть офлайн</string>
+    <string name="offline_games_title">Скачанные игры</string>
+    <string name="offline_games_empty">У вас пока нет скачанных игр</string>
+    <string name="back">Назад</string>
+    <string name="loading_offline_game">Загрузка %1$s офлайн…</string>
+    <string name="log_in">Войти</string>
+    <string name="sign_up">Регистрация</string>
+    <string name="username">Имя пользователя</string>
+    <string name="password">Пароль</string>
+    <string name="email">Электронная почта</string>
+    <string name="email_optional">Эл. почта (необязательно)</string>
+    <string name="username_email_uid">Имя пользователя, почта или UID</string>
+    <string name="confirm_password">Подтвердите пароль</string>
+    <string name="set_date_of_birth">Указать дату рождения</string>
+
+    <!-- More Menu & Common -->
+    <string name="more_title">Ещё</string>
+    <string name="log_out">Выйти из аккаунта</string>
+    <string name="info_title">О приложении</string>
+    <string name="currency_title">Валюта</string>
+    <string name="subscription_title">X+</string>
+    <string name="friends_title">Друзья</string>
+    <string name="messages_title">Сообщения</string>
+    <string name="users_title">Пользователи</string>
+    <string name="notifications_title">Уведомления</string>
+    <string name="streak_title">Стрик</string>
+    <string name="exp_title">Опыт</string>
+    <string name="promos_title">Промокоды</string>
+    <string name="shop_title">Магазин</string>
+    <string name="groups_title">Группы</string>
+    <string name="ai_assistant_title">Bloxenix AI</string>
+    <string name="studio_title">Studio</string>
+    <string name="settings_title">Настройки</string>
+    <string name="theme_manager">Менеджер тем</string>
+    <string name="plugins">Плагины</string>
+    <string name="giveaways">Розыгрыши</string>
+    <string name="prize_wheel">Колесо призов</string>
+    <string name="continue_playing">ПРОДОЛЖИТЬ ИГРУ</string>
+    <string name="recommended">РЕКОМЕНДУЕМ</string>
+    <string name="all_games">ВСЕ ИГРЫ</string>
+    <string name="play">Играть</string>
+    <string name="download">Скачать</string>
+    <string name="active_servers">Активные серверы</string>
+
+    <!-- Experience & Luck -->
+    <string name="try_my_luck">Испытать удачу</string>
+    <string name="exp_level_format">%1$d Ур</string>
+    <string name="exp_progress_format">%1$d/100 Опыт</string>
+    <string name="exp_combined_format">%1$d/100 Опыт · Ур %2$d</string>
+    <string name="total_experience_prefix">Общий опыт: </string>
+    <string name="luck_win">Ух ты! Вы получили +100 опыта!</string>
+    <string name="luck_fail">Повезет в следующий раз!</string>
+
+    <!-- Settings -->
+    <string name="nickname">Никнейм</string>
+    <string name="save">Сохранить</string>
+    <string name="change_password">Сменить пароль</string>
+    <string name="avatar">Аватар</string>
+    <string name="use_character">Персонаж</string>
+    <string name="gallery_price">Галерея (50 Б)</string>
+    <string name="interface_language">Язык интерфейса</string>
+    <string name="game_language">Язык игры</string>
+    <string name="region">Регион</string>
+    <string name="accent_color">Цвет акцента</string>
+
+    <!-- Editor -->
+    <string name="shapes">Фигуры</string>
+    <string name="materials">Материалы</string>
+    <string name="color">Цвет</string>
+    <string name="custom_color">Свой цвет</string>
+    <string name="tools_coding">Инструменты</string>
+    <string name="undo">Отмена</string>
+    <string name="redo">Повтор</string>
+    <string name="play_test">▶ Тест</string>
+    <string name="weld_tool_active">Сварка: выберите 2 части.</string>
+    <string name="parts_welded">Части сварены!</string>
+
+    <!-- Other UI -->
+    <string name="currency_symbol_b">Б</string>
+    <string name="added_to_favorites">Добавлено в избранное</string>
+    <string name="report_sent">Жалоба отправлена</string>
+</resources>
