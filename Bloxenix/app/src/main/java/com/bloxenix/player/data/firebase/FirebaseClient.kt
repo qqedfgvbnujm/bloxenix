@@ -38,7 +38,7 @@ fun JsonObject?.safeGetAsJsonArray(key: String): List<String> {
     }
 }
 
-object FirebaseClient {
+object DatabaseClient {
 
     val okHttpClient: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
@@ -166,70 +166,16 @@ object FirebaseClient {
         onSuccess: (List<JsonObject>) -> Unit,
         onError: (String) -> Unit
     ) {
-        if (com.bloxenix.player.data.local.LocalOfflineStore.IS_LOCAL_STORE_ENABLED) {
-            com.bloxenix.player.data.local.LocalOfflineStore.getRecordsList(collection, filter, sort, page, perPage, onSuccess, onError)
-            return
-        }
-
-        val activeDb = com.bloxenix.player.BloxenixApp.instance.let {
-            com.bloxenix.player.data.DatabaseManager.getActiveDatabase(it)
-        }
-        if (activeDb == "Supabase") {
-            SupabaseClient.getRecordsList(com.bloxenix.player.BloxenixApp.instance, collection, onSuccess, onError)
-            return
-        }
-
-        val urlBuilder = StringBuilder("${baseUrl()}/$collection.json?page=$page&perPage=$perPage")
-        filter?.let { if (it.isNotEmpty()) urlBuilder.append("&filter=").append(java.net.URLEncoder.encode(it, "UTF-8").replace("+", "%20")) }
-        sort?.let { if (it.isNotEmpty()) urlBuilder.append("&sort=").append(java.net.URLEncoder.encode(it, "UTF-8").replace("+", "%20")) }
-
-        val request = buildRequest(urlBuilder.toString(), "GET")
-        okHttpClient.newCall(request).enqueue(object : Callback {
-            override fun onFailure(call: Call, e: IOException) {
-                mainHandler.post { onError(e.localizedMessage ?: "Connection error") }
-            }
-
-            override fun onResponse(call: Call, response: Response) {
-                response.use { resp ->
-                    val bodyStr = resp.body?.string()?.trim() ?: ""
-                    if (resp.isSuccessful) {
-                        try {
-                            if (bodyStr.isEmpty() || bodyStr == "null") {
-                                mainHandler.post { onSuccess(emptyList()) }
-                                return
-                            }
-                            val jsonElement = JsonParser.parseString(bodyStr)
-                            val list = when {
-                                jsonElement.isJsonObject -> {
-                                    val obj = jsonElement.asJsonObject
-                                    val items = obj.get("items")
-                                    if (items != null && items.isJsonArray) {
-                                        items.asJsonArray.mapNotNull { if (it.isJsonObject) it.asJsonObject else null }
-                                    } else {
-                                        obj.entrySet().mapNotNull { entry ->
-                                            if (entry.value.isJsonObject) {
-                                                val child = entry.value.asJsonObject
-                                                if (!child.has("id")) child.addProperty("id", entry.key)
-                                                child
-                                            } else null
-                                        }
-                                    }
-                                }
-                                jsonElement.isJsonArray -> {
-                                    jsonElement.asJsonArray.mapNotNull { if (it.isJsonObject) it.asJsonObject else null }
-                                }
-                                else -> emptyList()
-                            }
-                            mainHandler.post { onSuccess(list) }
-                        } catch (e: Exception) {
-                            mainHandler.post { onError("JSON parse error: ${e.localizedMessage}") }
-                        }
-                    } else {
-                        mainHandler.post { onError("HTTP ${resp.code}: $bodyStr") }
-                    }
-                }
-            }
-        })
+        SupabaseClient.getRecordsList(
+            context = com.bloxenix.player.BloxenixApp.instance,
+            collectionId = collection,
+            filter = filter,
+            sort = sort,
+            page = page,
+            perPage = perPage,
+            onSuccess = onSuccess,
+            onError = onError
+        )
     }
 
     fun getRecord(
@@ -238,52 +184,13 @@ object FirebaseClient {
         onSuccess: (JsonObject) -> Unit,
         onError: (String) -> Unit
     ) {
-        if (com.bloxenix.player.data.local.LocalOfflineStore.IS_LOCAL_STORE_ENABLED) {
-            com.bloxenix.player.data.local.LocalOfflineStore.getRecord(collection, id, onSuccess, onError)
-            return
-        }
-
-        val activeDb = com.bloxenix.player.BloxenixApp.instance.let {
-            com.bloxenix.player.data.DatabaseManager.getActiveDatabase(it)
-        }
-        if (activeDb == "Supabase") {
-            SupabaseClient.getRecord(com.bloxenix.player.BloxenixApp.instance, collection, id, onSuccess, onError)
-            return
-        }
-
-        val url = "${baseUrl()}/$collection/$id.json"
-        val request = buildRequest(url, "GET")
-        okHttpClient.newCall(request).enqueue(object : Callback {
-            override fun onFailure(call: Call, e: IOException) {
-                mainHandler.post { onError(e.localizedMessage ?: "Connection error") }
-            }
-
-            override fun onResponse(call: Call, response: Response) {
-                response.use { resp ->
-                    val bodyStr = resp.body?.string()?.trim() ?: ""
-                    if (resp.isSuccessful) {
-                        try {
-                            if (bodyStr.isEmpty() || bodyStr == "null") {
-                                mainHandler.post { onError("Empty response from server") }
-                                return
-                            }
-                            val jsonElement = JsonParser.parseString(bodyStr)
-                            if (jsonElement.isJsonObject) {
-                                val obj = jsonElement.asJsonObject
-                                if (!obj.has("id")) obj.addProperty("id", id)
-                                mainHandler.post { onSuccess(obj) }
-                            } else {
-                                mainHandler.post { onError("Response is not a JSON object") }
-                            }
-                        } catch (e: Exception) {
-                            mainHandler.post { onError("JSON parse error: ${e.localizedMessage}") }
-                        }
-                    } else {
-                        mainHandler.post { onError("HTTP ${resp.code}: $bodyStr") }
-                    }
-                }
-            }
-        })
+        SupabaseClient.getRecord(
+            context = com.bloxenix.player.BloxenixApp.instance,
+            collectionId = collection,
+            documentId = id,
+            onSuccess = onSuccess,
+            onError = onError
+        )
     }
 
     fun createRecord(
@@ -292,55 +199,19 @@ object FirebaseClient {
         onSuccess: (JsonObject) -> Unit,
         onError: (String) -> Unit
     ) {
-        if (com.bloxenix.player.data.local.LocalOfflineStore.IS_LOCAL_STORE_ENABLED) {
-            com.bloxenix.player.data.local.LocalOfflineStore.createRecord(collection, dataMap, onSuccess, onError)
-            return
-        }
-
-        val activeDb = com.bloxenix.player.BloxenixApp.instance.let {
-            com.bloxenix.player.data.DatabaseManager.getActiveDatabase(it)
-        }
-        if (activeDb == "Supabase") {
-            val docId = dataMap["id"]?.toString() ?: com.bloxenix.player.util.IdGenerator.generate(com.bloxenix.player.util.IdGenerator.getPrefixForCollection(collection))
-            SupabaseClient.createRecord(com.bloxenix.player.BloxenixApp.instance, collection, docId, dataMap, onSuccess, onError)
-            return
-        }
-
-        val sanitizedMap = sanitizeDataMap(dataMap).toMutableMap()
-        val id = sanitizedMap["id"]?.toString() ?: com.bloxenix.player.util.IdGenerator.generate(com.bloxenix.player.util.IdGenerator.getPrefixForCollection(collection))
-        sanitizedMap["id"] = id
-        val url = "${baseUrl()}/$collection/$id.json"
-        val jsonStr = gson.toJson(sanitizedMap)
-        val request = buildRequest(url, "PATCH", jsonStr)
-        okHttpClient.newCall(request).enqueue(object : Callback {
-            override fun onFailure(call: Call, e: IOException) {
-                mainHandler.post { onError(e.localizedMessage ?: "Connection error") }
-            }
-
-            override fun onResponse(call: Call, response: Response) {
-                response.use { resp ->
-                    val bodyStr = resp.body?.string()?.trim() ?: ""
-                    if (resp.isSuccessful) {
-                        try {
-                            if (bodyStr.isEmpty() || bodyStr == "null") {
-                                mainHandler.post { onSuccess(gson.toJsonTree(sanitizedMap).asJsonObject) }
-                                return
-                            }
-                            val jsonElement = JsonParser.parseString(bodyStr)
-                            if (jsonElement.isJsonObject) {
-                                mainHandler.post { onSuccess(jsonElement.asJsonObject) }
-                            } else {
-                                mainHandler.post { onSuccess(gson.toJsonTree(sanitizedMap).asJsonObject) }
-                            }
-                        } catch (e: Exception) {
-                            mainHandler.post { onSuccess(gson.toJsonTree(sanitizedMap).asJsonObject) }
-                        }
-                    } else {
-                        mainHandler.post { onError("HTTP ${resp.code}: $bodyStr") }
-                    }
-                }
-            }
-        })
+        val sanitized = sanitizeDataMap(dataMap)
+        val id = sanitized["id"]?.toString()?.takeIf { it.isNotBlank() }
+            ?: com.bloxenix.player.util.IdGenerator.generate(
+                com.bloxenix.player.util.IdGenerator.getPrefixForCollection(collection)
+            )
+        SupabaseClient.createRecord(
+            context = com.bloxenix.player.BloxenixApp.instance,
+            collectionId = collection,
+            documentId = id,
+            dataMap = sanitized,
+            onSuccess = onSuccess,
+            onError = onError
+        )
     }
 
     fun updateRecord(
@@ -350,52 +221,14 @@ object FirebaseClient {
         onSuccess: (JsonObject) -> Unit,
         onError: (String) -> Unit
     ) {
-        if (com.bloxenix.player.data.local.LocalOfflineStore.IS_LOCAL_STORE_ENABLED) {
-            com.bloxenix.player.data.local.LocalOfflineStore.updateRecord(collection, id, dataMap, onSuccess, onError)
-            return
-        }
-
-        val activeDb = com.bloxenix.player.BloxenixApp.instance.let {
-            com.bloxenix.player.data.DatabaseManager.getActiveDatabase(it)
-        }
-        if (activeDb == "Supabase") {
-            SupabaseClient.updateRecord(com.bloxenix.player.BloxenixApp.instance, collection, id, dataMap, onSuccess, onError)
-            return
-        }
-
-        val url = "${baseUrl()}/$collection/$id.json"
-        val sanitizedMap = sanitizeDataMap(dataMap)
-        val jsonStr = gson.toJson(sanitizedMap)
-        val request = buildRequest(url, "PATCH", jsonStr)
-        okHttpClient.newCall(request).enqueue(object : Callback {
-            override fun onFailure(call: Call, e: IOException) {
-                mainHandler.post { onError(e.localizedMessage ?: "Connection error") }
-            }
-
-            override fun onResponse(call: Call, response: Response) {
-                response.use { resp ->
-                    val bodyStr = resp.body?.string()?.trim() ?: ""
-                    if (resp.isSuccessful) {
-                        try {
-                            if (bodyStr.isEmpty() || bodyStr == "null") {
-                                mainHandler.post { onSuccess(JsonObject()) }
-                                return
-                            }
-                            val jsonElement = JsonParser.parseString(bodyStr)
-                            if (jsonElement.isJsonObject) {
-                                mainHandler.post { onSuccess(jsonElement.asJsonObject) }
-                            } else {
-                                mainHandler.post { onSuccess(JsonObject()) }
-                            }
-                        } catch (e: Exception) {
-                            mainHandler.post { onSuccess(JsonObject()) }
-                        }
-                    } else {
-                        mainHandler.post { onError("HTTP ${resp.code}: $bodyStr") }
-                    }
-                }
-            }
-        })
+        SupabaseClient.updateRecord(
+            context = com.bloxenix.player.BloxenixApp.instance,
+            collectionId = collection,
+            documentId = id,
+            dataMap = dataMap,
+            onSuccess = onSuccess,
+            onError = onError
+        )
     }
 
     fun deleteRecord(
@@ -404,35 +237,18 @@ object FirebaseClient {
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
-        if (com.bloxenix.player.data.local.LocalOfflineStore.IS_LOCAL_STORE_ENABLED) {
-            com.bloxenix.player.data.local.LocalOfflineStore.deleteRecord(collection, id, onSuccess, onError)
-            return
-        }
-
-        val activeDb = com.bloxenix.player.BloxenixApp.instance.let {
-            com.bloxenix.player.data.DatabaseManager.getActiveDatabase(it)
-        }
-        if (activeDb == "Supabase") {
-            SupabaseClient.deleteRecord(com.bloxenix.player.BloxenixApp.instance, collection, id, onSuccess, onError)
-            return
-        }
-
-        val url = "${baseUrl()}/$collection/$id.json"
-        val request = buildRequest(url, "DELETE")
-        okHttpClient.newCall(request).enqueue(object : Callback {
-            override fun onFailure(call: Call, e: IOException) {
-                mainHandler.post { onError(e.localizedMessage ?: "Connection error") }
-            }
-
-            override fun onResponse(call: Call, response: Response) {
-                response.use { resp ->
-                    if (resp.isSuccessful || resp.code == 204) {
-                        mainHandler.post { onSuccess() }
-                    } else {
-                        mainHandler.post { onError("HTTP ${resp.code}") }
-                    }
-                }
-            }
-        })
+        SupabaseClient.deleteRecord(
+            context = com.bloxenix.player.BloxenixApp.instance,
+            collectionId = collection,
+            documentId = id,
+            onSuccess = onSuccess,
+            onError = onError
+        )
     }
+
+
 }
+
+/** Backward-compatible alias; migrate call sites to DatabaseClient. */
+@Deprecated("Use DatabaseClient; Supabase is the configured backend.")
+typealias FirebaseClient = DatabaseClient

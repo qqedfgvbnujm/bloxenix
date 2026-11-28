@@ -35,12 +35,18 @@ class PlayerController(spawn: Vec3) {
             if (!collidesHorizontally(position.x, newZ, objects)) position.z = newZ
         }
 
+        val previousY = position.y
         velocityY += gravity * deltaSeconds
-        val newY = position.y + velocityY * deltaSeconds
+        val newY = previousY + velocityY * deltaSeconds
 
-        val groundY = findGroundY(position.x, position.z, newY, objects)
-        if (newY <= groundY) {
-            position.y = groundY
+        val supportTop = if (velocityY <= 0f) {
+            findGroundY(position.x, position.z, previousY, newY, objects)
+        } else {
+            null
+        }
+
+        if (supportTop != null) {
+            position.y = supportTop + playerHalfHeight
             velocityY = 0f
             isGrounded = true
         } else {
@@ -75,19 +81,35 @@ class PlayerController(spawn: Vec3) {
         return false
     }
 
-    private fun findGroundY(x: Float, z: Float, fallingToY: Float, objects: List<WorldObject>): Float {
-        var highestSupport = -100f
+    private fun findGroundY(
+        x: Float,
+        z: Float,
+        previousCenterY: Float,
+        nextCenterY: Float,
+        objects: List<WorldObject>
+    ): Float? {
+        val previousFeetY = previousCenterY - playerHalfHeight
+        val nextFeetY = nextCenterY - playerHalfHeight
+        var highestSupport: Float? = null
+
         for (obj in objects) {
             if (!obj.collidable) continue
+
             val halfX = obj.scale.x / 2f
             val halfZ = obj.scale.z / 2f
             val topY = obj.position.y + obj.scale.y / 2f
-            val withinBounds = x in (obj.position.x - halfX)..(obj.position.x + halfX) &&
-                    z in (obj.position.z - halfZ)..(obj.position.z + halfZ)
-            if (withinBounds && topY <= fallingToY + playerHalfHeight && topY > highestSupport) {
+            val withinBounds =
+                x >= obj.position.x - halfX && x <= obj.position.x + halfX &&
+                z >= obj.position.z - halfZ && z <= obj.position.z + halfZ
+            val crossedTopWhileFalling =
+                previousFeetY >= topY - 0.05f && nextFeetY <= topY
+
+            if (withinBounds && crossedTopWhileFalling &&
+                (highestSupport == null || topY > highestSupport!!)
+            ) {
                 highestSupport = topY
             }
         }
-        return if (highestSupport > -100f) highestSupport + playerHalfHeight else fallingToY
+        return highestSupport
     }
 }

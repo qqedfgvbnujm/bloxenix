@@ -20,6 +20,7 @@ import com.bloxenix.player.R
 import com.bloxenix.player.data.firebase.FirebaseClient
 import com.bloxenix.player.ui.base.BaseActivity
 import com.bloxenix.player.util.Constants
+import com.bloxenix.player.data.session.SessionManager
 import com.google.gson.JsonObject
 
 class ReportsListActivity : BaseActivity() {
@@ -39,7 +40,21 @@ class ReportsListActivity : BaseActivity() {
                     startActivity(intent)
                 },
                 onDismiss = { reportId ->
-                    FirebaseClient.deleteRecord(Constants.COLLECTION_REPORTS, reportId, { loadReports() }, {})
+                    val moderatorId = SessionManager.currentUserId(this).orEmpty()
+                    FirebaseClient.updateRecord(
+                        collection = Constants.COLLECTION_REPORTS,
+                        id = reportId,
+                        dataMap = mapOf(
+                            "resolved" to true,
+                            "status" to "Dismissed",
+                            "resolvedAt" to System.currentTimeMillis(),
+                            "resolvedBy" to moderatorId
+                        ),
+                        onSuccess = { loadReports() },
+                        onError = { error ->
+                            android.widget.Toast.makeText(this, "Failed to dismiss report: $error", android.widget.Toast.LENGTH_LONG).show()
+                        }
+                    )
                 }
             )
         }
@@ -52,7 +67,11 @@ class ReportsListActivity : BaseActivity() {
             collection = Constants.COLLECTION_REPORTS,
             sort = "-createdAt",
             perPage = 50,
-            onSuccess = { items -> reportsState.value = items },
+            onSuccess = { items ->
+                reportsState.value = items.filter { report ->
+                    report.get("resolved")?.takeIf { !it.isJsonNull }?.asBoolean != true
+                }
+            },
             onError = {}
         )
     }

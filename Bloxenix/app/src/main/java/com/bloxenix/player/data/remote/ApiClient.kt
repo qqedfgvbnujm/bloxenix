@@ -67,7 +67,7 @@ private val mockCloudFunctions = object : BloxenixCloudFunctionsService {
     }
 
     override fun verifyActivationCode(request: VerifyActivationCodeRequest): Call<VerifyActivationCodeResponse> {
-        return createMockCall(VerifyActivationCodeResponse(granted = true, role = "admin"))
+        return createMockCall(VerifyActivationCodeResponse(granted = false, role = null))
     }
 }
 

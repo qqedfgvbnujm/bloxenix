@@ -36,7 +36,7 @@ object LocalOfflineStore {
      * Глобальный флаг включения локального сохранения.
      * Установите в false, чтобы отключить локальный режим.
      */
-    var IS_LOCAL_STORE_ENABLED = true
+    const val IS_LOCAL_STORE_ENABLED = false
 
     private const val PREFS_NAME = "bloxenix_local_offline_db"
     private val gson = Gson()
@@ -63,12 +63,29 @@ object LocalOfflineStore {
             return seed
         }
         val jsonStr = prefs.getString(key, "[]") ?: "[]"
-        return try {
+        val records = try {
             val jsonArray = JsonParser.parseString(jsonStr).asJsonArray
             jsonArray.mapNotNull { if (it.isJsonObject) it.asJsonObject else null }.toMutableList()
         } catch (_: Throwable) {
             getInitialSeedData(collection)
         }
+
+        // Remove the legacy built-in system account's embedded credentials and elevated role
+        // from data already saved by older offline builds.
+        if (collection == Constants.COLLECTION_USERS) {
+            val legacySystemUser = records.firstOrNull {
+                it.get("id")?.takeIf { value -> !value.isJsonNull }?.asString == "us000000000000000"
+            }
+            if (legacySystemUser != null) {
+                legacySystemUser.remove("password")
+                legacySystemUser.remove("passwordConfirm")
+                legacySystemUser.addProperty("isAdmin", false)
+                legacySystemUser.addProperty("isModerator", false)
+                legacySystemUser.addProperty("isBloxysUnlimited", false)
+                saveCollectionRecords(collection, records)
+            }
+        }
+        return records
     }
 
     @Synchronized
@@ -303,13 +320,12 @@ object LocalOfflineStore {
                     addProperty("id", "us000000000000000")
                     addProperty("username", "bloxenix")
                     addProperty("nickname", "Bloxenix")
-                    addProperty("password", "R7#vL!9xQ2mK$8wT^4pZ&1nH*6cY%3jF+5uD0sA@7eG#2rX$9iB^4qN&8--BloXenix")
                     addProperty("email", "bloxenix@bloxenix.app")
                     addProperty("bloxys", 999999999L)
                     addProperty("experience", 100000L)
                     addProperty("isGuest", false)
-                    addProperty("isAdmin", true)
-                    addProperty("isModerator", true)
+                    addProperty("isAdmin", false)
+                    addProperty("isModerator", false)
                     addProperty("isSubscribed", true)
                     addProperty("spinPasses", 999)
                     addProperty("createdAt", nowIso)
