@@ -23,26 +23,21 @@ object SupabaseClient {
     private const val DEFAULT_API_KEY = "sb_publishable_ycuk9TScDpH7l6byjHA1iw_8rdSVqS3"
     private const val DEFAULT_PROJECT_ID = "jnfggwdcicbayjttxuhd"
 
-    fun getEndpoint(context: Context): String =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString("endpoint", DEFAULT_ENDPOINT) ?: DEFAULT_ENDPOINT
+    // The production project and publishable key are fixed in the client.
+    // Legacy values in SharedPreferences are intentionally ignored.
+    fun getEndpoint(context: Context): String = DEFAULT_ENDPOINT
 
-    fun getApiKey(context: Context): String =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString("apiKey", DEFAULT_API_KEY) ?: DEFAULT_API_KEY
+    fun getApiKey(context: Context): String = DEFAULT_API_KEY
 
-    fun getProjectId(context: Context): String =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString("projectId", DEFAULT_PROJECT_ID) ?: DEFAULT_PROJECT_ID
+    @Deprecated("Supabase endpoint and publishable key are fixed for this app.")
+    fun getProjectId(context: Context): String = DEFAULT_PROJECT_ID
 
-    fun saveConfig(context: Context, endpoint: String, apiKey: String, projectId: String = "bloxenix") {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString("endpoint", endpoint.trimEnd('/'))
-            .putString("apiKey", apiKey.trim())
-            .putString("projectId", projectId.trim())
-            .apply()
-    }
+    @Deprecated("Supabase endpoint and publishable key are fixed for this app.")
+    fun saveConfig(context: Context, endpoint: String, apiKey: String, projectId: String = DEFAULT_PROJECT_ID) = Unit
 
     fun isConfigured(context: Context): Boolean {
-        return getEndpoint(context).isNotBlank() && getApiKey(context).isNotBlank()
+        return getEndpoint(context).startsWith("https://") &&
+            getApiKey(context).startsWith("sb_publishable_")
     }
 
     fun getRecord(
