@@ -13,6 +13,8 @@ import java.io.IOException
 
 object SupabaseClient {
 
+    private const val PREFS_NAME = "bloxenix_supabase_prefs"
+
     private val client = OkHttpClient()
     private val gson = Gson()
     private val handler = Handler(Looper.getMainLooper())
