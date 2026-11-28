@@ -105,7 +105,7 @@ class PlayerController(spawn: Vec3) {
                 previousFeetY >= topY - 0.05f && nextFeetY <= topY
 
             if (withinBounds && crossedTopWhileFalling &&
-                (highestSupport == null || topY > highestSupport)
+                (highestSupport == null || topY > highestSupport!!)
             ) {
                 highestSupport = topY
             }
