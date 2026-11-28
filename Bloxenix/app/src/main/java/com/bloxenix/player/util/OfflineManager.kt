@@ -1,11 +1,7 @@
 package com.bloxenix.player.util
 
+/** Offline gameplay mode is disabled while Bloxenix uses Supabase as its only backend. */
 object OfflineManager {
-    private var isOffline = false
-
-    fun setOffline(offline: Boolean) {
-        isOffline = offline
-    }
-
-    fun isOffline(): Boolean = isOffline
+    fun setOffline(offline: Boolean) = Unit
+    fun isOffline(): Boolean = false
 }
