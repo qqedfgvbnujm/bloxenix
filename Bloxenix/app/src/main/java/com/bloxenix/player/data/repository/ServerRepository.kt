@@ -19,6 +19,7 @@ object ServerRepository {
         FirebaseClient.getRecordsList(
             collection = Constants.COLLECTION_SERVERS,
             filter = "gameId = '$gameId'",
+            perPage = 500,
             onSuccess = { items ->
                 val now = System.currentTimeMillis()
                 var servers = items.mapNotNull { FirebaseClient.gson.fromJson(it, Server::class.java) }
