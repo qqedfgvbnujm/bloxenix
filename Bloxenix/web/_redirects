@@ -1,0 +1,5 @@
+/ /web 301
+/web /index.html 200
+/web/* /index.html 200
+/download /index.html 200
+/download/* /index.html 200
