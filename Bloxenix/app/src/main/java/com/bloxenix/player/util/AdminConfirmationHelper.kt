@@ -5,6 +5,7 @@ import android.os.CountDownTimer
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
+import android.widget.Toast
 import com.bloxenix.player.R
 import com.bloxenix.player.data.firebase.FirebaseClient
 import com.bloxenix.player.data.session.SessionManager
@@ -85,22 +86,41 @@ object AdminConfirmationHelper {
             negativeText = "Cancel",
             onPositive = {
                 val code = input.text.toString().trim().uppercase()
-                if (code.startsWith("A-")) {
-                    FirebaseClient.getRecord(Constants.COLLECTION_SYSTEM, Constants.DOC_ACTIVATION_CODES, { doc ->
-                        val adminCode = doc.get("adminCode")?.asString
-                        if (code == adminCode) {
-                            val uid = SessionManager.currentUserId(context)
-                            if (uid != null) {
-                                FirebaseClient.updateRecord(Constants.COLLECTION_USERS, uid, mapOf("isAdmin" to true, "isModerator" to false, "isBloxysUnlimited" to true), {
-                                    SessionManager.clearCache(context)
-                                    onVerified()
-                                }, { onVerified() })
-                            } else {
-                                onVerified()
-                            }
-                        }
-                    }, { onVerified() })
+                if (!code.startsWith("A-")) {
+                    Toast.makeText(context, "Invalid admin code format", Toast.LENGTH_SHORT).show()
+                    return@AppCustomDialog
                 }
+                FirebaseClient.getRecord(
+                    Constants.COLLECTION_SYSTEM,
+                    Constants.DOC_ACTIVATION_CODES,
+                    onSuccess = { doc ->
+                        val adminCode = doc.get("adminCode")?.asString
+                        if (adminCode.isNullOrBlank() || code != adminCode) {
+                            Toast.makeText(context, "Admin code is incorrect", Toast.LENGTH_SHORT).show()
+                            return@getRecord
+                        }
+                        val uid = SessionManager.currentUserId(context)
+                        if (uid.isNullOrBlank()) {
+                            Toast.makeText(context, "No active user session", Toast.LENGTH_SHORT).show()
+                            return@getRecord
+                        }
+                        FirebaseClient.updateRecord(
+                            Constants.COLLECTION_USERS,
+                            uid,
+                            mapOf("isAdmin" to true, "isModerator" to false, "isBloxysUnlimited" to true),
+                            onSuccess = {
+                                SessionManager.clearCache(context)
+                                onVerified()
+                            },
+                            onError = {
+                                Toast.makeText(context, "Admin authorization could not be saved", Toast.LENGTH_LONG).show()
+                            }
+                        )
+                    },
+                    onError = {
+                        Toast.makeText(context, "Could not verify admin code. Check the connection and try again.", Toast.LENGTH_LONG).show()
+                    }
+                )
             },
             negativeIsPrimary = true
         )
