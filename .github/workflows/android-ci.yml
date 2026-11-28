@@ -30,7 +30,11 @@ jobs:
 
       - name: Install Android 37 platform
         run: |
-          yes | sdkmanager --channel=3 'platforms;android-37' 'platform-tools'
+          yes | sdkmanager 'platforms;android-37.0' 'platform-tools'
+          # The Ubuntu runner installs API 37 under android-37.0, while AGP resolves android-37.
+          if [ -d "$ANDROID_HOME/platforms/android-37.0" ] && [ ! -e "$ANDROID_HOME/platforms/android-37" ]; then
+            ln -s android-37.0 "$ANDROID_HOME/platforms/android-37"
+          fi
 
       - name: Build debug APK
         working-directory: Bloxenix
