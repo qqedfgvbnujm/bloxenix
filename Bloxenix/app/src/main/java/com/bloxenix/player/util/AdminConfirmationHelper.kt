@@ -58,7 +58,6 @@ object AdminConfirmationHelper {
                         showCountdownStep(context, "Final Confirmation (15s)", "Please wait 15 seconds.", 15) {
                             val newState = !currentState
                             OfflineManager.setOffline(newState)
-                            com.bloxenix.player.data.local.LocalOfflineStore.IS_LOCAL_STORE_ENABLED = newState
                             onConfirmed(newState)
                         }
                     }
