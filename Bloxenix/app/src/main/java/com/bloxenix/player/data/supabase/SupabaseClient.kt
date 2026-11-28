@@ -92,7 +92,11 @@ object SupabaseClient {
         context: Context,
         collectionId: String,
         onSuccess: (List<JsonObject>) -> Unit,
-        onError: (String) -> Unit
+        onError: (String) -> Unit,
+        filter: String? = null,
+        sort: String? = null,
+        page: Int = 1,
+        perPage: Int = 50
     ) {
         if (com.bloxenix.player.data.local.LocalOfflineStore.IS_LOCAL_STORE_ENABLED) {
             com.bloxenix.player.data.local.LocalOfflineStore.getRecordsList(collectionId, onSuccess = onSuccess, onError = onError)
@@ -102,7 +106,52 @@ object SupabaseClient {
         val endpoint = getEndpoint(context)
         val apiKey = getApiKey(context)
 
-        val url = "$endpoint/rest/v1/$collectionId?select=*"
+        if (!collectionId.matches(Regex("[A-Za-z_][A-Za-z0-9_]*"))) {
+            handler.post { onError("Invalid Supabase table name") }
+            return
+        }
+
+        fun encodeQuery(value: String): String =
+            java.net.URLEncoder.encode(value, "UTF-8").replace("+", "%20")
+
+        val query = mutableListOf("select=*", "limit=${perPage.coerceIn(1, 1000)}", "offset=${(page.coerceAtLeast(1) - 1) * perPage.coerceIn(1, 1000)}")
+        val conditionPattern = Regex("^\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*(>=|<=|=|~|>|<)\\s*['\\\"]?(.*?)['\\\"]?\\s*$")
+        val conditions = filter?.split("||")?.mapNotNull { raw ->
+            val match = conditionPattern.matchEntire(raw.trim()) ?: return@mapNotNull null
+            val column = match.groupValues[1]
+            val operator = when (match.groupValues[2]) {
+                "=" -> "eq"
+                "~" -> "ilike"
+                ">" -> "gt"
+                "<" -> "lt"
+                ">=" -> "gte"
+                "<=" -> "lte"
+                else -> return@mapNotNull null
+            }
+            val rawValue = match.groupValues[3].trim().trim('\\'', '\\"')
+            val value = if (operator == "ilike") "*$rawValue*" else rawValue
+            "$column.$operator.$value"
+        } ?: emptyList()
+
+        if (conditions.isNotEmpty()) {
+            if (conditions.size == 1) {
+                val parts = conditions[0].split(".", limit = 3)
+                if (parts.size == 3) query.add("${parts[0]}=${encodeQuery(parts[1] + "." + parts[2])}")
+            } else {
+                query.add("or=${encodeQuery("(" + conditions.joinToString(",") + ")")}")
+            }
+        }
+
+        sort?.trim()?.takeIf { it.isNotEmpty() }?.let { sortValue ->
+            val parts = sortValue.split(Regex("\\s+"))
+            val column = parts.first()
+            if (column.matches(Regex("[A-Za-z_][A-Za-z0-9_]*"))) {
+                val direction = if (parts.getOrNull(1)?.equals("desc", true) == true) "desc" else "asc"
+                query.add("order=${encodeQuery("$column.$direction")}")
+            }
+        }
+
+        val url = "$endpoint/rest/v1/$collectionId?${query.joinToString("&")}"
         val requestBuilder = Request.Builder()
             .url(url)
             .addHeader("apikey", apiKey)
