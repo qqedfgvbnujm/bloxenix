@@ -154,7 +154,7 @@ object SessionManager {
                 val first = items.firstOrNull()
                 if (first != null) {
                     val storedPassword = first.get("password")?.asString ?: ""
-                    if (storedPassword == password || storedPassword.isEmpty()) {
+                    if (storedPassword.isNotBlank() && storedPassword == password) {
                         val uid = first.get("id")?.asString ?: ""
                         saveActiveUserId(context, uid)
                         FirebaseClient.updateRecord(Constants.COLLECTION_USERS, uid, mapOf("lastActiveAt" to System.currentTimeMillis()), {}, {})
