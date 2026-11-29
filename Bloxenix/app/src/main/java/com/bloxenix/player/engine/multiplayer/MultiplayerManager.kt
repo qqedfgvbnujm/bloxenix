@@ -12,6 +12,7 @@ class MultiplayerManager(private val serverId: String) {
     private var blockedUserIds: List<String> = emptyList()
     private val handler = Handler(Looper.getMainLooper())
     private var isSyncing = false
+    private var isFetchingPositions = false
 
     var onRemotePlayersChanged: ((List<RemotePlayer>) -> Unit)? = null
     var onServerJoined: (() -> Unit)? = null
@@ -81,10 +82,13 @@ class MultiplayerManager(private val serverId: String) {
     private var latestPositionItems: List<com.google.gson.JsonObject> = emptyList()
 
     private fun fetchRemotePlayerPositions() {
+        if (isFetchingPositions) return
+        isFetchingPositions = true
         com.bloxenix.player.data.supabase.SupabaseClient.getRecordsList(
             context = com.bloxenix.player.BloxenixApp.instance,
             collectionId = "player_positions",
             onSuccess = { items ->
+                isFetchingPositions = false
                 val now = System.currentTimeMillis()
                 latestPositionItems = items.filter { item ->
                     val id = item.get("user_id")?.asString ?: return@filter false
@@ -119,7 +123,9 @@ class MultiplayerManager(private val serverId: String) {
                     publishRemotePlayers()
                 }
             },
-            onError = {},
+            onError = {
+                isFetchingPositions = false
+            },
             filter = "server_id = '$serverId'",
             perPage = 50
         )
@@ -166,6 +172,7 @@ class MultiplayerManager(private val serverId: String) {
     fun leaveServer() {
         if (!isSyncing || serverId.isEmpty() || ownUserId.isEmpty()) return
         isSyncing = false
+        isFetchingPositions = false
         handler.removeCallbacks(fetchPositionsRunnable)
         handler.removeCallbacks(presenceCleanupRunnable)
 
