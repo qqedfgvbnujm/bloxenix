@@ -306,8 +306,8 @@ object PrimitiveMeshFactory {
         for (i in 0 until segments) {
             val top1 = (i * 2).toShort(); val bot1 = (i * 2 + 1).toShort()
             val top2 = (i * 2 + 2).toShort(); val bot2 = (i * 2 + 3).toShort()
-            indices.add(top1); indices.add(bot1); indices.add(top2)
-            indices.add(bot1); indices.add(bot2); indices.add(top2)
+            indices.add(top1); indices.add(top2); indices.add(bot1)
+            indices.add(bot1); indices.add(top2); indices.add(bot2)
         }
 
         val topCenterIdx = (positions.size / 3).toShort()
@@ -329,7 +329,7 @@ object PrimitiveMeshFactory {
             val t2 = (positions.size / 3).toShort()
             positions.add(x2 * 0.5f); positions.add(0.5f); positions.add(z2 * 0.5f)
             normals.add(0f); normals.add(1f); normals.add(0f)
-            indices.add(topCenterIdx); indices.add(t1); indices.add(t2)
+            indices.add(topCenterIdx); indices.add(t2); indices.add(t1)
 
             val b1 = (positions.size / 3).toShort()
             positions.add(x1 * 0.5f); positions.add(-0.5f); positions.add(z1 * 0.5f)
@@ -337,7 +337,7 @@ object PrimitiveMeshFactory {
             val b2 = (positions.size / 3).toShort()
             positions.add(x2 * 0.5f); positions.add(-0.5f); positions.add(z2 * 0.5f)
             normals.add(0f); normals.add(-1f); normals.add(0f)
-            indices.add(bottomCenterIdx); indices.add(b2); indices.add(b1)
+            indices.add(bottomCenterIdx); indices.add(b1); indices.add(b2)
         }
 
         return Mesh(positions.toFloatArray(), normals.toFloatArray(), indices.toShortArray())
@@ -359,7 +359,7 @@ object PrimitiveMeshFactory {
             normals.add(x); normals.add(0.5f); normals.add(z)
         }
         for (i in 0 until segments) {
-            indices.add(apexIdx); indices.add((i + 1).toShort()); indices.add((i + 2).toShort())
+            indices.add(apexIdx); indices.add((i + 2).toShort()); indices.add((i + 1).toShort())
         }
 
         val bottomCenterIdx = (positions.size / 3).toShort()
@@ -430,8 +430,14 @@ object PrimitiveMeshFactory {
             positions.add(apex[0]); positions.add(apex[1]); positions.add(apex[2])
             positions.add(x1); positions.add(-0.5f); positions.add(z1)
             positions.add(x2); positions.add(-0.5f); positions.add(z2)
-            repeat(3) { normals.add(0f); normals.add(0.6f); normals.add(0.6f) }
-            indices.add(base); indices.add((base + 1).toShort()); indices.add((base + 2).toShort())
+            val e1x = x2 - apex[0]; val e1y = -0.5f - apex[1]; val e1z = z2 - apex[2]
+            val e2x = x1 - apex[0]; val e2y = -0.5f - apex[1]; val e2z = z1 - apex[2]
+            val nx = e1y * e2z - e1z * e2y
+            val ny = e1z * e2x - e1x * e2z
+            val nz = e1x * e2y - e1y * e2x
+            val length = sqrt(nx * nx + ny * ny + nz * nz).coerceAtLeast(0.000001f)
+            repeat(3) { normals.add(nx / length); normals.add(ny / length); normals.add(nz / length) }
+            indices.add(base); indices.add((base + 2).toShort()); indices.add((base + 1).toShort())
         }
 
         val bottomCenterIdx = (positions.size / 3).toShort()
