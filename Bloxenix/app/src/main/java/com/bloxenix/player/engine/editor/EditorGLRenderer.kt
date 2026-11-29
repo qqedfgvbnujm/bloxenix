@@ -39,11 +39,14 @@ class EditorGLRenderer(val editorState: EditorState, val camera: Camera) : GLSur
     private val modelMatrix = FloatArray(16)
     private val mvpMatrix = FloatArray(16)
     private var aspectRatio = 1f
+    private var initializationFailed = false
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
         // EGL may recreate the context after pause/resume; old VBO handles are no longer valid.
         meshBufferCache.clear()
         ParticleSystem.onGlContextCreated()
+        program = 0
+        initializationFailed = false
         try {
             GLES30.glClearColor(0.15f, 0.15f, 0.17f, 1f)
             GLES30.glEnable(GLES30.GL_DEPTH_TEST)
@@ -64,7 +67,9 @@ class EditorGLRenderer(val editorState: EditorState, val camera: Camera) : GLSur
             uLightRangesLoc = GLES30.glGetUniformLocation(program, "uLightRanges")
             uLightIntensitiesLoc = GLES30.glGetUniformLocation(program, "uLightIntensities")
         } catch (e: Exception) {
-            android.util.Log.e("EditorGLRenderer", "GL Initialization failed: ${e.message}")
+            initializationFailed = true
+            program = 0
+            android.util.Log.e("EditorGLRenderer", "GL Initialization failed", e)
         }
     }
 
@@ -74,6 +79,11 @@ class EditorGLRenderer(val editorState: EditorState, val camera: Camera) : GLSur
     }
 
     override fun onDrawFrame(gl: GL10?) {
+        if (initializationFailed || program == 0) {
+            GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT)
+            return
+        }
+
         ParticleSystem.update(0.016f)
 
         GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT)
