@@ -21,6 +21,11 @@ import com.bloxenix.player.ui.base.BaseActivity
 
 class ChangePasswordActivity : BaseActivity() {
 
+    override fun onDestroy() {
+        verifiedCurrentPassword = ""
+        super.onDestroy()
+    }
+
     private var stepTwoState = mutableStateOf(false)
     private var field1State = mutableStateOf("")
     private var field2State = mutableStateOf("")
@@ -88,8 +93,8 @@ class ChangePasswordActivity : BaseActivity() {
         val newPassword = field1State.value
         val confirmPassword = field2State.value
 
-        if (newPassword.length < 6) {
-            errorState.value = "Password must be at least 6 characters"
+        if (newPassword.length < 8) {
+            errorState.value = "Password must be at least 8 characters"
             return
         }
         if (newPassword != confirmPassword) {
