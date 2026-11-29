@@ -5,7 +5,29 @@ import kotlin.math.sin
 import kotlin.math.PI
 import kotlin.math.sqrt
 
-class Mesh(val positions: FloatArray, val normals: FloatArray, val indices: ShortArray)
+class Mesh(val positions: FloatArray, val normals: FloatArray, val indices: ShortArray) {
+    init {
+        require(positions.isNotEmpty() && positions.size % 3 == 0) {
+            "Mesh positions must contain complete XYZ vertices"
+        }
+        val vertexCount = positions.size / 3
+        require(vertexCount <= 65536) {
+            "Mesh exceeds the 16-bit index limit (65,536 vertices)"
+        }
+        require(normals.size == positions.size) {
+            "Mesh normals must match the vertex position count"
+        }
+        require(indices.isNotEmpty() && indices.size % 3 == 0) {
+            "Mesh indices must contain complete triangles"
+        }
+        require(positions.all { it.isFinite() } && normals.all { it.isFinite() }) {
+            "Mesh contains non-finite vertex data"
+        }
+        require(indices.all { (it.toInt() and 0xFFFF) < vertexCount }) {
+            "Mesh index references a vertex outside the mesh"
+        }
+    }
+  }
 
 object PrimitiveMeshFactory {
 
