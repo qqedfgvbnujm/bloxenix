@@ -399,13 +399,87 @@ class GameplayActivity : BaseActivity() {
             return
         }
 
-        val entries = mutableListOf("You • Online")
+        val density = resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
+        val list = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(dp(18), dp(8), dp(18), dp(8))
+        }
+
+        fun addPlayerRow(
+            nickname: String,
+            avatarUrl: String,
+            avatarColorHex: String,
+            isCurrentUser: Boolean
+        ) {
+            val row = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                setPadding(0, dp(9), 0, dp(9))
+            }
+            val avatar = android.widget.ImageView(this).apply {
+                layoutParams = android.widget.LinearLayout.LayoutParams(dp(44), dp(44))
+                scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                val color = try {
+                    android.graphics.Color.parseColor(avatarColorHex)
+                } catch (_: Exception) {
+                    android.graphics.Color.rgb(30, 136, 229)
+                }
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.OVAL
+                    setColor(color)
+                }
+                clipToOutline = true
+            }
+            if (avatarUrl.isNotBlank()) {
+                com.bumptech.glide.Glide.with(this)
+                    .load(avatarUrl)
+                    .circleCrop()
+                    .placeholder(avatar.background)
+                    .error(avatar.background)
+                    .into(avatar)
+            }
+
+            val textColumn = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                setPadding(dp(12), 0, 0, 0)
+                layoutParams = android.widget.LinearLayout.LayoutParams(0, -2, 1f)
+            }
+            val nameView = android.widget.TextView(this).apply {
+                text = if (isCurrentUser) "$nickname (You)" else nickname
+                textSize = 15f
+                setTextColor(android.graphics.Color.WHITE)
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            }
+            val statusView = android.widget.TextView(this).apply {
+                text = "Online"
+                textSize = 12f
+                setTextColor(android.graphics.Color.rgb(76, 175, 80))
+            }
+            textColumn.addView(nameView)
+            textColumn.addView(statusView)
+            row.addView(avatar)
+            row.addView(textColumn)
+            list.addView(row)
+            list.addView(android.view.View(this).apply {
+                setBackgroundColor(android.graphics.Color.rgb(55, 55, 55))
+                layoutParams = android.widget.LinearLayout.LayoutParams(-1, dp(1))
+            })
+        }
+
+        addPlayerRow("You", "", "#E53935", true)
         currentRemotePlayers.forEach { remote ->
-            entries.add("${remote.nickname} • Online")
+            addPlayerRow(remote.nickname, remote.avatarUrl, remote.avatarColorHex, false)
+        }
+
+        val scroll = android.widget.ScrollView(this).apply {
+            addView(list)
+            layoutParams = android.view.ViewGroup.LayoutParams(-1, dp(360))
         }
         android.app.AlertDialog.Builder(this)
-            .setTitle("Players (${entries.size})")
-            .setItems(entries.toTypedArray(), null)
+            .setTitle("Players (${currentRemotePlayers.size + 1})")
+            .setView(scroll)
             .setPositiveButton("Close", null)
             .show()
     }
