@@ -15,7 +15,7 @@ class MultiplayerManager(private val serverId: String) {
     private var isFetchingPositions = false
     private var reconnectAttempt = 0
     private var reconnectInFlight = false
-    private var hasJoinedOnce = false
+    private var reconnectScheduled = false
 
     var onRemotePlayersChanged: ((List<RemotePlayer>) -> Unit)? = null
     var onServerJoined: (() -> Unit)? = null
@@ -24,6 +24,7 @@ class MultiplayerManager(private val serverId: String) {
     var onConnectionRestored: (() -> Unit)? = null
 
     private val reconnectRunnable = Runnable {
+        reconnectScheduled = false
         if (!isSyncing || serverId.isEmpty() || ownUserId.isEmpty() || reconnectInFlight) return@Runnable
         reconnectInFlight = true
         com.bloxenix.player.data.supabase.SupabaseClient.joinGameServer(
@@ -54,11 +55,11 @@ class MultiplayerManager(private val serverId: String) {
     }
 
     private fun scheduleReconnect() {
-        if (!isSyncing || serverId.isEmpty() || ownUserId.isEmpty() || reconnectInFlight) return
-        handler.removeCallbacks(reconnectRunnable)
+        if (!isSyncing || serverId.isEmpty() || ownUserId.isEmpty() || reconnectInFlight || reconnectScheduled) return
         val delays = longArrayOf(2000L, 4000L, 8000L, 16000L, 30000L)
         val delay = delays[reconnectAttempt.coerceAtMost(delays.lastIndex)]
         reconnectAttempt = (reconnectAttempt + 1).coerceAtMost(delays.lastIndex)
+        reconnectScheduled = true
         handler.postDelayed(reconnectRunnable, delay)
     }
 
@@ -106,9 +107,9 @@ class MultiplayerManager(private val serverId: String) {
                     blockedUserIds = user?.blockedUserIds ?: emptyList()
                 }
                 isSyncing = true
-                hasJoinedOnce = true
                 reconnectAttempt = 0
                 reconnectInFlight = false
+                reconnectScheduled = false
                 handler.removeCallbacks(reconnectRunnable)
                 handler.removeCallbacks(fetchPositionsRunnable)
                 handler.removeCallbacks(presenceCleanupRunnable)
@@ -224,6 +225,7 @@ class MultiplayerManager(private val serverId: String) {
         isSyncing = false
         isFetchingPositions = false
         reconnectInFlight = false
+        reconnectScheduled = false
         handler.removeCallbacks(reconnectRunnable)
         handler.removeCallbacks(fetchPositionsRunnable)
         handler.removeCallbacks(presenceCleanupRunnable)
