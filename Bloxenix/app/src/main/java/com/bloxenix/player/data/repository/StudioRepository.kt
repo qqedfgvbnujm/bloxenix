@@ -21,24 +21,50 @@ object StudioRepository {
             val eligibleGroupIds = userGroups
                 .filter { it.second.canUseAsCreator }
                 .map { it.first.id }
+                .distinct()
 
-            FirebaseClient.getRecordsList(
-                collection = Constants.COLLECTION_WORLDS,
-                onSuccess = { items ->
-                    val allGames = items.mapNotNull { FirebaseClient.gson.fromJson(it, StudioGame::class.java) }
-                    val myGames = allGames.filter {
-                        it.authorId == authorId || it.groupId in eligibleGroupIds
+            // Fetch only games the user owns or can create for a group. Loading the
+            // first 50 global worlds and filtering locally could hide a creator's games.
+            val filters = buildList {
+                add("authorId = '$authorId'")
+                eligibleGroupIds.forEach { groupId -> add("groupId = '$groupId'") }
+            }
+            val gamesById = java.util.Collections.synchronizedMap(LinkedHashMap<String, StudioGame>())
+            val remaining = java.util.concurrent.atomic.AtomicInteger(filters.size)
+            val failed = java.util.concurrent.atomic.AtomicBoolean(false)
+
+            filters.forEach { filter ->
+                FirebaseClient.getRecordsList(
+                    collection = Constants.COLLECTION_WORLDS,
+                    filter = filter,
+                    sort = "-createdAt",
+                    perPage = 1000,
+                    onSuccess = { items ->
+                        if (!failed.get()) {
+                            items.forEach { item ->
+                                runCatching {
+                                    FirebaseClient.gson.fromJson(item, StudioGame::class.java)
+                                }.getOrNull()?.let { game ->
+                                    if (game.id.isNotBlank()) gamesById[game.id] = game
+                                }
+                            }
+                            if (remaining.decrementAndGet() == 0 && !failed.get()) {
+                                val myGames = synchronized(gamesById) {
+                                    gamesById.values.toList().sortedByDescending { it.createdAt }
+                                }
+                                onSuccess(
+                                    myGames.filter { !it.published },
+                                    myGames.filter { it.published }
+                                )
+                            }
+                        }
+                    },
+                    onError = { error ->
+                        if (failed.compareAndSet(false, true)) onError(error)
+                        remaining.decrementAndGet()
                     }
-
-                    onSuccess(
-                        myGames.filter { !it.published },
-                        myGames.filter { it.published }
-                    )
-                },
-                onError = { error ->
-                    onError(error)
-                }
-            )
+                )
+            }
         }
     }
 
