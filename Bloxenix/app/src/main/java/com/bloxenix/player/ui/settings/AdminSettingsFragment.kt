@@ -237,7 +237,15 @@ class AdminSettingsFragment : Fragment() {
                     requireHoldToConfirm = true,
                     holdTimerSeconds = 5,
                     onPositive = {
-                        UserManagementRepository.deleteUser(user.id) { loadUsers(""); loadActionLogs() }
+                        UserManagementRepository.deleteUser(
+                            user.id,
+                            onComplete = { loadUsers(""); loadActionLogs() },
+                            onError = { error ->
+                                activity?.runOnUiThread {
+                                    Toast.makeText(requireContext(), "Account deletion failed: $error", Toast.LENGTH_LONG).show()
+                                }
+                            }
+                        )
                     }
                 ).show()
             }
