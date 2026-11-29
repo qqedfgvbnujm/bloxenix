@@ -215,7 +215,8 @@ object SupabaseClient {
             query.add("order=${encodeQuery("$column.$direction")}")
         }
 
-        val canManageUsers = com.bloxenix.player.data.session.SessionManager.getCachedUser()?.let { it.isAdmin || it.isModerator } == true\n        val resourceName = if (collectionId == "users" && !canManageUsers) "public_profiles" else collectionId
+        val canManageUsers = com.bloxenix.player.data.session.SessionManager.getCachedUser()?.let { it.isAdmin || it.isModerator } == true
+        val resourceName = if (collectionId == "users" && !canManageUsers) "public_profiles" else collectionId
         val url = "$endpoint/rest/v1/$resourceName?${query.joinToString("&")}"
         val requestBuilder = Request.Builder()
             .url(url)
