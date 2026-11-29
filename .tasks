@@ -219,3 +219,5 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
 - [ ] Verify a delayed failed position-update request from a previous multiplayer session cannot schedule reconnect after leaving and rejoining.
 
 - [ ] Verify a delayed public-profile response from a previous multiplayer session cannot overwrite the blocked-user list after leaving or rejoining.
+
+- [ ] Verify transient multiplayer network loss pauses position polling and outgoing position writes during reconnect backoff, then resumes both after the server join RPC succeeds.
