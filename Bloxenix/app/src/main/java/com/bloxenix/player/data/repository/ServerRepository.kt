@@ -74,12 +74,16 @@ object ServerRepository {
         )
     }
 
-    fun shutdownServer(serverId: String, onComplete: () -> Unit) {
+    fun shutdownServer(
+        serverId: String,
+        onComplete: () -> Unit,
+        onError: (String) -> Unit
+    ) {
         SupabaseClient.shutdownGameServer(
             context = BloxenixApp.instance,
             serverId = serverId,
             onSuccess = onComplete,
-            onError = { onComplete() }
+            onError = onError
         )
     }
 
