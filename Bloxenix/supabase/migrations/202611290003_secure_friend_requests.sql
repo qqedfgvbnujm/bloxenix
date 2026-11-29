@@ -94,6 +94,26 @@ begin
 end;
 $$;
 
+-- Keep friendIds server-managed; clients cannot forge friendships by editing their profile.
+create or replace function public.bloxenix_protect_friend_ids()
+returns trigger
+language plpgsql
+set search_path = public, pg_temp
+as $
+begin
+    if auth.uid() = old.id
+       and current_setting('bloxenix.social_update', true) is distinct from 'true' then
+        new."friendIds" := old."friendIds";
+    end if;
+    return new;
+end;
+$;
+
+drop trigger if exists bloxenix_protect_friend_ids_trigger on public.users;
+create trigger bloxenix_protect_friend_ids_trigger
+before update on public.users
+for each row execute function public.bloxenix_protect_friend_ids();
+
 create or replace function public.bloxenix_accept_friend_request(request_id uuid)
 returns void
 language plpgsql
@@ -130,6 +150,8 @@ begin
     ) then
         raise exception 'Friend request is no longer available';
     end if;
+
+    perform set_config('bloxenix.social_update', 'true', true);
 
     update public.users
        set "friendIds" = case
