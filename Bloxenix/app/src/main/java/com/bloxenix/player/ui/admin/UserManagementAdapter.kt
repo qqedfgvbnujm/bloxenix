@@ -54,7 +54,10 @@ class UserManagementAdapter(
         holder.bloxys.text = if (user.isBloxysUnlimited) "∞ Bloxys" else "${com.bloxenix.player.util.CurrencyUtils.formatBloxys(user.bloxys)} Bloxys"
         Glide.with(holder.itemView.context).load(user.avatarUrl).into(holder.avatar)
 
-        holder.bloxys.setOnClickListener { showEditBloxysDialog(holder.itemView.context, user) }
+        holder.bloxys.setOnClickListener(null)
+        if (!isModerator) {
+            holder.bloxys.setOnClickListener { showEditBloxysDialog(holder.itemView.context, user) }
+        }
 
         holder.badgesContainer.removeAllViews()
         if (user.isAdmin) addBadge(holder, "ADMIN", R.color.bloxenix_red)
