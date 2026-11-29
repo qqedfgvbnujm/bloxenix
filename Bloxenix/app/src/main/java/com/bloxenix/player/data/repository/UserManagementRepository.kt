@@ -65,9 +65,9 @@ object UserManagementRepository {
     }
 
     fun deleteUser(userId: String, onComplete: () -> Unit) {
-        FirebaseClient.deleteRecord(
-            collection = Constants.COLLECTION_USERS,
-            id = userId,
+        com.bloxenix.player.data.supabase.SupabaseAuthClient.adminDeleteUser(
+            context = com.bloxenix.player.BloxenixApp.instance,
+            targetUserId = userId,
             onSuccess = { onComplete() },
             onError = { onComplete() }
         )
@@ -96,19 +96,22 @@ object UserManagementRepository {
         val banEndAt = calculateBanEnd(durationLabel)
         val ban = mapOf(
             "userId" to userId,
+            "actorId" to (com.bloxenix.player.data.session.SessionManager.currentUserId() ?: ""),
             "durationLabel" to durationLabel,
             "reason" to reason,
             "comment" to comment,
             "createdAt" to System.currentTimeMillis(),
             "bannedUntil" to banEndAt
         )
-        FirebaseClient.createRecord("bans", ban, {}, {})
-
-        if (durationLabel == "Account deletion") {
-            deleteUser(userId, onComplete)
-        } else {
-            onComplete()
-        }
+        FirebaseClient.createRecord(
+            "bans",
+            ban,
+            onSuccess = {
+                if (durationLabel == "Account deletion") deleteUser(userId, onComplete)
+                else onComplete()
+            },
+            onError = { onComplete() }
+        )
     }
 
     private fun calculateBanEnd(durationLabel: String): Long {
