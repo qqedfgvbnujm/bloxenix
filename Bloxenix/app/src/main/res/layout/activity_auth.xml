@@ -110,7 +110,7 @@
                             style="@style/InputFieldStyle"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:hint="Username, Email or UID"
+                            android:hint="@string/email"
                             android:inputType="text" />
 
                         <EditText
