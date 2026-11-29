@@ -94,7 +94,10 @@ object SupabaseClient {
         val endpoint = getEndpoint(context)
         val apiKey = getApiKey(context)
 
-        val url = "$endpoint/rest/v1/$collectionId?id=eq.$documentId"
+        val resourceName = if (
+            collectionId == "users" && documentId != SupabaseAuthClient.getSession()?.userId
+        ) "public_profiles" else collectionId
+        val url = "$endpoint/rest/v1/$resourceName?id=eq.$documentId"
         val requestBuilder = Request.Builder()
             .url(url)
             .addHeader("apikey", apiKey)
@@ -212,7 +215,8 @@ object SupabaseClient {
             query.add("order=${encodeQuery("$column.$direction")}")
         }
 
-        val url = "$endpoint/rest/v1/$collectionId?${query.joinToString("&")}"
+        val resourceName = if (collectionId == "users") "public_profiles" else collectionId
+        val url = "$endpoint/rest/v1/$resourceName?${query.joinToString("&")}"
         val requestBuilder = Request.Builder()
             .url(url)
             .addHeader("apikey", apiKey)
