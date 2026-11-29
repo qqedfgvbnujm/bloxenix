@@ -59,6 +59,9 @@ class GLRenderer(var worldData: WorldData, val camera: Camera, val player: Playe
     private var localWalkTimer = 0f
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
+        // EGL may recreate the context after pause/resume; old VBO handles are no longer valid.
+        meshBufferCache.clear()
+        ParticleSystem.onGlContextCreated()
         lastFrameTimeNanos = 0L
         GLES30.glClearColor(0.53f, 0.71f, 0.90f, 1f)
         GLES30.glEnable(GLES30.GL_DEPTH_TEST)
