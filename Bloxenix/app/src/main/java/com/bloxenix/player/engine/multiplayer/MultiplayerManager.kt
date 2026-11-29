@@ -138,6 +138,9 @@ class MultiplayerManager(private val serverId: String) {
             RemotePlayer(
                 userId = userId,
                 nickname = nickname,
+                avatarUrl = profile?.get("avatarUrl")?.takeIf { it.isJsonPrimitive }?.asString.orEmpty(),
+                avatarColorHex = profile?.get("avatarColorHex")?.takeIf { it.isJsonPrimitive }?.asString
+                    ?.takeIf { it.matches(Regex("#[0-9a-fA-F]{6}")) } ?: "#1E88E5",
                 x = item.get("x")?.asFloat ?: 0f,
                 y = item.get("y")?.asFloat ?: 0f,
                 z = item.get("z")?.asFloat ?: 0f,
