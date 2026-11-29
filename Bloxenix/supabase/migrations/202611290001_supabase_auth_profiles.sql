@@ -256,3 +256,38 @@ create policy "Users can update own profile"
 
 grant select, update on public.users to authenticated;
 revoke insert, delete on public.users from anon, authenticated;
+
+
+-- Public profile projection: never expose email, balances, private social lists,
+-- subscription data, or other account/security fields to other users.
+create or replace view public.public_profiles
+with (security_barrier = true)
+as
+select
+    id,
+    username,
+    nickname,
+    "avatarUrl",
+    verified,
+    "isAdmin",
+    "isModerator",
+    "isPrivateAccount",
+    "isGuest",
+    experience,
+    "createdAt",
+    "avatarColorHex",
+    "skinColorHex",
+    "headColorHex",
+    "torsoColorHex",
+    "leftArmColorHex",
+    "rightArmColorHex",
+    "leftLegColorHex",
+    "rightLegColorHex",
+    "interfaceLanguage",
+    "gameLanguage",
+    region
+from public.users
+where coalesce("isPrivateAccount", false) = false
+   or id = auth.uid();
+
+grant select on public.public_profiles to anon, authenticated;
