@@ -45,6 +45,7 @@ class GameplayActivity : BaseActivity() {
     private var gameId: String = ""
     private var currentServerId: String = ""
     private var currentRemotePlayers: List<com.bloxenix.player.data.model.RemotePlayer> = emptyList()
+    private var refreshPlayersDialog: (() -> Unit)? = null
 
     private val handler = Handler(Looper.getMainLooper())
     private val positionSyncRunnable = object : Runnable {
@@ -405,6 +406,11 @@ class GameplayActivity : BaseActivity() {
             orientation = android.widget.LinearLayout.VERTICAL
             setPadding(dp(18), dp(8), dp(18), dp(8))
         }
+        val countTitle = android.widget.TextView(this).apply {
+            textSize = 20f
+            setTextColor(android.graphics.Color.WHITE)
+            setPadding(dp(20), dp(12), dp(20), dp(8))
+        }
 
         fun addPlayerRow(
             nickname: String,
@@ -431,7 +437,7 @@ class GameplayActivity : BaseActivity() {
                 }
                 clipToOutline = true
             }
-            if (avatarUrl.isNotBlank()) {
+            if (avatarUrl.startsWith("https://", ignoreCase = true)) {
                 com.bumptech.glide.Glide.with(this)
                     .load(avatarUrl)
                     .circleCrop()
@@ -468,20 +474,36 @@ class GameplayActivity : BaseActivity() {
             })
         }
 
-        addPlayerRow("You", "", "#E53935", true)
-        currentRemotePlayers.forEach { remote ->
-            addPlayerRow(remote.nickname, remote.avatarUrl, remote.avatarColorHex, false)
+        val refresh = {
+            if (!isFinishing && !isDestroyed) {
+                list.removeAllViews()
+                addPlayerRow("You", "", "#E53935", true)
+                currentRemotePlayers.forEach { remote ->
+                    addPlayerRow(remote.nickname, remote.avatarUrl, remote.avatarColorHex, false)
+                }
+                countTitle.text = "Players (${currentRemotePlayers.size + 1})"
+            }
         }
+        refreshPlayersDialog = refresh
+        refresh()
 
         val scroll = android.widget.ScrollView(this).apply {
             addView(list)
             layoutParams = android.view.ViewGroup.LayoutParams(-1, dp(360))
         }
-        android.app.AlertDialog.Builder(this)
-            .setTitle("Players (${currentRemotePlayers.size + 1})")
-            .setView(scroll)
+        val content = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            addView(countTitle)
+            addView(scroll)
+        }
+        val dialog = android.app.AlertDialog.Builder(this)
+            .setView(content)
             .setPositiveButton("Close", null)
-            .show()
+            .create()
+        dialog.setOnDismissListener {
+            if (refreshPlayersDialog === refresh) refreshPlayersDialog = null
+        }
+        dialog.show()
     }
 
     private fun setupMultiplayer() {
@@ -492,6 +514,7 @@ class GameplayActivity : BaseActivity() {
             runOnUiThread {
                 currentRemotePlayers = remotePlayers
                 renderer.remotePlayers = remotePlayers
+                refreshPlayersDialog?.invoke()
             }
         }
         multiplayerManager.onServerJoined = {
