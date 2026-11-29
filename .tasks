@@ -217,3 +217,5 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
 - [ ] Verify switching multiplayer sessions on the same manager clears stale profile lookup IDs, cached positions and retry timers; confirm profiles load again after rejoining.
 
 - [ ] Verify a delayed failed position-update request from a previous multiplayer session cannot schedule reconnect after leaving and rejoining.
+
+- [ ] Verify a delayed public-profile response from a previous multiplayer session cannot overwrite the blocked-user list after leaving or rejoining.
