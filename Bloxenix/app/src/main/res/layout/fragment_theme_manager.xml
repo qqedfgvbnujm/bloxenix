@@ -41,7 +41,7 @@
                 <Button android:id="@+id/btnColorCyan" android:text="Cyan" style="@style/ButtonPrimary" android:layout_width="90dp" android:layout_height="44dp" android:layout_marginEnd="6dp" />
                 <Button android:id="@+id/btnColorBlue" android:text="Blue" style="@style/ButtonPrimary" android:layout_width="90dp" android:layout_height="44dp" android:layout_marginEnd="6dp" />
                 <Button android:id="@+id/btnColorPurple" android:text="Purple" style="@style/ButtonPrimary" android:layout_width="90dp" android:layout_height="44dp" android:layout_marginEnd="6dp" />
-                <Button android:id="@+id/btnColorDark" android:text="Dark" style="@style/ButtonPrimary" android:layout_width="90dp" android:layout_height="44dp" android:layout_marginEnd="6dp" />
+                <Button android:id="@+id/btnColorDark" android:text="Black" style="@style/ButtonPrimary" android:layout_width="90dp" android:layout_height="44dp" android:layout_marginEnd="6dp" />
                 <Button android:id="@+id/btnColorWhite" android:text="White" style="@style/ButtonPrimary" android:layout_width="90dp" android:layout_height="44dp" />
             </LinearLayout>
         </HorizontalScrollView>

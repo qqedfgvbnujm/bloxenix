@@ -36,14 +36,21 @@ class ThemeManagerFragment : Fragment() {
 
         val switchGradient = view.findViewById<Switch>(R.id.switchGradientMode)
 
+        val lightTheme = ThemeManager.isLightTheme(ctx)
+        val defaultMainText = if (lightTheme) "#121212" else "#FFFFFF"
+        val defaultSecondText = if (lightTheme) "#616161" else "#B0B0B0"
+        val defaultCard = if (lightTheme) "#FFFFFF" else "#1E1E1E"
+        val defaultSecondaryAction = if (lightTheme) "#EEEEEE" else "#333333"
+        val defaultDivider = if (lightTheme) "#1F000000" else "#2C2C2C"
+
         try {
-            etMainText?.setText(ThemeManager.getColor(ctx, ThemeManager.KEY_MAIN_TEXT_COLOR, "#FFFFFF").toHex())
-            etSecondText?.setText(ThemeManager.getColor(ctx, ThemeManager.KEY_SECOND_TEXT_COLOR, "#B0B0B0").toHex())
-            etCardBg?.setText(ThemeManager.getColor(ctx, ThemeManager.KEY_CARD_BG_COLOR, "#1E1E1E").toHex())
+            etMainText?.setText(ThemeManager.getColor(ctx, ThemeManager.KEY_MAIN_TEXT_COLOR, defaultMainText).toHex())
+            etSecondText?.setText(ThemeManager.getColor(ctx, ThemeManager.KEY_SECOND_TEXT_COLOR, defaultSecondText).toHex())
+            etCardBg?.setText(ThemeManager.getColor(ctx, ThemeManager.KEY_CARD_BG_COLOR, defaultCard).toHex())
             etPrimary?.setText(ThemeManager.getColor(ctx, ThemeManager.KEY_PRIMARY_ACTION_COLOR, "#E53935").toHex())
-            etSecondary?.setText(ThemeManager.getColor(ctx, ThemeManager.KEY_SECONDARY_ACTION_COLOR, "#333333").toHex())
+            etSecondary?.setText(ThemeManager.getColor(ctx, ThemeManager.KEY_SECONDARY_ACTION_COLOR, defaultSecondaryAction).toHex())
             etGlow?.setText(ThemeManager.getColor(ctx, ThemeManager.KEY_ACCENT_GLOW_COLOR, "#FFD700").toHex())
-            etDivider?.setText(ThemeManager.getColor(ctx, ThemeManager.KEY_DIVIDER_COLOR, "#2C2C2C").toHex())
+            etDivider?.setText(ThemeManager.getColor(ctx, ThemeManager.KEY_DIVIDER_COLOR, defaultDivider).toHex())
             etError?.setText(ThemeManager.getColor(ctx, ThemeManager.KEY_ERROR_COLOR, "#FF1744").toHex())
             etGradient2?.setText(ThemeManager.getGradientColor2(ctx).toHex())
             switchGradient?.isChecked = ThemeManager.isGradientEnabled(ctx)
@@ -110,12 +117,13 @@ class ThemeManagerFragment : Fragment() {
 
         view.findViewById<Button>(R.id.btnResetTheme)?.setOnClickListener {
             applyPreset("#E53935")
-            ThemeManager.saveColor(ctx, ThemeManager.KEY_MAIN_TEXT_COLOR, "#FFFFFF")
-            ThemeManager.saveColor(ctx, ThemeManager.KEY_SECOND_TEXT_COLOR, "#B0B0B0")
-            ThemeManager.saveColor(ctx, ThemeManager.KEY_CARD_BG_COLOR, "#1E1E1E")
-            ThemeManager.saveColor(ctx, ThemeManager.KEY_SECONDARY_ACTION_COLOR, "#333333")
+            val resetLightTheme = ThemeManager.isLightTheme(ctx)
+            ThemeManager.saveColor(ctx, ThemeManager.KEY_MAIN_TEXT_COLOR, if (resetLightTheme) "#121212" else "#FFFFFF")
+            ThemeManager.saveColor(ctx, ThemeManager.KEY_SECOND_TEXT_COLOR, if (resetLightTheme) "#616161" else "#B0B0B0")
+            ThemeManager.saveColor(ctx, ThemeManager.KEY_CARD_BG_COLOR, if (resetLightTheme) "#FFFFFF" else "#1E1E1E")
+            ThemeManager.saveColor(ctx, ThemeManager.KEY_SECONDARY_ACTION_COLOR, if (resetLightTheme) "#EEEEEE" else "#333333")
             ThemeManager.saveColor(ctx, ThemeManager.KEY_ACCENT_GLOW_COLOR, "#FFD700")
-            ThemeManager.saveColor(ctx, ThemeManager.KEY_DIVIDER_COLOR, "#2C2C2C")
+            ThemeManager.saveColor(ctx, ThemeManager.KEY_DIVIDER_COLOR, if (resetLightTheme) "#1F000000" else "#2C2C2C")
             ThemeManager.saveColor(ctx, ThemeManager.KEY_ERROR_COLOR, "#FF1744")
             ThemeManager.saveGradientEnabled(ctx, false)
             activity?.let { act ->
