@@ -58,17 +58,31 @@ object ServerRepository {
         onSuccess: (String) -> Unit,
         onError: (String) -> Unit
     ) {
+        if (gameId.isBlank() || !gameId.matches(Regex("[A-Za-z0-9_-]{1,128}"))) {
+            onError("Invalid game")
+            return
+        }
+
         val normalizedPrivacyMode = when (privacyMode.trim().lowercase().replace(' ', '_')) {
+            "friends" -> "friends"
             "friendsoffriends", "friends_of_friends" -> "friends_of_friends"
             "onlyme", "only_me" -> "only_me"
-            else -> "friends"
+            else -> {
+                onError("Invalid privacy mode")
+                return
+            }
         }
+        if (maxPlayers !in 1..100) {
+            onError("Player limit must be between 1 and 100")
+            return
+        }
+
         SupabaseClient.createGameServer(
             context = BloxenixApp.instance,
             gameId = gameId,
             isPrivate = isPrivate,
             privacyMode = normalizedPrivacyMode,
-            maxPlayers = maxPlayers.coerceIn(1, 100),
+            maxPlayers = maxPlayers,
             onSuccess = onSuccess,
             onError = onError
         )
