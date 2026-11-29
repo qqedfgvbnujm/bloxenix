@@ -3,11 +3,9 @@ package com.bloxenix.player.engine.multiplayer
 import android.os.Handler
 import android.os.Looper
 import com.bloxenix.player.data.firebase.FirebaseClient
-import com.bloxenix.player.data.firebase.safeGetAsJsonArray
 import com.bloxenix.player.data.model.RemotePlayer
 import com.bloxenix.player.data.model.Vec3
 import com.bloxenix.player.data.session.SessionManager
-import com.bloxenix.player.util.Constants
 
 class MultiplayerManager(private val serverId: String) {
 
@@ -28,26 +26,25 @@ class MultiplayerManager(private val serverId: String) {
     }
 
     fun joinServer(userId: String) {
-        if (serverId.isEmpty()) return
+        if (serverId.isEmpty() || userId.isBlank()) return
         ownUserId = userId
 
-        FirebaseClient.getRecord(Constants.COLLECTION_SERVERS, serverId, { json ->
-            val count = json.get("currentPlayers")?.asInt ?: 0
-            val playerIds = json.safeGetAsJsonArray("playerIds").toMutableList()
-            val isNewPlayer = !playerIds.contains(userId)
-            if (isNewPlayer) playerIds.add(userId)
-            val newCount = if (isNewPlayer) count + 1 else count
-            FirebaseClient.updateRecord(Constants.COLLECTION_SERVERS, serverId, mapOf("currentPlayers" to newCount, "playerIds" to playerIds), {}, {})
-        }, {
-            onServerClosed?.invoke()
-        })
-
-        SessionManager.getCurrentUserProfile { user ->
-            blockedUserIds = user?.blockedUserIds ?: emptyList()
-        }
-
-        isSyncing = true
-        handler.post(fetchPositionsRunnable)
+        com.bloxenix.player.data.supabase.SupabaseClient.joinGameServer(
+            context = com.bloxenix.player.BloxenixApp.instance,
+            serverId = serverId,
+            onSuccess = {
+                SessionManager.getCurrentUserProfile { user ->
+                    blockedUserIds = user?.blockedUserIds ?: emptyList()
+                }
+                isSyncing = true
+                handler.removeCallbacks(fetchPositionsRunnable)
+                handler.post(fetchPositionsRunnable)
+            },
+            onError = {
+                isSyncing = false
+                onServerClosed?.invoke()
+            }
+        )
     }
 
     private fun fetchRemotePlayerPositions() {
@@ -105,11 +102,9 @@ class MultiplayerManager(private val serverId: String) {
         handler.removeCallbacks(fetchPositionsRunnable)
         if (serverId.isEmpty() || ownUserId.isEmpty()) return
 
-        FirebaseClient.getRecord(Constants.COLLECTION_SERVERS, serverId, { json ->
-            val count = json.get("currentPlayers")?.asInt ?: 1
-            val playerIds = json.safeGetAsJsonArray("playerIds").toMutableList()
-            playerIds.remove(ownUserId)
-            FirebaseClient.updateRecord(Constants.COLLECTION_SERVERS, serverId, mapOf("currentPlayers" to (count - 1).coerceAtLeast(0), "playerIds" to playerIds), {}, {})
-        }, {})
+        com.bloxenix.player.data.supabase.SupabaseClient.leaveGameServer(
+            context = com.bloxenix.player.BloxenixApp.instance,
+            serverId = serverId
+        )
     }
 }
