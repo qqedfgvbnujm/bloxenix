@@ -520,6 +520,13 @@ class GameplayActivity : BaseActivity() {
         multiplayerManager.onServerJoined = {
             handler.post(positionSyncRunnable)
         }
+        multiplayerManager.onConnectionRestored = {
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed) {
+                    Toast.makeText(this, "Connection restored", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
         multiplayerManager.onServerJoinError = { message ->
             runOnUiThread {
                 Toast.makeText(this, message, Toast.LENGTH_LONG).show()
