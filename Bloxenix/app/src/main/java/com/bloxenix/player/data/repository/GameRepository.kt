@@ -44,12 +44,43 @@ object GameRepository {
             onSuccess(emptyList())
             return
         }
-        val idsToFetch = recentGameIds.take(10)
-        getAllGames({ all ->
-            val fetched = all.filter { idsToFetch.contains(it.id) }
-            val ordered = idsToFetch.mapNotNull { id -> fetched.firstOrNull { it.id == id } }
-            onSuccess(ordered)
-        }, { err -> onError(err) })
+        val idsToFetch = recentGameIds
+            .asSequence()
+            .filter { it.isNotBlank() }
+            .distinct()
+            .take(10)
+            .toList()
+
+        val fetchedGames = java.util.Collections.synchronizedMap(mutableMapOf<String, Game>())
+        val firstError = java.util.concurrent.atomic.AtomicReference<String?>(null)
+        val remaining = java.util.concurrent.atomic.AtomicInteger(idsToFetch.size)
+
+        idsToFetch.forEach { gameId ->
+            getGameById(
+                gameId,
+                onSuccess = { game ->
+                    if (game != null && game.published) {
+                        fetchedGames[gameId] = game
+                    }
+                    if (remaining.decrementAndGet() == 0) {
+                        val ordered = idsToFetch.mapNotNull { id -> fetchedGames[id] }
+                        if (ordered.isEmpty() && firstError.get() != null) {
+                            onError(firstError.get()!!)
+                        } else {
+                            onSuccess(ordered)
+                        }
+                    }
+                },
+                onError = { error ->
+                    firstError.compareAndSet(null, error)
+                    if (remaining.decrementAndGet() == 0) {
+                        val ordered = idsToFetch.mapNotNull { id -> fetchedGames[id] }
+                        if (ordered.isEmpty()) onError(firstError.get() ?: error)
+                        else onSuccess(ordered)
+                    }
+                }
+            )
+        }
     }
 
     fun getGameById(gameId: String, onSuccess: (Game?) -> Unit, onError: (String) -> Unit) {
