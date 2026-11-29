@@ -225,3 +225,5 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
 - [ ] Force/observe shader compilation or program-link failure in Gameplay and Studio; verify the renderer logs the exception, skips draw/uniform calls while the program is invalid, and does not crash the GL render thread.
 - [ ] Load malformed and oversized OBJ assets in both Gameplay and Studio; verify the invalid object is logged and skipped, the GL render thread remains active, and valid neighboring objects continue rendering. Include a model exceeding 65,536 unique vertices to verify the 16-bit index guard.
 - [ ] Test mesh validation with empty arrays, mismatched normals, NaN/Infinity coordinates, out-of-range indices, non-triangle index counts, and the 65,536-vertex boundary; in Gameplay and Studio, simulate GL buffer allocation/upload failure and verify temporary buffers are deleted and later valid objects still render.
+
+- [ ] Verify cylinder, cone and Pyramid3/Pyramid4 triangle winding with back-face culling enabled; confirm side and cap/base faces remain visible from outside and normals point outward.
