@@ -106,9 +106,11 @@ class AdminSettingsFragment : Fragment() {
 
         val rv = view.findViewById<RecyclerView>(R.id.rvAdminUsers)
         rv.layoutManager = LinearLayoutManager(requireContext())
+        val currentUser = SessionManager.getCachedUser()
+        val isModerator = currentUser?.isModerator == true && currentUser.isAdmin.not()
         adapter = UserManagementAdapter(
             users = emptyList(),
-            isModerator = false,
+            isModerator = isModerator,
             onFreeze = { user -> toggleFreeze(user) },
             onDeleteUser = { user -> confirmDeleteUser(user) },
             onBan = { user -> showBanDialog(user) },
@@ -127,7 +129,17 @@ class AdminSettingsFragment : Fragment() {
         )
         rv.adapter = adapter
 
+        val actionLogsView = view.findViewById<RecyclerView>(R.id.rvAdminActionLogs)
+        actionLogsView.layoutManager = LinearLayoutManager(requireContext())
+        actionLogAdapter = com.bloxenix.player.ui.admin.AdminActionLogAdapter(
+            actions = emptyList(),
+            isModerator = isModerator,
+            onReverse = { actionId -> confirmReverseAction(actionId) }
+        )
+        actionLogsView.adapter = actionLogAdapter
+
         loadUsers("")
+        loadActionLogs()
 
         view.findViewById<EditText>(R.id.etUserSearch).setOnEditorActionListener { tv, _, _ ->
             loadUsers(tv.text.toString())
