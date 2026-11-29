@@ -41,11 +41,14 @@ grant execute on function public.bloxenix_can_manage_users() to authenticated;
 drop policy if exists "Users can read own profile" on public.users;
 drop policy if exists "Users can update own profile" on public.users;
 drop policy if exists "Admins and moderators can read profiles" on public.users;
+drop policy if exists "Users and moderators can read profiles" on public.users;
+drop policy if exists "Users can read own profile" on public.users;
 drop policy if exists "Admins and moderators can update profiles" on public.users;
+drop policy if exists "Users and moderators can update profiles" on public.users;
 
-create policy "Users and moderators can read profiles"
+create policy "Users can read own profile"
     on public.users for select to authenticated
-    using (auth.uid() = id or public.bloxenix_can_manage_users());
+    using (auth.uid() = id);
 
 create policy "Users and moderators can update profiles"
     on public.users for update to authenticated
@@ -101,6 +104,20 @@ drop trigger if exists bloxenix_protect_profile_privileges_trigger on public.use
 create trigger bloxenix_protect_profile_privileges_trigger
 before update on public.users
 for each row execute function public.bloxenix_protect_profile_privileges();
+
+
+-- Moderation gets only the columns needed by the user-management screen.
+-- This view is intentionally not a general-purpose user profile endpoint.
+create or replace view public.moderation_profiles
+with (security_barrier = true)
+as
+select
+    id, username, nickname, "avatarUrl", verified, "isAdmin", "isModerator",
+    "isAppSupporter", "isSubscribed", "isFrozen", bloxys, "isBloxysUnlimited"
+from public.users
+where public.bloxenix_can_manage_users();
+
+grant select on public.moderation_profiles to authenticated;
 
 create table if not exists public.bans (
     id uuid primary key default gen_random_uuid(),
