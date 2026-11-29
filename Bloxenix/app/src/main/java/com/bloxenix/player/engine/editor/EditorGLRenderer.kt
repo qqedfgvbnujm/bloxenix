@@ -41,6 +41,9 @@ class EditorGLRenderer(val editorState: EditorState, val camera: Camera) : GLSur
     private var aspectRatio = 1f
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
+        // EGL may recreate the context after pause/resume; old VBO handles are no longer valid.
+        meshBufferCache.clear()
+        ParticleSystem.onGlContextCreated()
         try {
             GLES30.glClearColor(0.15f, 0.15f, 0.17f, 1f)
             GLES30.glEnable(GLES30.GL_DEPTH_TEST)
