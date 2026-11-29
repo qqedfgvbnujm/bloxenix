@@ -360,6 +360,30 @@ object SupabaseClient {
         })
     }
 
+    fun updateGameServerPosition(
+        context: Context,
+        serverId: String,
+        x: Float,
+        y: Float,
+        z: Float,
+        yaw: Float,
+        onError: (String) -> Unit = {}
+    ) {
+        callServerRpc(
+            context,
+            "bloxenix_update_server_position",
+            mapOf(
+                "target_server_id" to serverId,
+                "position_x" to x.toDouble(),
+                "position_y" to y.toDouble(),
+                "position_z" to z.toDouble(),
+                "position_yaw" to yaw.toDouble()
+            ),
+            {},
+            onError
+        )
+    }
+
     fun createGameServer(
         context: Context,
         gameId: String,
