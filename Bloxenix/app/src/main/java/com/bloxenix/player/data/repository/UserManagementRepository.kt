@@ -64,12 +64,12 @@ object UserManagementRepository {
         )
     }
 
-    fun deleteUser(userId: String, onComplete: () -> Unit) {
+    fun deleteUser(userId: String, onComplete: () -> Unit, onError: (String) -> Unit = {}) {
         com.bloxenix.player.data.supabase.SupabaseAuthClient.adminDeleteUser(
             context = com.bloxenix.player.BloxenixApp.instance,
             targetUserId = userId,
             onSuccess = { onComplete() },
-            onError = { onComplete() }
+            onError = onError
         )
     }
 
@@ -92,7 +92,7 @@ object UserManagementRepository {
         )
     }
 
-    fun banUser(userId: String, durationLabel: String, reason: String, comment: String, onComplete: () -> Unit) {
+    fun banUser(userId: String, durationLabel: String, reason: String, comment: String, onComplete: () -> Unit, onError: (String) -> Unit = {}) {
         val banEndAt = calculateBanEnd(durationLabel)
         val ban = mapOf(
             "userId" to userId,
@@ -109,10 +109,10 @@ object UserManagementRepository {
             documentId = "",
             dataMap = ban,
             onSuccess = {
-                if (durationLabel == "Account deletion") deleteUser(userId, onComplete)
+                if (durationLabel == "Account deletion") deleteUser(userId, onComplete, onError)
                 else onComplete()
             },
-            onError = { onComplete() }
+            onError = onError
         )
     }
 
