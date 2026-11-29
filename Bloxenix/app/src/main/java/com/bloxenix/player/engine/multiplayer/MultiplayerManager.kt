@@ -16,6 +16,8 @@ class MultiplayerManager(private val serverId: String) {
     private var reconnectAttempt = 0
     private var reconnectInFlight = false
     private var reconnectScheduled = false
+    private var joinRequestInFlight = false
+    private var leaveRequested = false
 
     var onRemotePlayersChanged: ((List<RemotePlayer>) -> Unit)? = null
     var onServerJoined: (() -> Unit)? = null
@@ -115,13 +117,24 @@ class MultiplayerManager(private val serverId: String) {
     }
 
     fun joinServer(userId: String) {
-        if (serverId.isEmpty() || userId.isBlank()) return
+        if (serverId.isEmpty() || userId.isBlank() || joinRequestInFlight || isSyncing) return
         ownUserId = userId
+        leaveRequested = false
+        joinRequestInFlight = true
 
         com.bloxenix.player.data.supabase.SupabaseClient.joinGameServer(
             context = com.bloxenix.player.BloxenixApp.instance,
             serverId = serverId,
             onSuccess = {
+                joinRequestInFlight = false
+                if (leaveRequested) {
+                    leaveRequested = false
+                    com.bloxenix.player.data.supabase.SupabaseClient.leaveGameServer(
+                        context = com.bloxenix.player.BloxenixApp.instance,
+                        serverId = serverId
+                    )
+                    return@joinGameServer
+                }
                 SessionManager.getCurrentUserProfile { user ->
                     blockedUserIds = user?.blockedUserIds ?: emptyList()
                 }
@@ -137,8 +150,10 @@ class MultiplayerManager(private val serverId: String) {
                 onServerJoined?.invoke()
             },
             onError = { message ->
+                joinRequestInFlight = false
                 isSyncing = false
-                onServerJoinError?.invoke(message)
+                if (!leaveRequested) onServerJoinError?.invoke(message)
+                leaveRequested = false
             }
         )
     }
@@ -240,7 +255,8 @@ class MultiplayerManager(private val serverId: String) {
     }
 
     fun leaveServer() {
-        if (!isSyncing || serverId.isEmpty() || ownUserId.isEmpty()) return
+        if (serverId.isEmpty() || ownUserId.isEmpty()) return
+        leaveRequested = true
         isSyncing = false
         isFetchingPositions = false
         reconnectInFlight = false
@@ -249,6 +265,11 @@ class MultiplayerManager(private val serverId: String) {
         handler.removeCallbacks(fetchPositionsRunnable)
         handler.removeCallbacks(presenceCleanupRunnable)
 
+        // If join is still pending, wait for its result. The success callback
+        // will issue leave after the membership insert has definitely completed.
+        if (joinRequestInFlight) return
+
+        leaveRequested = false
         com.bloxenix.player.data.supabase.SupabaseClient.leaveGameServer(
             context = com.bloxenix.player.BloxenixApp.instance,
             serverId = serverId
