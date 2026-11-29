@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.sp
 import androidx.appcompat.app.AppCompatActivity
 import com.bloxenix.player.R
 import com.bloxenix.player.data.model.RemotePlayer
-import com.bloxenix.player.data.repository.ServerRepository
+import com.bloxenix.player.data.supabase.SupabaseClient
 import com.bloxenix.player.ui.main.MainActivity
 import com.bloxenix.player.ui.servers.ActiveServersActivity
 import com.bloxenix.player.ui.settings.SettingsActivity
@@ -50,11 +50,20 @@ class PauseMenuActivity : AppCompatActivity() {
                         Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
                         finish()
                     },
-                    onLeave = { isSilent ->
-                        if (!isSilent && serverId.isNotEmpty()) {
-                            ServerRepository.shutdownServer(serverId) {}
+                    onLeave = { _ ->
+                        if (serverId.isEmpty()) {
+                            finishToMain()
+                        } else {
+                            SupabaseClient.leaveGameServer(
+                                context = this,
+                                serverId = serverId,
+                                onSuccess = { finishToMain() },
+                                onError = { message ->
+                                    Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+                                    finishToMain()
+                                }
+                            )
                         }
-                        finishToMain()
                     },
                     onOpenSettings = {
                         val intent = Intent(this, SettingsActivity::class.java)
