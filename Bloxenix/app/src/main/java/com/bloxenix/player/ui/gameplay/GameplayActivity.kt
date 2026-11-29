@@ -531,6 +531,11 @@ class GameplayActivity : BaseActivity() {
             runOnUiThread {
                 if (!isFinishing && !isDestroyed) {
                     Toast.makeText(this, "Your session has expired. Please log in again.", Toast.LENGTH_LONG).show()
+                    SessionManager.logOut(this)
+                    val authIntent = Intent(this, com.bloxenix.player.ui.auth.AuthActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    }
+                    startActivity(authIntent)
                     finish()
                 }
             }
