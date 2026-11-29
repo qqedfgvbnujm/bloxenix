@@ -201,7 +201,7 @@ begin
       from public.users where id = auth.uid();
 
     foreach field_name in array array['isFrozen', 'verified', 'isModerator', 'isAppSupporter', 'bloxys'] loop
-        if old_json -> field_name is distinct from new_json -> field_name then
+        if (old_json -> field_name) is distinct from (new_json -> field_name) then
             action_label := case field_name
                 when 'isFrozen' then case when new."isFrozen" then 'Froze account' else 'Unfroze account' end
                 when 'verified' then case when new.verified then 'Verified user' else 'Removed verification' end
