@@ -18,7 +18,7 @@ out vec3 vNormal;
 out vec3 vWorldPos;
 
 void main() {
-    vNormal = mat3(uModelMatrix) * aNormal;
+    vNormal = transpose(inverse(mat3(uModelMatrix))) * aNormal;
 
     vec4 worldPos = uModelMatrix * vec4(aPosition, 1.0);
     vWorldPos = worldPos.xyz;
