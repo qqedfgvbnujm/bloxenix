@@ -14,12 +14,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bloxenix.player.R
-import com.bloxenix.player.data.firebase.FirebaseClient
 import com.bloxenix.player.data.session.SessionManager
 import com.bloxenix.player.ui.auth.AuthActivity
 import com.bloxenix.player.ui.base.BaseActivity
 import com.bloxenix.player.ui.custom.HoldToDeleteButton
-import com.bloxenix.player.util.Constants
+import com.bloxenix.player.data.supabase.SupabaseAuthClient
 
 class DeleteAccountStep3Activity : BaseActivity() {
 
@@ -35,20 +34,19 @@ class DeleteAccountStep3Activity : BaseActivity() {
     }
 
     private fun deleteAccount() {
-        val uid = SessionManager.currentUserId(this) ?: return
-        FirebaseClient.deleteRecord(Constants.COLLECTION_USERS, uid, {
-            SessionManager.logOut(this)
-            val intent = Intent(this, AuthActivity::class.java)
-            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            startActivity(intent)
-            finish()
-        }, {
-            SessionManager.logOut(this)
-            val intent = Intent(this, AuthActivity::class.java)
-            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            startActivity(intent)
-            finish()
-        })
+        SupabaseAuthClient.deleteAccount(
+            context = this,
+            onSuccess = {
+                SessionManager.logOut(this)
+                val intent = Intent(this, AuthActivity::class.java)
+                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                startActivity(intent)
+                finish()
+            },
+            onError = {
+                android.widget.Toast.makeText(this, "Account deletion failed: $it", android.widget.Toast.LENGTH_LONG).show()
+            }
+        )
     }
 }
 
