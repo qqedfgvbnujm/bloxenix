@@ -391,6 +391,39 @@ object SupabaseClient {
         })
     }
 
+    fun sendDirectMessage(
+        context: Context,
+        targetUserId: String,
+        messageText: String,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
+    ) {
+        val body = gson.toJson(
+            mapOf("target_user_id" to targetUserId, "message_text" to messageText)
+        ).toRequestBody("application/json".toMediaType())
+        val request = Request.Builder()
+            .url("${getEndpoint(context)}/rest/v1/rpc/bloxenix_send_direct_message")
+            .addHeader("apikey", getApiKey(context))
+            .addHeader("Content-Type", "application/json")
+            .post(body)
+            .build()
+
+        client.newCall(request).enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                handler.post { onError(e.localizedMessage ?: "Network error") }
+            }
+
+            override fun onResponse(call: Call, response: Response) {
+                val responseBody = response.body?.string().orEmpty()
+                if (response.isSuccessful) {
+                    handler.post(onSuccess)
+                } else {
+                    handler.post { onError("Supabase Error ${response.code}: $responseBody") }
+                }
+            }
+        })
+    }
+
     fun sendFriendRequest(
         context: Context,
         targetUserId: String,
