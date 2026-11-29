@@ -39,17 +39,31 @@ class DeleteAccountStep2Activity : BaseActivity() {
     }
 
     private fun verifyPassword() {
-        val password = passwordState.value
-        if (password.isEmpty()) {
-            errorState.value = "Please enter your password"
-            return
-        }
         SessionManager.getCurrentUserProfile(this, forceRefresh = true) { user ->
-            val email = user?.email.orEmpty()
-            if (email.isBlank()) {
-                errorState.value = "This account has no password. Contact support to delete it."
+            if (user?.isGuest == true) {
+                android.app.AlertDialog.Builder(this)
+                    .setTitle("Delete guest account?")
+                    .setMessage("This guest account will be permanently deleted. This action cannot be undone.")
+                    .setNegativeButton("Cancel", null)
+                    .setPositiveButton("Continue") { _, _ ->
+                        startActivity(Intent(this, DeleteAccountStep3Activity::class.java))
+                    }
+                    .show()
                 return@getCurrentUserProfile
             }
+
+            val password = passwordState.value
+            if (password.isEmpty()) {
+                errorState.value = "Please enter your password"
+                return@getCurrentUserProfile
+            }
+
+            val email = user?.email.orEmpty()
+            if (email.isBlank()) {
+                errorState.value = "This account cannot be verified. Please sign in again and retry."
+                return@getCurrentUserProfile
+            }
+
             SupabaseAuthClient.signIn(
                 context = this,
                 email = email,
