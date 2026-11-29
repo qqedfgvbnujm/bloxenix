@@ -283,8 +283,9 @@ object PrimitiveMeshFactory {
             for (lon in 0 until lonBands) {
                 val first = (lat * (lonBands + 1) + lon)
                 val second = first + lonBands + 1
-                indices.add(first.toShort()); indices.add(second.toShort()); indices.add((first + 1).toShort())
-                indices.add(second.toShort()); indices.add((second + 1).toShort()); indices.add((first + 1).toShort())
+                // Counter-clockwise from outside: outward winding for GL_BACK culling.
+                indices.add(first.toShort()); indices.add((first + 1).toShort()); indices.add(second.toShort())
+                indices.add(second.toShort()); indices.add((first + 1).toShort()); indices.add((second + 1).toShort())
             }
         }
         return Mesh(positions.toFloatArray(), normals.toFloatArray(), indices.toShortArray())
@@ -383,28 +384,47 @@ object PrimitiveMeshFactory {
     }
 
     private fun buildWedge(): Mesh {
-        val p = floatArrayOf(
-            -0.5f,-0.5f, 0.5f,  0.5f,-0.5f, 0.5f,  0.5f,-0.5f,-0.5f, -0.5f,-0.5f,-0.5f,
-            -0.5f, 0.5f, 0.5f,  0.5f, 0.5f, 0.5f,
-            -0.5f,-0.5f, 0.5f, -0.5f, 0.5f, 0.5f, -0.5f, 0.5f,-0.5f, -0.5f,-0.5f,-0.5f,
-            0.5f,-0.5f, 0.5f,  0.5f, 0.5f, 0.5f,  0.5f, 0.5f,-0.5f,  0.5f,-0.5f,-0.5f,
-            -0.5f,-0.5f,-0.5f,  0.5f,-0.5f,-0.5f,  0.5f, 0.5f, 0.5f, -0.5f, 0.5f, 0.5f
-        )
-        val n = floatArrayOf(
-            0f,-1f,0f, 0f,-1f,0f, 0f,-1f,0f, 0f,-1f,0f,
-            0f,0f,1f, 0f,0f,1f,
-            -1f,0f,0f, -1f,0f,0f, -1f,0f,0f, -1f,0f,0f,
-            1f,0f,0f, 1f,0f,0f, 1f,0f,0f, 1f,0f,0f,
-            0f,0.7f,-0.7f, 0f,0.7f,-0.7f, 0f,0.7f,-0.7f, 0f,0.7f,-0.7f
-        )
-        val idx = shortArrayOf(
-            0,1,2, 0,2,3,
-            4,5,1, 1,5,2,
-            0,3,7, 0,7,6,
-            1,5,4, 1,4,0,
-            2,5,4, 2,4,3
-        )
-        return Mesh(p, n, idx)
+        val positions = ArrayList<Float>()
+        val normals = ArrayList<Float>()
+        val indices = ArrayList<Short>()
+
+        fun addFace(vertices: List<FloatArray>, nx: Float, ny: Float, nz: Float) {
+            val base = (positions.size / 3).toShort()
+            vertices.forEach { vertex ->
+                positions.add(vertex[0]); positions.add(vertex[1]); positions.add(vertex[2])
+                normals.add(nx); normals.add(ny); normals.add(nz)
+            }
+            for (i in 1 until vertices.size - 1) {
+                indices.add(base)
+                indices.add((base.toInt() + i).toShort())
+                indices.add((base.toInt() + i + 1).toShort())
+            }
+        }
+
+        // Bottom (-Y), front (+Z), triangular sides (-X/+X), and sloped top.
+        addFace(listOf(
+            floatArrayOf(-0.5f,-0.5f, 0.5f), floatArrayOf(-0.5f,-0.5f,-0.5f),
+            floatArrayOf( 0.5f,-0.5f,-0.5f), floatArrayOf( 0.5f,-0.5f, 0.5f)
+        ), 0f, -1f, 0f)
+        addFace(listOf(
+            floatArrayOf(-0.5f,-0.5f,0.5f), floatArrayOf(0.5f,-0.5f,0.5f),
+            floatArrayOf(0.5f,0.5f,0.5f), floatArrayOf(-0.5f,0.5f,0.5f)
+        ), 0f, 0f, 1f)
+        addFace(listOf(
+            floatArrayOf(-0.5f,-0.5f,0.5f), floatArrayOf(-0.5f,0.5f,0.5f),
+            floatArrayOf(-0.5f,-0.5f,-0.5f)
+        ), -1f, 0f, 0f)
+        addFace(listOf(
+            floatArrayOf(0.5f,-0.5f,0.5f), floatArrayOf(0.5f,-0.5f,-0.5f),
+            floatArrayOf(0.5f,0.5f,0.5f)
+        ), 1f, 0f, 0f)
+        val slope = (1f / sqrt(2f))
+        addFace(listOf(
+            floatArrayOf(-0.5f,0.5f,0.5f), floatArrayOf(0.5f,0.5f,0.5f),
+            floatArrayOf(0.5f,-0.5f,-0.5f), floatArrayOf(-0.5f,-0.5f,-0.5f)
+        ), 0f, slope, -slope)
+
+        return Mesh(positions.toFloatArray(), normals.toFloatArray(), indices.toShortArray())
     }
 
     private fun buildPlane(): Mesh {
