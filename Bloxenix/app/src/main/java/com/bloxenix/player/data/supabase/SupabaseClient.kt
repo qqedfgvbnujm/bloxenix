@@ -216,7 +216,11 @@ object SupabaseClient {
         }
 
         val canManageUsers = com.bloxenix.player.data.session.SessionManager.getCachedUser()?.let { it.isAdmin || it.isModerator } == true
-        val resourceName = when {\n            collectionId == "users" && canManageUsers -> "moderation_profiles"\n            collectionId == "users" -> "public_profiles"\n            else -> collectionId\n        }
+        val resourceName = when {
+            collectionId == "users" && canManageUsers -> "moderation_profiles"
+            collectionId == "users" -> "public_profiles"
+            else -> collectionId
+        }
         val url = "$endpoint/rest/v1/$resourceName?${query.joinToString("&")}"
         val requestBuilder = Request.Builder()
             .url(url)
