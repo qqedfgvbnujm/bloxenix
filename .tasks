@@ -215,3 +215,5 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
 - [ ] Проверить выход из multiplayer во время незавершённых запросов позиций, профилей, heartbeat-cleanup и reconnect: запоздавшие ответы старой сессии не должны обновлять UI, перезапускать polling или показывать ложное закрытие сервера.
 
 - [ ] Verify switching multiplayer sessions on the same manager clears stale profile lookup IDs, cached positions and retry timers; confirm profiles load again after rejoining.
+
+- [ ] Verify a delayed failed position-update request from a previous multiplayer session cannot schedule reconnect after leaving and rejoining.
