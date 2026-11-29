@@ -31,33 +31,33 @@ object UserManagementRepository {
         )
     }
 
-    fun toggleFreeze(userId: String, freeze: Boolean, onComplete: () -> Unit) {
+    fun toggleFreeze(userId: String, freeze: Boolean, onComplete: () -> Unit, onError: (String) -> Unit = {}) {
         FirebaseClient.updateRecord(
             collection = Constants.COLLECTION_USERS,
             id = userId,
             dataMap = mapOf("isFrozen" to freeze),
             onSuccess = { onComplete() },
-            onError = { onComplete() }
+            onError = onError
         )
     }
 
-    fun toggleVerified(userId: String, verified: Boolean, onComplete: () -> Unit) {
+    fun toggleVerified(userId: String, verified: Boolean, onComplete: () -> Unit, onError: (String) -> Unit = {}) {
         FirebaseClient.updateRecord(
             collection = Constants.COLLECTION_USERS,
             id = userId,
             dataMap = mapOf("verified" to verified),
             onSuccess = { onComplete() },
-            onError = { onComplete() }
+            onError = onError
         )
     }
 
-    fun toggleAppSupporter(userId: String, isSupporter: Boolean, onComplete: () -> Unit) {
+    fun toggleAppSupporter(userId: String, isSupporter: Boolean, onComplete: () -> Unit, onError: (String) -> Unit = {}) {
         FirebaseClient.updateRecord(
             collection = Constants.COLLECTION_USERS,
             id = userId,
             dataMap = mapOf("isAppSupporter" to isSupporter),
             onSuccess = { onComplete() },
-            onError = { onComplete() }
+            onError = onError
         )
     }
 
@@ -70,7 +70,7 @@ object UserManagementRepository {
         )
     }
 
-    fun toggleModerator(userId: String, makeModerator: Boolean, onComplete: () -> Unit) {
+    fun toggleModerator(userId: String, makeModerator: Boolean, onComplete: () -> Unit, onError: (String) -> Unit = {}) {
         val currentMonthYear = java.text.SimpleDateFormat("yyyy-MM", java.util.Locale.US).format(java.util.Date())
         val updates = mutableMapOf<String, Any>("isModerator" to makeModerator)
         if (makeModerator) {
@@ -82,7 +82,7 @@ object UserManagementRepository {
             id = userId,
             dataMap = updates,
             onSuccess = { onComplete() },
-            onError = { onComplete() }
+            onError = onError
         )
     }
 
