@@ -384,6 +384,21 @@ object SupabaseClient {
         )
     }
 
+    fun cleanupStaleGameServerPlayers(
+        context: Context,
+        serverId: String,
+        onSuccess: (String) -> Unit = {},
+        onError: (String) -> Unit = {}
+    ) {
+        callServerRpc(
+            context,
+            "bloxenix_cleanup_stale_server_players",
+            mapOf("target_server_id" to serverId),
+            onSuccess,
+            onError
+        )
+    }
+
     fun createGameServer(
         context: Context,
         gameId: String,
