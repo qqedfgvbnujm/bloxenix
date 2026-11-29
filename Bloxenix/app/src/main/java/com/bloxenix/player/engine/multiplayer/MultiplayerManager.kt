@@ -128,6 +128,7 @@ class MultiplayerManager(private val serverId: String) {
         sessionGeneration += 1
         leaveRequested = false
         joinRequestInFlight = true
+        resetSessionPlayerState()
 
         com.bloxenix.player.data.supabase.SupabaseClient.joinGameServer(
             context = com.bloxenix.player.BloxenixApp.instance,
@@ -170,6 +171,16 @@ class MultiplayerManager(private val serverId: String) {
     private val resolvedProfileIds = mutableSetOf<String>()
     private val profileRetryAfter = mutableMapOf<String, Long>()
     private var latestPositionItems: List<com.google.gson.JsonObject> = emptyList()
+
+    private fun resetSessionPlayerState() {
+        isFetchingPositions = false
+        publicProfileCache.clear()
+        profileLookupsInFlight.clear()
+        resolvedProfileIds.clear()
+        profileRetryAfter.clear()
+        latestPositionItems = emptyList()
+        blockedUserIds = emptyList()
+    }
 
     private fun fetchRemotePlayerPositions() {
         if (isFetchingPositions) return
@@ -272,7 +283,7 @@ class MultiplayerManager(private val serverId: String) {
         sessionGeneration += 1
         leaveRequested = true
         isSyncing = false
-        isFetchingPositions = false
+        resetSessionPlayerState()
         reconnectInFlight = false
         reconnectScheduled = false
         handler.removeCallbacks(reconnectRunnable)
