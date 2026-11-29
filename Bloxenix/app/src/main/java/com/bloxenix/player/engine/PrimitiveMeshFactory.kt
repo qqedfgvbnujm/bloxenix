@@ -376,7 +376,7 @@ object PrimitiveMeshFactory {
             val b2 = (positions.size / 3).toShort()
             positions.add(x2 * 0.5f); positions.add(-0.5f); positions.add(z2 * 0.5f)
             normals.add(0f); normals.add(-1f); normals.add(0f)
-            indices.add(bottomCenterIdx); indices.add(b2); indices.add(b1)
+            indices.add(bottomCenterIdx); indices.add(b1); indices.add(b2)
         }
 
         return Mesh(positions.toFloatArray(), normals.toFloatArray(), indices.toShortArray())
@@ -454,7 +454,7 @@ object PrimitiveMeshFactory {
             val b2 = (positions.size / 3).toShort()
             positions.add(x2); positions.add(-0.5f); positions.add(z2)
             normals.add(0f); normals.add(-1f); normals.add(0f)
-            indices.add(bottomCenterIdx); indices.add(b2); indices.add(b1)
+            indices.add(bottomCenterIdx); indices.add(b1); indices.add(b2)
         }
 
         return Mesh(positions.toFloatArray(), normals.toFloatArray(), indices.toShortArray())
