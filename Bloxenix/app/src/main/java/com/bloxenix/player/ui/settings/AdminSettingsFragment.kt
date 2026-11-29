@@ -207,15 +207,15 @@ class AdminSettingsFragment : Fragment() {
     }
 
     private fun toggleFreeze(user: User) {
-        UserManagementRepository.toggleFreeze(user.id, !user.isFrozen) { loadUsers("") }
+        UserManagementRepository.toggleFreeze(user.id, !user.isFrozen) { loadUsers(""); loadActionLogs() }
     }
 
     private fun toggleVerify(user: User) {
-        UserManagementRepository.toggleVerified(user.id, !user.verified) { loadUsers("") }
+        UserManagementRepository.toggleVerified(user.id, !user.verified) { loadUsers(""); loadActionLogs() }
     }
 
     private fun toggleAppSupporter(user: User) {
-        UserManagementRepository.toggleAppSupporter(user.id, !user.isAppSupporter) { loadUsers("") }
+        UserManagementRepository.toggleAppSupporter(user.id, !user.isAppSupporter) { loadUsers(""); loadActionLogs() }
     }
 
     private fun confirmDeleteUser(user: User) {
@@ -235,7 +235,7 @@ class AdminSettingsFragment : Fragment() {
                     requireHoldToConfirm = true,
                     holdTimerSeconds = 5,
                     onPositive = {
-                        UserManagementRepository.deleteUser(user.id) { loadUsers("") }
+                        UserManagementRepository.deleteUser(user.id) { loadUsers(""); loadActionLogs() }
                     }
                 ).show()
             }
@@ -243,7 +243,7 @@ class AdminSettingsFragment : Fragment() {
     }
 
     private fun toggleModerator(user: User) {
-        UserManagementRepository.toggleModerator(user.id, !user.isModerator) { loadUsers("") }
+        UserManagementRepository.toggleModerator(user.id, !user.isModerator) { loadUsers(""); loadActionLogs() }
     }
 
     private fun sendGlobalAnnouncement(text: String) {
@@ -346,6 +346,7 @@ class AdminSettingsFragment : Fragment() {
             ) {
                 dialog.dismiss()
                 loadUsers("")
+                loadActionLogs()
             }
         }
 
