@@ -26,6 +26,24 @@ class MultiplayerManager(private val serverId: String) {
         }
     }
 
+    private val presenceCleanupRunnable = object : Runnable {
+        override fun run() {
+            if (!isSyncing || serverId.isEmpty()) return
+            com.bloxenix.player.data.supabase.SupabaseClient.cleanupStaleGameServerPlayers(
+                context = com.bloxenix.player.BloxenixApp.instance,
+                serverId = serverId,
+                onSuccess = { response ->
+                    if (response.contains("\"currentPlayers\":0")) {
+                        isSyncing = false
+                        handler.removeCallbacks(fetchPositionsRunnable)
+                        onServerClosed?.invoke()
+                    }
+                }
+            )
+            handler.postDelayed(this, 5000L)
+        }
+    }
+
     fun joinServer(userId: String) {
         if (serverId.isEmpty() || userId.isBlank()) return
         ownUserId = userId
@@ -40,6 +58,7 @@ class MultiplayerManager(private val serverId: String) {
                 isSyncing = true
                 handler.removeCallbacks(fetchPositionsRunnable)
                 handler.post(fetchPositionsRunnable)
+                handler.postDelayed(presenceCleanupRunnable, 5000L)
                 onServerJoined?.invoke()
             },
             onError = { message ->
@@ -67,7 +86,7 @@ class MultiplayerManager(private val serverId: String) {
                     val yaw = item.get("yaw")?.asFloat ?: 0f
                     val lastUpdated = item.get("last_updated_at")?.asLong ?: 0L
 
-                    if (now - lastUpdated < 15000L) {
+                    if (now - lastUpdated < 20000L) {
                         remotePlayers.add(
                             RemotePlayer(
                                 userId = itemUserId,
@@ -102,6 +121,7 @@ class MultiplayerManager(private val serverId: String) {
         if (!isSyncing || serverId.isEmpty() || ownUserId.isEmpty()) return
         isSyncing = false
         handler.removeCallbacks(fetchPositionsRunnable)
+        handler.removeCallbacks(presenceCleanupRunnable)
 
         com.bloxenix.player.data.supabase.SupabaseClient.leaveGameServer(
             context = com.bloxenix.player.BloxenixApp.instance,
