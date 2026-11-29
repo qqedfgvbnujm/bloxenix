@@ -34,7 +34,7 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
 - [ ] **Развернуть Edge Function удаления аккаунта**:
   ```bash
   supabase functions deploy delete-account --project-ref jnfggwdcicbayjttxuhd
-    supabase functions deploy admin-delete-user --project-ref jnfggwdcicbayjttxuhd
+  supabase functions deploy admin-delete-user --project-ref jnfggwdcicbayjttxuhd
   ```
   Исходники: `Bloxenix/supabase/functions/delete-account/index.ts` и `Bloxenix/supabase/functions/admin-delete-user/index.ts`. Вторая функция доступна только администраторам и записывает необратимое действие в журнал.
 - [ ] **Проверить секреты Edge Functions**: Project Settings → Edge Functions → Secrets.
@@ -63,11 +63,13 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
 ## 3. GitHub — CI и безопасная сборка
 
 - [ ] Проверить завершение GitHub Actions для актуального коммита ветки `main`; исправить все упавшие jobs.
+- [ ] Проверить, что workflow `.github/workflows/android-release-apk.yml` доступен для ручного запуска и не публикует keystore или signing secrets в логах.
 - [ ] Убедиться, что Debug APK успешно собирается и устанавливается на Android-устройство.
 - [ ] Перед выпуском подготовить отдельный Android release keystore локально; сохранить резервную копию в безопасном месте.
-- [ ] Добавить пароль хранилища, alias и пароль ключа в GitHub Actions Secrets (или другой защищённый секрет-хранилище) только после проверки workflow для release-подписи.
+- [ ] Добавить в GitHub → Settings → Secrets and variables → Actions четыре секрета, которые ожидает `.github/workflows/android-release-apk.yml`: `ANDROID_KEYSTORE_BASE64` (Base64 содержимое keystore), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
 - [ ] Не коммитить keystore, пароли, service-role key и другие секреты в репозиторий.
-- [ ] Настроить и проверить сборку подписанного Release APK; проверить подпись APK и установку/обновление приложения.
+- [ ] После добавления секретов вручную запустить workflow **Build signed Android Release APK** через Actions → workflow → Run workflow.
+- [ ] Скачать artifact `Bloxenix-signed-release-apk`, проверить подпись APK через `apksigner verify --verbose --print-certs`, затем проверить установку/обновление приложения на тестовом устройстве.
 
 ## 4. Перед публичным запуском
 
