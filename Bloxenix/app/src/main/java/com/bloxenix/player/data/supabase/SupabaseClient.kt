@@ -10,12 +10,52 @@ import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 object SupabaseClient {
 
     private const val PREFS_NAME = "bloxenix_supabase_prefs"
 
-    private val client = OkHttpClient()
+    // Refresh expired sessions before every PostgREST request. The interceptor runs on
+    // OkHttp worker threads, so waiting here never blocks the Android main thread.
+    private val sessionRefreshLock = Any()
+    private val client = OkHttpClient.Builder()
+        .addInterceptor { chain ->
+            val context = com.bloxenix.player.BloxenixApp.instance.applicationContext
+            val storedSession = SupabaseAuthClient.getSession() ?: SupabaseAuthClient.restoreSession(context)
+            val bearerToken = if (storedSession == null) {
+                getApiKey(context)
+            } else {
+                synchronized(sessionRefreshLock) {
+                    val latch = CountDownLatch(1)
+                    var readySession: SupabaseAuthClient.AuthSession? = null
+                    var refreshError: String? = null
+                    SupabaseAuthClient.refreshSessionIfNeeded(
+                        context,
+                        onReady = {
+                            readySession = it
+                            latch.countDown()
+                        },
+                        onError = {
+                            refreshError = it
+                            latch.countDown()
+                        }
+                    )
+                    if (!latch.await(20, TimeUnit.SECONDS)) {
+                        throw IOException("Timed out while refreshing the Supabase session")
+                    }
+                    readySession?.accessToken
+                        ?: throw IOException(refreshError ?: "Could not refresh the Supabase session")
+                }
+            }
+
+            val authenticatedRequest = chain.request().newBuilder()
+                .header("Authorization", "Bearer $bearerToken")
+                .build()
+            chain.proceed(authenticatedRequest)
+        }
+        .build()
     private val gson = Gson()
     private val handler = Handler(Looper.getMainLooper())
 
