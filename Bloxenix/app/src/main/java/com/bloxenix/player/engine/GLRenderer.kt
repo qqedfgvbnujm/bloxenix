@@ -138,7 +138,11 @@ class GLRenderer(var worldData: WorldData, val camera: Camera, val player: Playe
         setupPointLights()
 
         for (obj in worldData.objects) {
-            drawObject(obj)
+            try {
+                drawObject(obj)
+            } catch (e: Exception) {
+                android.util.Log.e("GLRenderer", "Skipping invalid mesh for object ${obj.id}", e)
+            }
         }
 
         ParticleSystem.render(vpMatrix, aPositionLoc, uColorLoc, uMVPMatrixLoc, uEmissiveLoc)
