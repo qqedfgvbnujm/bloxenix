@@ -166,3 +166,4 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
 
 - [ ] Verify all nine launcher colors use the unified X silhouette on a solid dark background.
 - [ ] Verify Dark primary-color preset and Dark launcher alias are unavailable.
+- [ ] Verify manually entered near-black accent colors are rejected with a clear message on the dark theme.
