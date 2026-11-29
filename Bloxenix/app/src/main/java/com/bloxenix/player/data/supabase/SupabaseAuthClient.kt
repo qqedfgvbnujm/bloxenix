@@ -131,6 +131,27 @@ object SupabaseAuthClient {
         executeAuth(context, "/auth/v1/signup", body, null, onSuccess, onError)
     }
 
+    fun signInAnonymously(
+        context: Context,
+        onSuccess: (AuthSession) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        val body = JsonObject().apply {
+            add("data", JsonObject().apply { addProperty("is_guest", true) })
+        }
+        executeAuth(
+            context,
+            "/auth/v1/signup",
+            body,
+            null,
+            { session ->
+                if (session == null) onError("Supabase anonymous sign-in did not create a session. Enable Anonymous Sign-Ins in Supabase Auth settings.")
+                else onSuccess(session)
+            },
+            onError
+        )
+    }
+
     fun signIn(
         context: Context,
         email: String,
@@ -301,6 +322,11 @@ object SupabaseAuthClient {
         } catch (_: Exception) {
             "Supabase Auth error ($status)"
         }
+    }
+
+    fun clearSession(context: Context) {
+        currentSession = null
+        clearPersistedSession(context)
     }
 
     fun clearInMemorySession() {
