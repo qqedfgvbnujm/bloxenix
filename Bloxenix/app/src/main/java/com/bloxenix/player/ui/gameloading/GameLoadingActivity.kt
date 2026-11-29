@@ -29,6 +29,7 @@ class GameLoadingActivity : BaseActivity() {
     private var progressState = mutableStateOf(0)
     private var statusState = mutableStateOf("Connecting...")
     private var errorState = mutableStateOf<String?>(null)
+    private var retryAvailableState = mutableStateOf(false)
     private var retryAction: (() -> Unit)? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,7 +44,8 @@ class GameLoadingActivity : BaseActivity() {
                 progress = progressState.value,
                 status = statusState.value,
                 error = errorState.value,
-                onRetry = retryAction?.let { action -> { action() } },
+                canRetry = retryAvailableState.value,
+                onRetry = { retryAction?.invoke() },
                 onBack = { finish() }
             )
         }
@@ -113,6 +115,7 @@ class GameLoadingActivity : BaseActivity() {
     private fun showLoadError(message: String, retry: (() -> Unit)?) {
         errorState.value = message
         retryAction = retry
+        retryAvailableState.value = retry != null
         statusState.value = "Unable to load game"
     }
 
@@ -152,7 +155,8 @@ fun GameLoadingScreen(
     progress: Int,
     status: String,
     error: String?,
-    onRetry: (() -> Unit)?,
+    canRetry: Boolean,
+    onRetry: () -> Unit,
     onBack: () -> Unit
 ) {
     Box(
@@ -167,7 +171,7 @@ fun GameLoadingScreen(
                 title = { Text("Unable to load game") },
                 text = { Text(error) },
                 confirmButton = {
-                    if (onRetry != null) {
+                    if (canRetry) {
                         TextButton(onClick = onRetry) { Text("Retry") }
                     }
                 },
