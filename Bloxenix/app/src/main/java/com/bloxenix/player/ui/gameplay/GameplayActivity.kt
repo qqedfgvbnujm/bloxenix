@@ -44,6 +44,7 @@ class GameplayActivity : BaseActivity() {
 
     private var gameId: String = ""
     private var currentServerId: String = ""
+    private var currentRemotePlayers: List<com.bloxenix.player.data.model.RemotePlayer> = emptyList()
 
     private val handler = Handler(Looper.getMainLooper())
     private val positionSyncRunnable = object : Runnable {
@@ -190,7 +191,8 @@ class GameplayActivity : BaseActivity() {
             val options = listOf(
                 "Controls Settings" to { openHudCustomizer() },
                 "Screenshot / Photo Mode" to { takePhotoModeCapture() },
-                "Emotes" to { openEmoteWheel() }
+                "Emotes" to { openEmoteWheel() },
+                "Players" to { showPlayersDialog() }
             )
             com.bloxenix.player.ui.custom.CustomMenuDialog(this, "Actions", options).show()
         }
@@ -391,12 +393,32 @@ class GameplayActivity : BaseActivity() {
         }
     }
 
+    private fun showPlayersDialog() {
+        if (currentServerId.isEmpty()) {
+            Toast.makeText(this, "Player list is available in multiplayer servers", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val entries = mutableListOf("You • Online")
+        currentRemotePlayers.forEach { remote ->
+            entries.add("${remote.nickname} • Online")
+        }
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Players (${entries.size})")
+            .setItems(entries.toTypedArray(), null)
+            .setPositiveButton("Close", null)
+            .show()
+    }
+
     private fun setupMultiplayer() {
         if (currentServerId.isEmpty()) return
 
         val uid = SessionManager.currentUserId() ?: return
         multiplayerManager.onRemotePlayersChanged = { remotePlayers ->
-            runOnUiThread { renderer.remotePlayers = remotePlayers }
+            runOnUiThread {
+                currentRemotePlayers = remotePlayers
+                renderer.remotePlayers = remotePlayers
+            }
         }
         multiplayerManager.onServerJoined = {
             handler.post(positionSyncRunnable)
