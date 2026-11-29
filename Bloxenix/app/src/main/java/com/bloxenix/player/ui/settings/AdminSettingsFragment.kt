@@ -107,7 +107,7 @@ class AdminSettingsFragment : Fragment() {
         val rv = view.findViewById<RecyclerView>(R.id.rvAdminUsers)
         rv.layoutManager = LinearLayoutManager(requireContext())
         val currentUser = SessionManager.getCachedUser()
-        val isModerator = currentUser?.isModerator == true && currentUser.isAdmin.not()
+        val isModerator = currentUser?.let { it.isModerator && !it.isAdmin } == true
         adapter = UserManagementAdapter(
             users = emptyList(),
             isModerator = isModerator,
