@@ -101,9 +101,9 @@ class MultiplayerManager(private val serverId: String) {
     }
 
     fun leaveServer() {
+        if (!isSyncing || serverId.isEmpty() || ownUserId.isEmpty()) return
         isSyncing = false
         handler.removeCallbacks(fetchPositionsRunnable)
-        if (serverId.isEmpty() || ownUserId.isEmpty()) return
 
         com.bloxenix.player.data.supabase.SupabaseClient.leaveGameServer(
             context = com.bloxenix.player.BloxenixApp.instance,
