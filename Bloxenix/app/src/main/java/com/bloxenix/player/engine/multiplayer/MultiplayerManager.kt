@@ -69,7 +69,8 @@ class MultiplayerManager(private val serverId: String) {
             normalized.contains("refresh token expired") ||
             normalized.contains("refresh token revoked") ||
             normalized.contains("refresh token already used") ||
-            normalized.contains("supabase auth error (401)")
+            normalized.contains("supabase auth error (401)") ||
+            normalized.contains("supabase error 401:")
     }
 
     private fun scheduleReconnect() {
