@@ -50,9 +50,9 @@ class MessagesActivity : BaseActivity() {
             for (friendId in friendIds) {
                 val chatKey = listOf(uid, friendId).sorted().joinToString("_")
                 FirebaseClient.getRecordsList(
-                    collection = "messages",
+                    collection = "direct_messages",
                     filter = "chatKey = '$chatKey'",
-                    sort = "-createdAt",
+                    sort = "-timestamp",
                     perPage = 1,
                     onSuccess = { items ->
                         val lastMsg = items.firstOrNull()
