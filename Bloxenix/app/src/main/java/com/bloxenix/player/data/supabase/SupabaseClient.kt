@@ -50,12 +50,62 @@ object SupabaseClient {
                 }
             }
 
-            val authenticatedRequest = chain.request().newBuilder()
+            val originalRequest = chain.request().newBuilder()
                 .header("Authorization", "Bearer $bearerToken")
                 .build()
-            chain.proceed(authenticatedRequest)
+            val response = chain.proceed(originalRequest)
+
+            // A token can be revoked before its local expiry time. Retry once with a
+            // freshly rotated token; never loop on repeated 401 responses.
+            if (response.code != 401 || storedSession == null) {
+                response
+            } else {
+                response.close()
+                val refreshedSession = refreshAfterUnauthorized(context, bearerToken)
+                val retryRequest = chain.request().newBuilder()
+                    .header("Authorization", "Bearer ${refreshedSession.accessToken}")
+                    .build()
+                chain.proceed(retryRequest)
+            }
         }
         .build()
+
+    private fun refreshAfterUnauthorized(
+        context: Context,
+        rejectedAccessToken: String
+    ): SupabaseAuthClient.AuthSession {
+        synchronized(sessionRefreshLock) {
+            val latestSession = SupabaseAuthClient.getSession()
+                ?: SupabaseAuthClient.restoreSession(context)
+                ?: throw IOException("No active Supabase session")
+
+            // Another request may already have refreshed and rotated the token.
+            if (latestSession.accessToken != rejectedAccessToken) {
+                return latestSession
+            }
+
+            val latch = CountDownLatch(1)
+            var refreshedSession: SupabaseAuthClient.AuthSession? = null
+            var refreshError: String? = null
+            SupabaseAuthClient.refreshSession(
+                context,
+                latestSession.refreshToken,
+                onSuccess = {
+                    refreshedSession = it
+                    latch.countDown()
+                },
+                onError = {
+                    refreshError = it
+                    latch.countDown()
+                }
+            )
+            if (!latch.await(20, TimeUnit.SECONDS)) {
+                throw IOException("Timed out while recovering an unauthorized Supabase session")
+            }
+            return refreshedSession
+                ?: throw IOException(refreshError ?: "Supabase session refresh failed")
+        }
+    }
     private val gson = Gson()
     private val handler = Handler(Looper.getMainLooper())
 
