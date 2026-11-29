@@ -18,6 +18,7 @@ class MultiplayerManager(private val serverId: String) {
     private var reconnectScheduled = false
     private var joinRequestInFlight = false
     private var leaveRequested = false
+    private var sessionGeneration = 0L
 
     var onRemotePlayersChanged: ((List<RemotePlayer>) -> Unit)? = null
     var onServerJoined: (() -> Unit)? = null
@@ -30,10 +31,12 @@ class MultiplayerManager(private val serverId: String) {
         reconnectScheduled = false
         if (!isSyncing || serverId.isEmpty() || ownUserId.isEmpty() || reconnectInFlight) return@Runnable
         reconnectInFlight = true
+        val requestGeneration = sessionGeneration
         com.bloxenix.player.data.supabase.SupabaseClient.joinGameServer(
             context = com.bloxenix.player.BloxenixApp.instance,
             serverId = serverId,
             onSuccess = {
+                if (requestGeneration != sessionGeneration || !isSyncing) return@joinGameServer
                 reconnectInFlight = false
                 reconnectAttempt = 0
                 handler.removeCallbacks(fetchPositionsRunnable)
@@ -43,6 +46,7 @@ class MultiplayerManager(private val serverId: String) {
                 onConnectionRestored?.invoke()
             },
             onError = { message ->
+                if (requestGeneration != sessionGeneration || !isSyncing) return@joinGameServer
                 reconnectInFlight = false
                 if (message.contains("Server not found", ignoreCase = true)) {
                     isSyncing = false
@@ -95,10 +99,12 @@ class MultiplayerManager(private val serverId: String) {
     private val presenceCleanupRunnable = object : Runnable {
         override fun run() {
             if (!isSyncing || serverId.isEmpty()) return
+            val requestGeneration = sessionGeneration
             com.bloxenix.player.data.supabase.SupabaseClient.cleanupStaleGameServerPlayers(
                 context = com.bloxenix.player.BloxenixApp.instance,
                 serverId = serverId,
                 onSuccess = { response ->
+                    if (requestGeneration != sessionGeneration || !isSyncing) return@cleanupStaleGameServerPlayers
                     val currentPlayers = try {
                         com.google.gson.JsonParser.parseString(response)
                             .asJsonObject.get("currentPlayers")?.asInt
@@ -119,6 +125,7 @@ class MultiplayerManager(private val serverId: String) {
     fun joinServer(userId: String) {
         if (serverId.isEmpty() || userId.isBlank() || joinRequestInFlight || isSyncing) return
         ownUserId = userId
+        sessionGeneration += 1
         leaveRequested = false
         joinRequestInFlight = true
 
@@ -167,10 +174,12 @@ class MultiplayerManager(private val serverId: String) {
     private fun fetchRemotePlayerPositions() {
         if (isFetchingPositions) return
         isFetchingPositions = true
+        val requestGeneration = sessionGeneration
         com.bloxenix.player.data.supabase.SupabaseClient.getRecordsList(
             context = com.bloxenix.player.BloxenixApp.instance,
             collectionId = "player_positions",
             onSuccess = { items ->
+                if (requestGeneration != sessionGeneration || !isSyncing) return@getRecordsList
                 isFetchingPositions = false
                 val now = System.currentTimeMillis()
                 latestPositionItems = items.filter { item ->
@@ -190,12 +199,14 @@ class MultiplayerManager(private val serverId: String) {
                         context = com.bloxenix.player.BloxenixApp.instance,
                         userIds = missingIds,
                         onSuccess = { profiles ->
+                            if (requestGeneration != sessionGeneration || !isSyncing) return@getPublicProfilesByIds
                             profileLookupsInFlight.removeAll(missingIds.toSet())
                             publicProfileCache.putAll(profiles)
                             resolvedProfileIds.addAll(missingIds)
                             publishRemotePlayers()
                         },
                         onError = {
+                            if (requestGeneration != sessionGeneration || !isSyncing) return@getPublicProfilesByIds
                             profileLookupsInFlight.removeAll(missingIds.toSet())
                             val retryAt = System.currentTimeMillis() + 5000L
                             missingIds.forEach { profileRetryAfter[it] = retryAt }
@@ -207,6 +218,7 @@ class MultiplayerManager(private val serverId: String) {
                 }
             },
             onError = {
+                if (requestGeneration != sessionGeneration || !isSyncing) return@getRecordsList
                 isFetchingPositions = false
                 scheduleReconnect()
             },
@@ -216,6 +228,7 @@ class MultiplayerManager(private val serverId: String) {
     }
 
     private fun publishRemotePlayers() {
+        if (!isSyncing) return
         val remotePlayers = latestPositionItems.mapNotNull { item ->
             val userId = item.get("user_id")?.asString ?: return@mapNotNull null
             val profile = publicProfileCache[userId]
@@ -256,6 +269,7 @@ class MultiplayerManager(private val serverId: String) {
 
     fun leaveServer() {
         if (serverId.isEmpty() || ownUserId.isEmpty()) return
+        sessionGeneration += 1
         leaveRequested = true
         isSyncing = false
         isFetchingPositions = false
