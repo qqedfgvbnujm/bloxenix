@@ -391,6 +391,67 @@ object SupabaseClient {
         })
     }
 
+    fun sendFriendRequest(
+        context: Context,
+        targetUserId: String,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
+    ) {
+        callUuidRpc(
+            context,
+            "bloxenix_send_friend_request",
+            mapOf("target_user_id" to targetUserId),
+            onSuccess,
+            onError
+        )
+    }
+
+    fun acceptFriendRequest(
+        context: Context,
+        requestId: String,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
+    ) {
+        callUuidRpc(
+            context,
+            "bloxenix_accept_friend_request",
+            mapOf("request_id" to requestId),
+            onSuccess,
+            onError
+        )
+    }
+
+    private fun callUuidRpc(
+        context: Context,
+        functionName: String,
+        arguments: Map<String, String>,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
+    ) {
+        val body = gson.toJson(arguments).toRequestBody("application/json".toMediaType())
+        val request = Request.Builder()
+            .url("${getEndpoint(context)}/rest/v1/rpc/$functionName")
+            .addHeader("apikey", getApiKey(context))
+            .addHeader("Content-Type", "application/json")
+            .post(body)
+            .build()
+
+        client.newCall(request).enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                handler.post { onError(e.localizedMessage ?: "Network error") }
+            }
+
+            override fun onResponse(call: Call, response: Response) {
+                val responseBody = response.body?.string().orEmpty()
+                if (response.isSuccessful) {
+                    handler.post(onSuccess)
+                } else {
+                    handler.post { onError("Supabase Error ${response.code}: $responseBody") }
+                }
+            }
+        })
+    }
+
     fun deleteRecord(
         context: Context,
         collectionId: String,
