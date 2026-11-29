@@ -178,3 +178,5 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
 - [ ] Verify every supported launcher color has both light-background and dark-background adaptive icon variants on Android 8.0+.
 - [ ] Verify the app's primary backgrounds, cards, text, status bar and navigation bar in both themes; check dialogs, Compose screens and settings after recreation.
 - [ ] Verify custom accent colors, presets and the Theme Customization screen all use the same automatic theme-compatibility rule.
+
+- [ ] Verify manual theme switching cannot leave a light accent on a light background or a dark accent on a dark background; the app must choose the compatible theme and matching launcher icon.

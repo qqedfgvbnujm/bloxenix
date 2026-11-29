@@ -311,11 +311,12 @@ class GeneralSettingsFragment : Fragment() {
 
     private fun saveAccentColor(hexColor: String) {
         val ctx = context ?: return
+        val previousTheme = ThemeManager.isLightTheme(ctx)
         ThemeManager.cacheAccentColor(ctx, hexColor)
         SessionManager.clearCache()
         activity?.let { act ->
             ThemeManager.applyToActivity(act)
-            act.recreate()
+            if (previousTheme == ThemeManager.isLightTheme(ctx)) act.recreate()
         }
     }
 

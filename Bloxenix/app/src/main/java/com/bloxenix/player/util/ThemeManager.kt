@@ -245,14 +245,25 @@ object ThemeManager {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_LIGHT_THEME, false)
     } catch (_: Throwable) { false }
 
+    private fun resolveCompatibleTheme(context: Context, requestedLight: Boolean): Boolean {
+        val accentIsLight = isColorLight(getCachedAccentColor(context))
+        return if (accentIsLight == requestedLight) !accentIsLight else requestedLight
+    }
+
     fun applySavedTheme(context: Context) {
-        AppCompatDelegate.setDefaultNightMode(if (isLightTheme(context)) AppCompatDelegate.MODE_NIGHT_NO else AppCompatDelegate.MODE_NIGHT_YES)
+        val requested = isLightTheme(context)
+        val resolved = resolveCompatibleTheme(context, requested)
+        if (resolved != requested) {
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_LIGHT_THEME, resolved).apply()
+        }
+        AppCompatDelegate.setDefaultNightMode(if (resolved) AppCompatDelegate.MODE_NIGHT_NO else AppCompatDelegate.MODE_NIGHT_YES)
         IconManager.updateIcon(context, String.format("#%06X", 0xFFFFFF and getCachedAccentColor(context)))
     }
 
     fun setLightTheme(context: Context, enabled: Boolean) {
         try {
-            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_LIGHT_THEME, enabled).apply()
+            val resolved = resolveCompatibleTheme(context, enabled)
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_LIGHT_THEME, resolved).apply()
             applySavedTheme(context)
         } catch (t: Throwable) { Log.e("ThemeManager", "Unable to change app theme", t) }
     }
