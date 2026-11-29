@@ -15,6 +15,8 @@ class MultiplayerManager(private val serverId: String) {
     private var isSyncing = false
 
     var onRemotePlayersChanged: ((List<RemotePlayer>) -> Unit)? = null
+    var onServerJoined: (() -> Unit)? = null
+    var onServerJoinError: ((String) -> Unit)? = null
     var onServerClosed: (() -> Unit)? = null
 
     private val fetchPositionsRunnable = object : Runnable {
@@ -39,10 +41,11 @@ class MultiplayerManager(private val serverId: String) {
                 isSyncing = true
                 handler.removeCallbacks(fetchPositionsRunnable)
                 handler.post(fetchPositionsRunnable)
+                onServerJoined?.invoke()
             },
-            onError = {
+            onError = { message ->
                 isSyncing = false
-                onServerClosed?.invoke()
+                onServerJoinError?.invoke(message)
             }
         )
     }
