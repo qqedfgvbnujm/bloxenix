@@ -527,6 +527,14 @@ class GameplayActivity : BaseActivity() {
                 }
             }
         }
+        multiplayerManager.onAuthenticationRequired = {
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed) {
+                    Toast.makeText(this, "Your session has expired. Please log in again.", Toast.LENGTH_LONG).show()
+                    finish()
+                }
+            }
+        }
         multiplayerManager.onServerJoinError = { message ->
             runOnUiThread {
                 Toast.makeText(this, message, Toast.LENGTH_LONG).show()
