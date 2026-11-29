@@ -18,7 +18,12 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
     ```
   - Либо открыть SQL Editor в Supabase Dashboard и выполнить содержимое миграции.
   - Если возникла ошибка схемы/ограничений — остановиться и проверить схему, не удалять данные и не менять типы наугад.
-- [ ] **Применить миграцию прав модерации и журнала действий.**\n  - Файл: `Bloxenix/supabase/migrations/202611290002_admin_moderation_action_log.sql`\n  - Выполнять после миграции профилей через `supabase db push`.\n  - Проверить, что модератор может только замораживать аккаунты, а администратор имеет расширенные права; обычный пользователь не может читать журнал или создавать записи в нём.\n  - Проверить автоматическую запись действий и RPC `bloxenix_reverse_admin_action` на тестовых аккаунтах.\n- [ ] **Проверить результат миграции** в Table Editor:
+- [ ] **Применить миграцию прав модерации и журнала действий.**
+  - Файл: `Bloxenix/supabase/migrations/202611290002_admin_moderation_action_log.sql`
+  - Выполнять после миграции профилей через `supabase db push`.
+  - Проверить, что модератор может только замораживать аккаунты, а администратор имеет расширенные права; обычный пользователь не может читать журнал или создавать записи в нём.
+  - Проверить автоматическую запись действий и RPC `bloxenix_reverse_admin_action` на тестовых аккаунтах.
+- [ ] **Проверить результат миграции** в Table Editor:
   - существует `public.users`;
   - идентификатор профиля связан с `auth.users.id`;
   - включён RLS;
@@ -28,14 +33,16 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
 - [ ] **Включить Anonymous Sign-Ins**, только если гостевой вход должен оставаться доступен.
 - [ ] **Развернуть Edge Function удаления аккаунта**:
   ```bash
-  supabase functions deploy delete-account --project-ref jnfggwdcicbayjttxuhd\n    supabase functions deploy admin-delete-user --project-ref jnfggwdcicbayjttxuhd
+  supabase functions deploy delete-account --project-ref jnfggwdcicbayjttxuhd
+    supabase functions deploy admin-delete-user --project-ref jnfggwdcicbayjttxuhd
   ```
   Исходники: `Bloxenix/supabase/functions/delete-account/index.ts` и `Bloxenix/supabase/functions/admin-delete-user/index.ts`. Вторая функция доступна только администраторам и записывает необратимое действие в журнал.
 - [ ] **Проверить секреты Edge Functions**: Project Settings → Edge Functions → Secrets.
   - Убедиться, что доступен `SUPABASE_SERVICE_ROLE_KEY`; добавить его из настроек API проекта, если отсутствует.
   - Не отправлять этот ключ в чат, не добавлять в Android-код, сайт, GitHub или APK.
   - `SUPABASE_URL` предоставляется средой Supabase Functions.
-- [ ] **Развернуть admin-delete-user** вместе с delete-account и проверить удаление только не-административного тестового аккаунта; модератор, обычный пользователь и администратор без нужной роли должны получать отказ.\n- [ ] **Проверить Auth-потоки на тестовых аккаунтах**:
+- [ ] **Развернуть admin-delete-user** вместе с delete-account и проверить удаление только не-административного тестового аккаунта; модератор, обычный пользователь и администратор без нужной роли должны получать отказ.
+- [ ] **Проверить Auth-потоки на тестовых аккаунтах**:
   - регистрация → письмо → подтверждение → вход;
   - автоматическое создание ровно одного профиля в `public.users`;
   - выход и повторный вход;
