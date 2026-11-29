@@ -334,7 +334,12 @@ class AuthActivity : AppCompatActivity() {
                 birthDateMillis = selectedBirthDateMillis,
                 onSuccess = {
                     btnSignUp.isEnabled = true
-                    navigateToMain()
+                    if (SessionManager.requiresEmailConfirmation) {
+                        switchTab(loginIdx)
+                        showError("Account created. Verify your email, then sign in.")
+                    } else {
+                        navigateToMain()
+                    }
                 },
                 onError = { message ->
                     btnSignUp.isEnabled = true
