@@ -30,7 +30,7 @@ language plpgsql
 stable
 security definer
 set search_path = public, pg_temp
-as $
+as $bloxenix$
 declare
     caller_id uuid := auth.uid();
     caller_friends text[];
@@ -53,7 +53,7 @@ begin
     end if;
     return false;
 end;
-$;
+$bloxenix$;
 
 revoke all on function public.bloxenix_can_access_private_server(uuid, text, text[]) from public;
 grant execute on function public.bloxenix_can_access_private_server(uuid, text, text[]) to authenticated;
