@@ -68,41 +68,73 @@ class MultiplayerManager(private val serverId: String) {
         )
     }
 
+    private val publicProfileCache = mutableMapOf<String, com.google.gson.JsonObject>()
+    private val profileLookupsInFlight = mutableSetOf<String>()
+    private var latestPositionItems: List<com.google.gson.JsonObject> = emptyList()
+
     private fun fetchRemotePlayerPositions() {
         com.bloxenix.player.data.supabase.SupabaseClient.getRecordsList(
             context = com.bloxenix.player.BloxenixApp.instance,
             collectionId = "player_positions",
             onSuccess = { items ->
                 val now = System.currentTimeMillis()
-                val remotePlayers = mutableListOf<RemotePlayer>()
-
-                for (item in items) {
-                    val itemUserId = item.get("user_id")?.asString ?: continue
-                    if (itemUserId == ownUserId || blockedUserIds.contains(itemUserId)) continue
-
-                    val x = item.get("x")?.asFloat ?: 0f
-                    val y = item.get("y")?.asFloat ?: 0f
-                    val z = item.get("z")?.asFloat ?: 0f
-                    val yaw = item.get("yaw")?.asFloat ?: 0f
-                    val lastUpdated = item.get("last_updated_at")?.asLong ?: 0L
-
-                    if (now - lastUpdated < 20000L) {
-                        remotePlayers.add(
-                            RemotePlayer(
-                                userId = itemUserId,
-                                nickname = "Player_${itemUserId.take(4)}",
-                                x = x, y = y, z = z, yaw = yaw,
-                                lastUpdatedAt = lastUpdated
-                            )
-                        )
-                    }
+                latestPositionItems = items.filter { item ->
+                    val id = item.get("user_id")?.asString ?: return@filter false
+                    id != ownUserId &&
+                        !blockedUserIds.contains(id) &&
+                        now - (item.get("last_updated_at")?.asLong ?: 0L) < 20000L
                 }
-                onRemotePlayersChanged?.invoke(remotePlayers)
+
+                val missingIds = latestPositionItems.mapNotNull { it.get("user_id")?.asString }
+                    .filter { !publicProfileCache.containsKey(it) && !profileLookupsInFlight.contains(it) }
+                    .distinct()
+
+                if (missingIds.isNotEmpty()) {
+                    profileLookupsInFlight.addAll(missingIds)
+                    com.bloxenix.player.data.supabase.SupabaseClient.getPublicProfilesByIds(
+                        context = com.bloxenix.player.BloxenixApp.instance,
+                        userIds = missingIds,
+                        onSuccess = { profiles ->
+                            profileLookupsInFlight.removeAll(missingIds.toSet())
+                            publicProfileCache.putAll(profiles)
+                            publishRemotePlayers()
+                        },
+                        onError = {
+                            profileLookupsInFlight.removeAll(missingIds.toSet())
+                            publishRemotePlayers()
+                        }
+                    )
+                } else {
+                    publishRemotePlayers()
+                }
             },
             onError = {},
             filter = "server_id = '$serverId'",
             perPage = 50
         )
+    }
+
+    private fun publishRemotePlayers() {
+        val remotePlayers = latestPositionItems.mapNotNull { item ->
+            val userId = item.get("user_id")?.asString ?: return@mapNotNull null
+            val profile = publicProfileCache[userId]
+            val nickname = profile?.get("nickname")?.takeIf { it.isJsonPrimitive }?.asString
+                ?.takeIf { it.isNotBlank() }
+                ?: profile?.get("username")?.takeIf { it.isJsonPrimitive }?.asString
+                    ?.takeIf { it.isNotBlank() }
+                ?: "Player_${userId.take(4)}"
+
+            RemotePlayer(
+                userId = userId,
+                nickname = nickname,
+                x = item.get("x")?.asFloat ?: 0f,
+                y = item.get("y")?.asFloat ?: 0f,
+                z = item.get("z")?.asFloat ?: 0f,
+                yaw = item.get("yaw")?.asFloat ?: 0f,
+                lastUpdatedAt = item.get("last_updated_at")?.asLong ?: 0L
+            )
+        }
+        onRemotePlayersChanged?.invoke(remotePlayers)
     }
 
     fun updateOwnPosition(position: Vec3, yaw: Float) {
