@@ -128,6 +128,7 @@ as $bloxenix$
 declare
     caller_id uuid := auth.uid();
     remaining_player_ids text[];
+    did_leave boolean := false;
 begin
     if caller_id is null then raise exception 'Authentication required'; end if;
 
@@ -137,12 +138,13 @@ begin
     where id = target_server_id
       and caller_id::text = any("playerIds")
     returning "playerIds" into remaining_player_ids;
+    did_leave := found;
 
     delete from public.player_positions
     where server_id = target_server_id and user_id = caller_id;
 
     -- A server with no members has no owner heartbeat left to trigger cleanup.
-    if found is false and remaining_player_ids is null then
+    if not did_leave then
         return;
     end if;
 
