@@ -51,6 +51,11 @@ object GameRepository {
             .take(10)
             .toList()
 
+        if (idsToFetch.isEmpty()) {
+            onSuccess(emptyList())
+            return
+        }
+
         val fetchedGames = java.util.Collections.synchronizedMap(mutableMapOf<String, Game>())
         val firstError = java.util.concurrent.atomic.AtomicReference<String?>(null)
         val remaining = java.util.concurrent.atomic.AtomicInteger(idsToFetch.size)
