@@ -70,6 +70,7 @@ class MultiplayerManager(private val serverId: String) {
 
     private val publicProfileCache = mutableMapOf<String, com.google.gson.JsonObject>()
     private val profileLookupsInFlight = mutableSetOf<String>()
+    private val resolvedProfileIds = mutableSetOf<String>()
     private var latestPositionItems: List<com.google.gson.JsonObject> = emptyList()
 
     private fun fetchRemotePlayerPositions() {
@@ -86,7 +87,7 @@ class MultiplayerManager(private val serverId: String) {
                 }
 
                 val missingIds = latestPositionItems.mapNotNull { it.get("user_id")?.asString }
-                    .filter { !publicProfileCache.containsKey(it) && !profileLookupsInFlight.contains(it) }
+                    .filter { !resolvedProfileIds.contains(it) && !profileLookupsInFlight.contains(it) }
                     .distinct()
 
                 if (missingIds.isNotEmpty()) {
@@ -97,10 +98,12 @@ class MultiplayerManager(private val serverId: String) {
                         onSuccess = { profiles ->
                             profileLookupsInFlight.removeAll(missingIds.toSet())
                             publicProfileCache.putAll(profiles)
+                            resolvedProfileIds.addAll(missingIds)
                             publishRemotePlayers()
                         },
                         onError = {
                             profileLookupsInFlight.removeAll(missingIds.toSet())
+                            resolvedProfileIds.addAll(missingIds)
                             publishRemotePlayers()
                         }
                     )
