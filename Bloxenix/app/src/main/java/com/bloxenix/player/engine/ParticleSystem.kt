@@ -28,6 +28,13 @@ object ParticleSystem {
     private var quadIbo = 0
     private var isInitialized = false
 
+    /** Resets context-owned GPU handles after GLSurfaceView recreates its EGL context. */
+    fun onGlContextCreated() {
+        quadVbo = 0
+        quadIbo = 0
+        isInitialized = false
+    }
+
     private fun initBuffers() {
         if (isInitialized) return
         val positions = floatArrayOf(
