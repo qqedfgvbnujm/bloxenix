@@ -38,7 +38,7 @@ class AdminActionLogAdapter(
         val actorRole = item.get("actor_role")?.asString.orEmpty()
         val title = item.get("title")?.asString.orEmpty()
         val createdAt = item.get("created_at")?.asString.orEmpty()
-        val reversed = !item.get("reversed_at").isNullOrEmpty()
+        val reversed = item.get("reversed_at")?.let { !it.isJsonNull && it.asString.isNotBlank() } ?: false
         val reversible = item.get("reversible")?.asBoolean == true
 
         holder.actor.text = actorName
@@ -67,6 +67,4 @@ class AdminActionLogAdapter(
         notifyDataSetChanged()
     }
 
-    private fun JsonObject?.isNullOrEmpty(): Boolean =
-        this == null || this.isJsonNull || this.asString.isNullOrBlank()
 }
