@@ -209,3 +209,5 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
 - [ ] In multiplayer Pause Menu, verify only the authenticated server owner sees `Shut down server`; other players must not see the action.
 - [ ] Verify owner shutdown requires confirmation, calls `bloxenix_shutdown_server`, removes the server and cascaded player positions, and returns to Main.
 - [ ] Verify a non-owner cannot shut down a server even if they invoke the RPC directly; the database must reject the request.
+
+- [ ] Verify Pause Menu Leave and owner Shut down return through GameplayActivity's activity result, close the underlying gameplay screen, and cannot reveal a stale gameplay session with Back.
