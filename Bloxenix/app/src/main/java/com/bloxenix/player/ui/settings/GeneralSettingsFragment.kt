@@ -28,8 +28,8 @@ class GeneralSettingsFragment : Fragment() {
 
     private val languages = listOf("English", "Русский", "Español", "Français", "Deutsch", "日本語")
     private val regions = listOf("United States", "Russia", "Spain", "France", "Germany", "Japan")
-    private val colorNames = listOf("Red", "Orange", "Yellow", "Green", "Cyan", "Blue", "Purple")
-    private val accentColors = listOf("#E53935", "#FB8C00", "#FDD835", "#43A047", "#00ACC1", "#1E88E5", "#8E24AA")
+    private val colorNames = listOf("Red", "Orange", "Yellow", "Green", "Cyan", "Blue", "Purple", "Gray", "Black")
+    private val accentColors = listOf("#E53935", "#FB8C00", "#FDD835", "#43A047", "#00ACC1", "#1E88E5", "#8E24AA", "#9E9E9E", "#121212")
 
     private var storedRegion: String? = null
     private var tvAccentRef: TextView? = null

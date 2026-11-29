@@ -245,9 +245,19 @@ object ThemeManager {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_LIGHT_THEME, false)
     } catch (_: Throwable) { false }
 
+    private fun isNearWhiteAccent(color: Int): Boolean =
+        Color.red(color) >= 230 && Color.green(color) >= 230 && Color.blue(color) >= 230
+
+    private fun isNearBlackAccent(color: Int): Boolean =
+        Color.red(color) <= 35 && Color.green(color) <= 35 && Color.blue(color) <= 35
+
     private fun resolveCompatibleTheme(context: Context, requestedLight: Boolean): Boolean {
-        val accentIsLight = isColorLight(getCachedAccentColor(context))
-        return if (accentIsLight == requestedLight) !accentIsLight else requestedLight
+        val accent = getCachedAccentColor(context)
+        return when {
+            requestedLight && isNearWhiteAccent(accent) -> false
+            !requestedLight && isNearBlackAccent(accent) -> true
+            else -> requestedLight
+        }
     }
 
     fun applySavedTheme(context: Context) {
@@ -363,8 +373,9 @@ object ThemeManager {
                 .putString(KEY_PRIMARY_ACTION_COLOR, result.hex)
                 .putBoolean(KEY_HAS_SAVED_ACCENT, true)
                 .apply()
-            val accentIsLight = isColorLight(Color.parseColor(result.hex))
-            if (accentIsLight == isLightTheme(context)) setLightTheme(context, !accentIsLight)
+            val currentTheme = isLightTheme(context)
+            val compatibleTheme = resolveCompatibleTheme(context, currentTheme)
+            if (compatibleTheme != currentTheme) setLightTheme(context, compatibleTheme)
             else IconManager.updateIcon(context, result.hex)
         } catch (_: Throwable) {}
     }
@@ -384,6 +395,7 @@ object ThemeManager {
             "#1E88E5" -> if (light) R.mipmap.ic_launcher_light_blue else R.mipmap.ic_launcher_blue
             "#8E24AA" -> if (light) R.mipmap.ic_launcher_light_purple else R.mipmap.ic_launcher_purple
             "#FFFFFF" -> R.mipmap.ic_launcher_white
+            "#121212" -> if (light) R.mipmap.ic_launcher_light_black else R.mipmap.ic_launcher_white
             "#9E9E9E" -> if (light) R.mipmap.ic_launcher_light_gray else R.mipmap.ic_launcher_gray
             else -> if (light) R.mipmap.ic_launcher_light_red else R.mipmap.ic_launcher_red
         }

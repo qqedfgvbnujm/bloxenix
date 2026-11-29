@@ -10,11 +10,13 @@ object IconManager {
     private val colorToSuffix = linkedMapOf(
         "#E53935" to "Red", "#FB8C00" to "Orange", "#FDD835" to "Yellow",
         "#43A047" to "Green", "#00ACC1" to "Cyan", "#1E88E5" to "Blue",
-        "#8E24AA" to "Purple", "#FFFFFF" to "White", "#9E9E9E" to "Gray"
+        "#8E24AA" to "Purple", "#FFFFFF" to "White", "#9E9E9E" to "Gray", "#121212" to "Black"
     )
-    private val darkAliases = colorToSuffix.mapValues { (_, suffix) -> "com.bloxenix.player.Icon$suffix" }
+    private val darkAliases = colorToSuffix.mapValues { (_, suffix) ->
+        if (suffix == "Black") "com.bloxenix.player.IconWhite" else "com.bloxenix.player.Icon$suffix"
+    }
     private val lightAliases = colorToSuffix.mapValues { (_, suffix) -> "com.bloxenix.player.IconLight$suffix" }
-    private val iconAliases = (darkAliases.values + lightAliases.values).toList()
+    private val iconAliases = (darkAliases.values + lightAliases.values).distinct()
 
     fun findClosestIconColor(hexColor: String): String {
         val cleanHex = hexColor.trim().let { if (it.startsWith("#")) it.uppercase() else "#${it.uppercase()}" }

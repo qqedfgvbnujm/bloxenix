@@ -96,8 +96,8 @@ fun ThemeManagerScreen(
         "Cyan" to "#00ACC1",
         "Blue" to "#1E88E5",
         "Purple" to "#8E24AA",
-        "White" to "#FFFFFF",
-        "Gray" to "#9E9E9E"
+        "Gray" to "#9E9E9E",
+        "Black" to "#121212"
     )
 
     val c1 = remember(primaryColor) {

@@ -266,6 +266,18 @@
             </intent-filter>
         </activity-alias>
 
+        <activity-alias
+            android:name=".IconLightBlack"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_light_black"
+            android:targetActivity=".ui.splash.SplashActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
         <activity
             android:name=".ui.nointernet.NoInternetActivity"
             android:exported="false"

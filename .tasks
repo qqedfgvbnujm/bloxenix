@@ -165,7 +165,7 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
 - Все проверки удаления выполнять только на тестовом аккаунте без важных данных.
 
 - [ ] Verify all nine launcher colors use the unified X silhouette on a solid dark background.
-- [ ] Verify Dark primary-color preset and Dark launcher alias are unavailable.
+- [ ] Verify near-black accent uses the white-on-dark inverse icon if a dark launcher variant is ever selected.
 - [ ] Verify manually entered near-black accent colors are rejected with a clear message on the dark theme.
 
 
@@ -180,3 +180,5 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
 - [ ] Verify custom accent colors, presets and the Theme Customization screen all use the same automatic theme-compatibility rule.
 
 - [ ] Verify manual theme switching cannot leave a light accent on a light background or a dark accent on a dark background; the app must choose the compatible theme and matching launcher icon.
+- [ ] Verify the standard red/blue/green/yellow accents do not trigger automatic theme changes; only near-white and near-black accents should trigger the contrast correction.
+- [ ] Verify Gray and Black are available in the main-color selector and the Black accent switches to Light theme with a black X on a white launcher background.
