@@ -205,3 +205,7 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
 - [ ] Verify leaving Gameplay while the join RPC is still pending: once join completes, the client must immediately leave and must not start polling or position updates.
 - [ ] Verify repeated join calls while a join request is pending do not create duplicate membership requests.
 - [ ] Verify leaving after a successful join stops all polling/reconnect callbacks and removes the caller's membership and position.
+
+- [ ] In multiplayer Pause Menu, verify only the authenticated server owner sees `Shut down server`; other players must not see the action.
+- [ ] Verify owner shutdown requires confirmation, calls `bloxenix_shutdown_server`, removes the server and cascaded player positions, and returns to Main.
+- [ ] Verify a non-owner cannot shut down a server even if they invoke the RPC directly; the database must reject the request.
