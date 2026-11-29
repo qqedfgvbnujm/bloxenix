@@ -8,9 +8,10 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bloxenix.player.R
 import com.google.gson.JsonObject
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 class AdminActionLogAdapter(
     private var actions: List<JsonObject>,
@@ -45,8 +46,9 @@ class AdminActionLogAdapter(
         holder.role.text = actorRole
         holder.title.text = title
         holder.time.text = runCatching {
-            DateTimeFormatter.ofPattern("dd MMM, HH:mm")
-                .withZone(ZoneId.systemDefault()).format(Instant.parse(createdAt))
+            val parser = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX", Locale.US)
+            val date = parser.parse(createdAt)
+            SimpleDateFormat("dd MMM, HH:mm", Locale.getDefault()).format(date ?: Date())
         }.getOrDefault(createdAt)
         holder.reverse.visibility = if (reversible && !reversed && (!isModerator || item.get("actor_role")?.asString != "Admin" && item.get("action_type")?.asString == "isFrozen")) View.VISIBLE else View.GONE
         if (reversed) {
