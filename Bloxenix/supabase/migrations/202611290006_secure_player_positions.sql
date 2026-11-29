@@ -35,7 +35,7 @@ returns void
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $bloxenix$
 declare
     caller_id uuid := auth.uid();
 begin
@@ -50,7 +50,7 @@ begin
     delete from public.player_positions
     where server_id = target_server_id and user_id = caller_id;
 end;
-$;
+$bloxenix$;
 
 revoke all on function public.bloxenix_leave_server(uuid) from public;
 grant execute on function public.bloxenix_leave_server(uuid) to authenticated;
