@@ -24,6 +24,7 @@ import com.bloxenix.player.R
 import com.bloxenix.player.ui.base.BaseActivity
 import com.bloxenix.player.util.IconManager
 import com.bloxenix.player.util.ThemeManager
+import com.bloxenix.player.ui.theme.BloxenixTheme
 
 class ThemeManagerActivity : BaseActivity() {
 
@@ -41,6 +42,7 @@ class ThemeManagerActivity : BaseActivity() {
         } catch (_: Exception) {}
 
         setContent {
+            BloxenixTheme {
             ThemeManagerScreen(
                 primaryColor = primaryColorState.value,
                 gradientColor = gradientColorState.value,
@@ -53,14 +55,7 @@ class ThemeManagerActivity : BaseActivity() {
                     try {
                         if (primaryColorState.value.isNotEmpty()) {
                             val parsedPrimary = ThemeManager.parseCustomColorString(primaryColorState.value).hex
-                            val parsedColor = AndroidColor.parseColor(parsedPrimary)
-                            val brightness = AndroidColor.red(parsedColor) * 0.299 +
-                                AndroidColor.green(parsedColor) * 0.587 +
-                                AndroidColor.blue(parsedColor) * 0.114
-                            if (brightness < 45.0) {
-                                Toast.makeText(this, "This color is too dark for the dark theme", Toast.LENGTH_LONG).show()
-                                return@ThemeManagerScreen
-                            }
+                            AndroidColor.parseColor(parsedPrimary)
                             ThemeManager.cacheAccentColor(this, parsedPrimary)
                             IconManager.updateIcon(this, parsedPrimary)
                         }
@@ -75,6 +70,7 @@ class ThemeManagerActivity : BaseActivity() {
                     }
                 }
             )
+            }
         }
     }
 

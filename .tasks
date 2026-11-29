@@ -167,3 +167,14 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
 - [ ] Verify all nine launcher colors use the unified X silhouette on a solid dark background.
 - [ ] Verify Dark primary-color preset and Dark launcher alias are unavailable.
 - [ ] Verify manually entered near-black accent colors are rejected with a clear message on the dark theme.
+
+
+## 7. App theme and launcher icon variants
+
+- [ ] Verify the General Settings page contains the Light theme switch and that its value persists after app restart.
+- [ ] Verify switching Light theme changes only the launcher icon background while preserving the selected main-color foreground.
+- [ ] Verify Light theme + light main color automatically switches to Dark theme; verify Dark theme + dark main color automatically switches to Light theme.
+- [ ] Verify automatic conflict correction inverts both icon colors (for example, light background/dark foreground becomes dark background/light foreground).
+- [ ] Verify every supported launcher color has both light-background and dark-background adaptive icon variants on Android 8.0+.
+- [ ] Verify the app's primary backgrounds, cards, text, status bar and navigation bar in both themes; check dialogs, Compose screens and settings after recreation.
+- [ ] Verify custom accent colors, presets and the Theme Customization screen all use the same automatic theme-compatibility rule.

@@ -23,6 +23,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.tabs.TabLayout
 import androidx.compose.runtime.Composable
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.ui.platform.LocalContext
 
 @Composable
@@ -33,7 +34,7 @@ fun BloxenixTheme(
     val accentInt = ThemeManager.getCachedAccentColor(context)
     val accentColor = androidx.compose.ui.graphics.Color(accentInt)
 
-    val colorScheme = androidx.compose.material3.darkColorScheme(
+    val colorScheme = if (ThemeManager.isLightTheme(context)) androidx.compose.material3.lightColorScheme(
         primary = accentColor,
         onPrimary = androidx.compose.ui.graphics.Color.Black,
         primaryContainer = androidx.compose.ui.res.colorResource(R.color.surface_elevated),
@@ -49,6 +50,19 @@ fun BloxenixTheme(
         outline = androidx.compose.ui.res.colorResource(R.color.divider),
         error = androidx.compose.ui.res.colorResource(R.color.bloxenix_red),
         onError = androidx.compose.ui.graphics.Color.White
+    ) else androidx.compose.material3.darkColorScheme(
+        primary = accentColor, onPrimary = androidx.compose.ui.graphics.Color.Black,
+        primaryContainer = androidx.compose.ui.res.colorResource(R.color.surface_elevated),
+        onPrimaryContainer = androidx.compose.ui.res.colorResource(R.color.text_primary),
+        secondary = androidx.compose.ui.res.colorResource(R.color.gold_bloxys), onSecondary = androidx.compose.ui.graphics.Color.Black,
+        background = androidx.compose.ui.res.colorResource(R.color.background_primary),
+        onBackground = androidx.compose.ui.res.colorResource(R.color.text_primary),
+        surface = androidx.compose.ui.res.colorResource(R.color.background_card),
+        onSurface = androidx.compose.ui.res.colorResource(R.color.text_primary),
+        surfaceVariant = androidx.compose.ui.res.colorResource(R.color.surface_elevated),
+        onSurfaceVariant = androidx.compose.ui.res.colorResource(R.color.text_primary),
+        outline = androidx.compose.ui.res.colorResource(R.color.divider),
+        error = androidx.compose.ui.res.colorResource(R.color.bloxenix_red), onError = androidx.compose.ui.graphics.Color.White
     )
 
     androidx.compose.material3.MaterialTheme(
@@ -225,6 +239,24 @@ object ThemeManager {
         return Color.argb(Color.alpha(color), r, g, b)
     }
 
+    private const val KEY_LIGHT_THEME = "light_theme_enabled"
+
+    fun isLightTheme(context: Context): Boolean = try {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_LIGHT_THEME, false)
+    } catch (_: Throwable) { false }
+
+    fun applySavedTheme(context: Context) {
+        AppCompatDelegate.setDefaultNightMode(if (isLightTheme(context)) AppCompatDelegate.MODE_NIGHT_NO else AppCompatDelegate.MODE_NIGHT_YES)
+        IconManager.updateIcon(context, String.format("#%06X", 0xFFFFFF and getCachedAccentColor(context)))
+    }
+
+    fun setLightTheme(context: Context, enabled: Boolean) {
+        try {
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_LIGHT_THEME, enabled).apply()
+            applySavedTheme(context)
+        } catch (t: Throwable) { Log.e("ThemeManager", "Unable to change app theme", t) }
+    }
+
     fun hasUserSavedAccentColor(context: Context): Boolean {
         return try {
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -320,6 +352,9 @@ object ThemeManager {
                 .putString(KEY_PRIMARY_ACTION_COLOR, result.hex)
                 .putBoolean(KEY_HAS_SAVED_ACCENT, true)
                 .apply()
+            val accentIsLight = isColorLight(Color.parseColor(result.hex))
+            if (accentIsLight == isLightTheme(context)) setLightTheme(context, !accentIsLight)
+            else IconManager.updateIcon(context, result.hex)
         } catch (_: Throwable) {}
     }
 
@@ -328,18 +363,18 @@ object ThemeManager {
     }
 
     fun getBrandIconDrawableRes(context: Context): Int {
-        val accent = getCachedAccentColor(context)
-        val hex = String.format("#%06X", 0xFFFFFF and accent)
+        val hex = String.format("#%06X", 0xFFFFFF and getCachedAccentColor(context))
+        val light = isLightTheme(context)
         return when (IconManager.findClosestIconColor(hex)) {
-            "#FB8C00" -> R.mipmap.ic_launcher_orange
-            "#FDD835" -> R.mipmap.ic_launcher_yellow
-            "#43A047" -> R.mipmap.ic_launcher_green
-            "#00ACC1" -> R.mipmap.ic_launcher_cyan
-            "#1E88E5" -> R.mipmap.ic_launcher_blue
-            "#8E24AA" -> R.mipmap.ic_launcher_purple
+            "#FB8C00" -> if (light) R.mipmap.ic_launcher_light_orange else R.mipmap.ic_launcher_orange
+            "#FDD835" -> if (light) R.mipmap.ic_launcher_light_yellow else R.mipmap.ic_launcher_yellow
+            "#43A047" -> if (light) R.mipmap.ic_launcher_light_green else R.mipmap.ic_launcher_green
+            "#00ACC1" -> if (light) R.mipmap.ic_launcher_light_cyan else R.mipmap.ic_launcher_cyan
+            "#1E88E5" -> if (light) R.mipmap.ic_launcher_light_blue else R.mipmap.ic_launcher_blue
+            "#8E24AA" -> if (light) R.mipmap.ic_launcher_light_purple else R.mipmap.ic_launcher_purple
             "#FFFFFF" -> R.mipmap.ic_launcher_white
-            "#9E9E9E" -> R.mipmap.ic_launcher_gray
-            else -> R.mipmap.ic_launcher_red
+            "#9E9E9E" -> if (light) R.mipmap.ic_launcher_light_gray else R.mipmap.ic_launcher_gray
+            else -> if (light) R.mipmap.ic_launcher_light_red else R.mipmap.ic_launcher_red
         }
     }
 
@@ -355,9 +390,10 @@ object ThemeManager {
         try {
             val accent = getCachedAccentColor(activity)
             val accentHex = String.format("#%06X", 0xFFFFFF and accent)
-            val mainText = getColor(activity, KEY_MAIN_TEXT_COLOR, "#FFFFFF")
-            val secondText = getColor(activity, KEY_SECOND_TEXT_COLOR, "#B0B0B0")
-            val baseCardBg = getColor(activity, KEY_CARD_BG_COLOR, "#1E1E1E")
+            val lightTheme = isLightTheme(activity)
+            val mainText = getColor(activity, KEY_MAIN_TEXT_COLOR, if (lightTheme) "#121212" else "#FFFFFF")
+            val secondText = getColor(activity, KEY_SECOND_TEXT_COLOR, if (lightTheme) "#616161" else "#B0B0B0")
+            val baseCardBg = getColor(activity, KEY_CARD_BG_COLOR, if (lightTheme) "#FFFFFF" else "#1E1E1E")
             val primaryAction = getColor(activity, KEY_PRIMARY_ACTION_COLOR, accentHex)
             val errorColor = getColor(activity, KEY_ERROR_COLOR, "#FF1744")
 
@@ -365,7 +401,14 @@ object ThemeManager {
             val cardBg = if (isAccentDark && isColorDark(baseCardBg)) lightenColor(baseCardBg, 0.15f) else baseCardBg
 
             try {
-                activity.window.statusBarColor = if (isAccentDark) lightenColor(darken(accent, 0.85f), 0.15f) else darken(accent, 0.85f)
+                val systemBarColor = if (lightTheme) Color.parseColor("#F5F5F5") else Color.parseColor("#0A0A0A")
+                activity.window.statusBarColor = systemBarColor
+                activity.window.navigationBarColor = systemBarColor
+                if (android.os.Build.VERSION.SDK_INT >= 26) {
+                    val flags = activity.window.decorView.systemUiVisibility
+                    activity.window.decorView.systemUiVisibility = if (lightTheme) flags or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+                    else flags and View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv() and View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR.inv()
+                }
             } catch (_: Throwable) {}
 
             val alpha = (getOpacityPercent(activity) / 100f).coerceIn(0.1f, 1f)
@@ -373,7 +416,7 @@ object ThemeManager {
 
             val root = activity.findViewById<View>(android.R.id.content)
             if (root != null) {
-                val rootBg = if (isAccentDark) Color.parseColor("#141414") else Color.parseColor("#0A0A0A")
+                val rootBg = if (lightTheme) Color.parseColor("#F5F5F5") else Color.parseColor("#0A0A0A")
                 root.setBackgroundColor(rootBg)
             }
 
@@ -392,15 +435,16 @@ object ThemeManager {
             }
             val root = dialog.window?.decorView
             val accent = getCachedAccentColor(ctx)
-            val mainText = getColor(ctx, KEY_MAIN_TEXT_COLOR, "#FFFFFF")
-            val secondText = getColor(ctx, KEY_SECOND_TEXT_COLOR, "#B0B0B0")
-            var cardBg = getColor(ctx, KEY_CARD_BG_COLOR, "#1E1E1E")
+            val lightTheme = isLightTheme(ctx)
+            val mainText = getColor(ctx, KEY_MAIN_TEXT_COLOR, if (lightTheme) "#121212" else "#FFFFFF")
+            val secondText = getColor(ctx, KEY_SECOND_TEXT_COLOR, if (lightTheme) "#616161" else "#B0B0B0")
+            var cardBg = getColor(ctx, KEY_CARD_BG_COLOR, if (lightTheme) "#FFFFFF" else "#1E1E1E")
             val primaryAction = getColor(ctx, KEY_PRIMARY_ACTION_COLOR, "#E53935")
             val errorColor = getColor(ctx, KEY_ERROR_COLOR, "#FF1744")
 
             val isAccentDark = isColorDark(accent)
 
-            if (isAccentDark || isColorDark(cardBg)) {
+            if (!lightTheme && (isAccentDark || isColorDark(cardBg))) {
                 cardBg = lightenColor(cardBg, 0.20f)
             }
 
@@ -454,6 +498,7 @@ object ThemeManager {
             val tagStr = (view.tag as? String)?.lowercase().orEmpty()
 
             val isAccentDark = isColorDark(accent)
+            val lightTheme = isLightTheme(view.context)
 
             if (view.background != null && (tagStr == "card" || view.id == R.id.playerCard ||
                 view.background.javaClass.name.contains("Gradient") ||
@@ -551,7 +596,7 @@ object ThemeManager {
             if (view is TextView && view !is Button) {
                 val isOnLightBg = isViewOnLightBg(view)
                 if (resName.contains("moreitemtitle")) {
-                    view.setTextColor(Color.WHITE)
+                    view.setTextColor(if (lightTheme) Color.parseColor("#121212") else Color.WHITE)
                 } else if (tagStr == "error" || resName.contains("error")) {
                     view.setTextColor(errorColor)
                 } else if (tagStr == "secondary" || resName.contains("subtitle") || resName.contains("second")) {

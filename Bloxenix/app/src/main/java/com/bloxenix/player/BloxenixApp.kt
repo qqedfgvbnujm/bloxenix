@@ -21,7 +21,7 @@ class BloxenixApp : Application() {
         } catch (_: Throwable) {}
         try {
             AppCompatDelegate.setCompatVectorFromResourcesEnabled(true)
-            com.bloxenix.player.util.ThemeManager.getCachedAccentColor(this)
+            com.bloxenix.player.util.ThemeManager.applySavedTheme(this)
         } catch (_: Throwable) {}
 
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {

@@ -13,6 +13,7 @@ import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import com.google.android.material.switchmaterial.SwitchMaterial
 import com.bloxenix.player.R
 import com.bloxenix.player.data.firebase.FirebaseClient
 import com.bloxenix.player.data.session.SessionManager
@@ -79,6 +80,10 @@ class GeneralSettingsFragment : Fragment() {
             }
             CustomMenuDialog(requireContext(), "Haptics", options).show()
         }
+
+        val switchLightTheme = view.findViewById<SwitchMaterial>(R.id.switchLightTheme)
+        switchLightTheme?.isChecked = ThemeManager.isLightTheme(requireContext())
+        switchLightTheme?.setOnCheckedChangeListener { _, checked -> ThemeManager.setLightTheme(requireContext(), checked) }
 
         val switchPush = view.findViewById<Switch>(R.id.switchPushNotifications)
         val switchFriendAlerts = view.findViewById<Switch>(R.id.switchFriendAlerts)
