@@ -52,7 +52,7 @@ class GameplayActivity : BaseActivity() {
                 multiplayerManager.updateOwnPosition(player.position, camera.yaw)
             }
             AudioManager.update(player.position)
-            handler.postDelayed(this, 150L)
+            handler.postDelayed(this, 300L)
         }
     }
 
