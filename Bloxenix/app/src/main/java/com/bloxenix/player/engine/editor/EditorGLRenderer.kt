@@ -136,32 +136,49 @@ class EditorGLRenderer(val editorState: EditorState, val camera: Camera) : GLSur
     }
 
     private fun drawObject(obj: WorldObject, isSelected: Boolean) {
-        Matrix.setIdentityM(modelMatrix, 0)
-        Matrix.translateM(modelMatrix, 0, obj.position.x, obj.position.y, obj.position.z)
-        Matrix.rotateM(modelMatrix, 0, obj.rotation.y, 0f, 1f, 0f)
-        Matrix.rotateM(modelMatrix, 0, obj.rotation.x, 1f, 0f, 0f)
-        Matrix.rotateM(modelMatrix, 0, obj.rotation.z, 0f, 0f, 1f)
-        Matrix.scaleM(modelMatrix, 0, obj.scale.x, obj.scale.y, obj.scale.z)
-        Matrix.multiplyMM(mvpMatrix, 0, vpMatrix, 0, modelMatrix, 0)
+        val sx = obj.scale.x
+        val sy = obj.scale.y
+        val sz = obj.scale.z
+        if (!sx.isFinite() || !sy.isFinite() || !sz.isFinite() ||
+            kotlin.math.abs(sx) <= 0.000001f ||
+            kotlin.math.abs(sy) <= 0.000001f ||
+            kotlin.math.abs(sz) <= 0.000001f
+        ) {
+            android.util.Log.w("EditorGLRenderer", "Skipping object ${obj.id}: invalid or degenerate scale")
+            return
+        }
 
-        GLES30.glUniformMatrix4fv(uMVPMatrixLoc, 1, false, mvpMatrix, 0)
-        GLES30.glUniformMatrix4fv(uModelMatrixLoc, 1, false, modelMatrix, 0)
+        // A reflection reverses triangle winding. Match the front-face rule to the model determinant.
+        val mirrored = (sx < 0f) xor (sy < 0f) xor (sz < 0f)
+        GLES30.glFrontFace(if (mirrored) GLES30.GL_CW else GLES30.GL_CCW)
+        try {
+            Matrix.setIdentityM(modelMatrix, 0)
+            Matrix.translateM(modelMatrix, 0, obj.position.x, obj.position.y, obj.position.z)
+            Matrix.rotateM(modelMatrix, 0, obj.rotation.y, 0f, 1f, 0f)
+            Matrix.rotateM(modelMatrix, 0, obj.rotation.x, 1f, 0f, 0f)
+            Matrix.rotateM(modelMatrix, 0, obj.rotation.z, 0f, 0f, 1f)
+            Matrix.scaleM(modelMatrix, 0, sx, sy, sz)
+            Matrix.multiplyMM(mvpMatrix, 0, vpMatrix, 0, modelMatrix, 0)
 
-        val color = if (isSelected) floatArrayOf(1f, 0.85f, 0.3f) else ShaderUtils.colorFromHex(obj.colorHex)
-        GLES30.glUniform3f(uColorLoc, color[0], color[1], color[2])
-        GLES30.glUniform1f(uEmissiveLoc, if (isSelected) 0.5f else if (obj.material == "Neon") 0.85f else 0f)
+            GLES30.glUniformMatrix4fv(uMVPMatrixLoc, 1, false, mvpMatrix, 0)
+            GLES30.glUniformMatrix4fv(uModelMatrixLoc, 1, false, modelMatrix, 0)
 
-        val buffers = getOrCreateBuffers(obj.shape, obj.modelUrl)
-        GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, buffers.vbo)
-        GLES30.glEnableVertexAttribArray(aPositionLoc)
-        GLES30.glVertexAttribPointer(aPositionLoc, 3, GLES30.GL_FLOAT, false, 0, 0)
+            val color = if (isSelected) floatArrayOf(1f, 0.85f, 0.3f) else ShaderUtils.colorFromHex(obj.colorHex)
+            GLES30.glUniform3f(uColorLoc, color[0], color[1], color[2])
+            GLES30.glUniform1f(uEmissiveLoc, if (isSelected) 0.5f else if (obj.material == "Neon") 0.85f else 0f)
 
-        GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, buffers.nbo)
-        GLES30.glEnableVertexAttribArray(aNormalLoc)
-        GLES30.glVertexAttribPointer(aNormalLoc, 3, GLES30.GL_FLOAT, false, 0, 0)
-
-        GLES30.glBindBuffer(GLES30.GL_ELEMENT_ARRAY_BUFFER, buffers.ibo)
-        GLES30.glDrawElements(GLES30.GL_TRIANGLES, buffers.indexCount, GLES30.GL_UNSIGNED_SHORT, 0)
+            val buffers = getOrCreateBuffers(obj.shape, obj.modelUrl)
+            GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, buffers.vbo)
+            GLES30.glEnableVertexAttribArray(aPositionLoc)
+            GLES30.glVertexAttribPointer(aPositionLoc, 3, GLES30.GL_FLOAT, false, 0, 0)
+            GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, buffers.nbo)
+            GLES30.glEnableVertexAttribArray(aNormalLoc)
+            GLES30.glVertexAttribPointer(aNormalLoc, 3, GLES30.GL_FLOAT, false, 0, 0)
+            GLES30.glBindBuffer(GLES30.GL_ELEMENT_ARRAY_BUFFER, buffers.ibo)
+            GLES30.glDrawElements(GLES30.GL_TRIANGLES, buffers.indexCount, GLES30.GL_UNSIGNED_SHORT, 0)
+        } finally {
+            GLES30.glFrontFace(GLES30.GL_CCW)
+        }
     }
 
     private fun getOrCreateBuffers(shape: String, modelUrl: String? = null): com.bloxenix.player.engine.MeshBuffers {
