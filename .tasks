@@ -232,3 +232,5 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
 
 
 - [ ] Verify negative scale on each axis and on two axes preserves outward-facing geometry with back-face culling in Gameplay and Studio; verify zero, near-zero and non-finite scale values are skipped without NaN lighting or a GL-thread crash.
+
+- [ ] Mathematically validate sphere and wedge triangle winding against their outward normals; verify every visible face remains rendered with back-face culling in Gameplay and Studio.
