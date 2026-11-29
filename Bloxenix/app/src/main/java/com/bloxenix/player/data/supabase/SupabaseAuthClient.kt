@@ -213,6 +213,39 @@ object SupabaseAuthClient {
         )
     }
 
+    fun adminDeleteUser(
+        context: Context,
+        targetUserId: String,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
+    ) {
+        refreshSessionIfNeeded(
+            context,
+            onReady = { session ->
+                val body = JsonObject().apply { addProperty("target_user_id", targetUserId) }
+                val request = Request.Builder()
+                    .url(SupabaseClient.getEndpoint(context) + "/functions/v1/admin-delete-user")
+                    .addHeader("apikey", SupabaseClient.getApiKey(context))
+                    .addHeader("Authorization", "Bearer ${session.accessToken}")
+                    .addHeader("Content-Type", "application/json")
+                    .post(body.toString().toRequestBody(jsonMediaType))
+                    .build()
+                http.newCall(request).enqueue(object : Callback {
+                    override fun onFailure(call: Call, e: IOException) {
+                        main.post { onError(e.localizedMessage ?: "Network error") }
+                    }
+                    override fun onResponse(call: Call, response: Response) {
+                        response.use {
+                            if (it.isSuccessful) main.post(onSuccess)
+                            else main.post { onError(readError(it)) }
+                        }
+                    }
+                })
+            },
+            onError = onError
+        )
+    }
+
     fun deleteAccount(
         context: Context,
         onSuccess: () -> Unit,
