@@ -246,10 +246,10 @@ object ThemeManager {
     } catch (_: Throwable) { false }
 
     private fun isNearWhiteAccent(color: Int): Boolean =
-        Color.red(color) >= 230 && Color.green(color) >= 230 && Color.blue(color) >= 230
+        IconManager.findClosestIconColor(String.format("#%06X", 0xFFFFFF and color)) == "#FFFFFF"
 
     private fun isNearBlackAccent(color: Int): Boolean =
-        Color.red(color) <= 35 && Color.green(color) <= 35 && Color.blue(color) <= 35
+        IconManager.findClosestIconColor(String.format("#%06X", 0xFFFFFF and color)) == "#121212"
 
     private fun adjustAccentForTheme(context: Context, lightTheme: Boolean) {
         val accent = getCachedAccentColor(context)
