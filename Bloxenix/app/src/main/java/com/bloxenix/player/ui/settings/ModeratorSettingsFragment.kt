@@ -95,11 +95,18 @@ class ModeratorSettingsFragment : Fragment() {
             if (reason.isEmpty()) return@setOnClickListener
 
             UserManagementRepository.banUser(
-                user.id, selectedDuration, reason, etComment.text.toString().trim()
-            ) {
-                dialog.dismiss()
-                loadUsers("")
-            }
+                user.id,
+                selectedDuration,
+                reason,
+                etComment.text.toString().trim(),
+                onComplete = {
+                    dialog.dismiss()
+                    loadUsers("")
+                },
+                onError = { error ->
+                    android.widget.Toast.makeText(requireContext(), error, android.widget.Toast.LENGTH_LONG).show()
+                }
+            )
         }
 
         dialog.show()
