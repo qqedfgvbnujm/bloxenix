@@ -69,7 +69,11 @@ object Model3DLoader {
         val p = if (pIdx in rawPositions.indices) rawPositions[pIdx] else floatArrayOf(0f, 0f, 0f)
         val n = if (nIdx != null && nIdx in rawNormals.indices) rawNormals[nIdx] else floatArrayOf(0f, 1f, 0f)
 
-        val newIndex = (outPositions.size / 3).toShort()
+        val vertexCount = outPositions.size / 3
+        require(vertexCount < 65536) {
+            "OBJ model exceeds the 16-bit index limit (65,536 vertices)"
+        }
+        val newIndex = vertexCount.toShort()
         outPositions.add(p[0]); outPositions.add(p[1]); outPositions.add(p[2])
         outNormals.add(n[0]); outNormals.add(n[1]); outNormals.add(n[2])
 
