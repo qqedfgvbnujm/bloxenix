@@ -117,7 +117,7 @@ class PauseMenuActivity : AppCompatActivity() {
     }
 
     private fun finishToMain() {
-        startActivity(Intent(this, MainActivity::class.java))
+        setResult(RESULT_OK, Intent().putExtra("return_to_main", true))
         finish()
     }
 }
