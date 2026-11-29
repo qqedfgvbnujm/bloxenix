@@ -33,7 +33,13 @@ class MultiplayerManager(private val serverId: String) {
                 context = com.bloxenix.player.BloxenixApp.instance,
                 serverId = serverId,
                 onSuccess = { response ->
-                    if (response.contains("\"currentPlayers\":0")) {
+                    val currentPlayers = try {
+                        com.google.gson.JsonParser.parseString(response)
+                            .asJsonObject.get("currentPlayers")?.asInt
+                    } catch (_: Exception) {
+                        null
+                    }
+                    if (currentPlayers == 0) {
                         isSyncing = false
                         handler.removeCallbacks(fetchPositionsRunnable)
                         onServerClosed?.invoke()
