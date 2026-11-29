@@ -29,6 +29,7 @@ class AdminSettingsFragment : Fragment() {
     private lateinit var adapter: UserManagementAdapter
     private lateinit var actionLogAdapter: com.bloxenix.player.ui.admin.AdminActionLogAdapter
     private var searchByUsername = true
+    private var currentUserIsModerator = false
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         return inflater.inflate(R.layout.fragment_admin_settings, container, false)
@@ -108,6 +109,7 @@ class AdminSettingsFragment : Fragment() {
         rv.layoutManager = LinearLayoutManager(requireContext())
         val currentUser = SessionManager.getCachedUser()
         val isModerator = currentUser?.let { it.isModerator && !it.isAdmin } == true
+        currentUserIsModerator = isModerator
         adapter = UserManagementAdapter(
             users = emptyList(),
             isModerator = isModerator,
@@ -222,7 +224,7 @@ class AdminSettingsFragment : Fragment() {
         com.bloxenix.player.ui.custom.AppCustomDialog(
             context = requireContext(),
             title = "Delete User (Warning 1/2)",
-            message = "Are you sure you want to delete ${user.nickname} (@${user.username})? All user data will be permanently removed.",
+            message = "Permanently delete the account and its linked profile for ${user.nickname} (@${user.username})? This cannot be undone.",
             positiveText = "Next",
             negativeText = "Cancel",
             onPositive = {
@@ -318,7 +320,7 @@ class AdminSettingsFragment : Fragment() {
         spinnerDuration.text = selectedDuration
 
         spinnerDuration.setOnClickListener {
-            val durations = listOf("Warning", "6 hours", "12 hours", "1 day", "2 days", "3 days", "1 week", "2 weeks", "1 month", "2 months", "3 months", "6 months", "Account deletion")
+            val durations = listOf("Warning", "6 hours", "12 hours", "1 day", "2 days", "3 days", "1 week", "2 weeks", "1 month", "2 months", "3 months", "6 months", "Account deletion").filterNot { currentUserIsModerator && it == "Account deletion" }
             val options = durations.map { d ->
                 d to {
                     selectedDuration = d
