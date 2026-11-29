@@ -23,6 +23,7 @@ import com.bloxenix.player.engine.multiplayer.MultiplayerManager
 import com.bloxenix.player.ui.base.BaseActivity
 import com.bloxenix.player.ui.chat.ChatDialog
 import com.bloxenix.player.ui.gameplay.inventory.InventoryDialog
+import com.bloxenix.player.ui.main.MainActivity
 import com.bloxenix.player.util.Constants
 import com.google.gson.Gson
 import kotlin.math.sqrt
@@ -571,6 +572,15 @@ class GameplayActivity : BaseActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == REQUEST_PAUSE_MENU && resultCode == RESULT_OK) {
+            if (data?.getBooleanExtra("return_to_main", false) == true) {
+                startActivity(
+                    Intent(this, MainActivity::class.java).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    }
+                )
+                finish()
+                return
+            }
             val respawnImmediate = data?.getBooleanExtra("respawn_immediate", false) ?: false
             respawnPlayer(immediate = respawnImmediate)
         }
