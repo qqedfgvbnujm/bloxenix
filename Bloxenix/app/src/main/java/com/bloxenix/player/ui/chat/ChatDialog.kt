@@ -91,14 +91,20 @@ class ChatDialog : DialogFragment() {
     private fun listenServerChat() {
         FirebaseClient.getRecordsList(
             collection = "messages",
-            filter = "serverId = '$serverId' && isPrivate = false",
-            sort = "createdAt",
+            filter = "serverId = '$serverId'",
+            sort = "timestamp",
             onSuccess = { items ->
-                val list = items.mapNotNull { FirebaseClient.gson.fromJson(it, ChatMessage::class.java) }
+                // The shared filter helper supports OR conditions, not SQL-style AND.
+                // Fetch this server's messages first, then exclude private records locally.
+                val list = items.mapNotNull { item ->
+                    runCatching { FirebaseClient.gson.fromJson(item, ChatMessage::class.java) }.getOrNull()
+                }.filter { !it.isPrivate && it.serverId == serverId }
                 tabs[null] = list.toMutableList()
                 if (activeTabUserId == null) refreshMessages()
             },
-            onError = {}
+            onError = { error ->
+                android.widget.Toast.makeText(requireContext(), error, android.widget.Toast.LENGTH_LONG).show()
+            }
         )
     }
 
