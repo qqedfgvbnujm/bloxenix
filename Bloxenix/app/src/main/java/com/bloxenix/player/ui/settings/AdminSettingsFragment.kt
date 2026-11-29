@@ -352,12 +352,21 @@ class AdminSettingsFragment : Fragment() {
             if (reason.isEmpty()) return@setOnClickListener
 
             UserManagementRepository.banUser(
-                user.id, selectedDuration, reason, dialogView.findViewById<EditText>(R.id.etBanComment).text.toString().trim()
-            ) {
-                dialog.dismiss()
-                loadUsers("")
-                loadActionLogs()
-            }
+                user.id,
+                selectedDuration,
+                reason,
+                dialogView.findViewById<EditText>(R.id.etBanComment).text.toString().trim(),
+                onComplete = {
+                    dialog.dismiss()
+                    loadUsers("")
+                    loadActionLogs()
+                },
+                onError = { error ->
+                    activity?.runOnUiThread {
+                        Toast.makeText(requireContext(), "Moderation action failed: $error", Toast.LENGTH_LONG).show()
+                    }
+                }
+            )
         }
 
         dialog.show()
