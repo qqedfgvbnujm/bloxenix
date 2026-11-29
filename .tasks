@@ -28,14 +28,14 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
 - [ ] **Включить Anonymous Sign-Ins**, только если гостевой вход должен оставаться доступен.
 - [ ] **Развернуть Edge Function удаления аккаунта**:
   ```bash
-  supabase functions deploy delete-account --project-ref jnfggwdcicbayjttxuhd
+  supabase functions deploy delete-account --project-ref jnfggwdcicbayjttxuhd\n    supabase functions deploy admin-delete-user --project-ref jnfggwdcicbayjttxuhd
   ```
-  Исходник: `Bloxenix/supabase/functions/delete-account/index.ts`.
+  Исходники: `Bloxenix/supabase/functions/delete-account/index.ts` и `Bloxenix/supabase/functions/admin-delete-user/index.ts`. Вторая функция доступна только администраторам и записывает необратимое действие в журнал.
 - [ ] **Проверить секреты Edge Functions**: Project Settings → Edge Functions → Secrets.
   - Убедиться, что доступен `SUPABASE_SERVICE_ROLE_KEY`; добавить его из настроек API проекта, если отсутствует.
   - Не отправлять этот ключ в чат, не добавлять в Android-код, сайт, GitHub или APK.
   - `SUPABASE_URL` предоставляется средой Supabase Functions.
-- [ ] **Проверить Auth-потоки на тестовых аккаунтах**:
+- [ ] **Развернуть admin-delete-user** вместе с delete-account и проверить удаление только не-административного тестового аккаунта; модератор, обычный пользователь и администратор без нужной роли должны получать отказ.\n- [ ] **Проверить Auth-потоки на тестовых аккаунтах**:
   - регистрация → письмо → подтверждение → вход;
   - автоматическое создание ровно одного профиля в `public.users`;
   - выход и повторный вход;
