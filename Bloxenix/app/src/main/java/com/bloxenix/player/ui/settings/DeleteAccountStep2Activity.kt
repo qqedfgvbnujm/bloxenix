@@ -15,10 +15,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bloxenix.player.R
-import com.bloxenix.player.data.firebase.FirebaseClient
 import com.bloxenix.player.data.session.SessionManager
 import com.bloxenix.player.ui.base.BaseActivity
-import com.bloxenix.player.util.Constants
+import com.bloxenix.player.data.supabase.SupabaseAuthClient
 
 class DeleteAccountStep2Activity : BaseActivity() {
 
@@ -41,23 +40,26 @@ class DeleteAccountStep2Activity : BaseActivity() {
 
     private fun verifyPassword() {
         val password = passwordState.value
-        val uid = SessionManager.currentUserId(this)
-
-        if (uid == null || password.isEmpty()) {
+        if (password.isEmpty()) {
             errorState.value = "Please enter your password"
             return
         }
-
-        FirebaseClient.getRecord(Constants.COLLECTION_USERS, uid, { doc ->
-            val storedPassword = doc.get("password")?.asString ?: ""
-            if (storedPassword == password || storedPassword.isEmpty()) {
-                startActivity(Intent(this, DeleteAccountStep3Activity::class.java))
-            } else {
-                errorState.value = "Incorrect password"
+        SessionManager.getCurrentUserProfile(this, forceRefresh = true) { user ->
+            val email = user?.email.orEmpty()
+            if (email.isBlank()) {
+                errorState.value = "This account has no password. Contact support to delete it."
+                return@getCurrentUserProfile
             }
-        }, {
-            errorState.value = "Verification failed"
-        })
+            SupabaseAuthClient.signIn(
+                context = this,
+                email = email,
+                password = password,
+                onSuccess = {
+                    startActivity(Intent(this, DeleteAccountStep3Activity::class.java))
+                },
+                onError = { errorState.value = "Password verification failed: $it" }
+            )
+        }
     }
 }
 
