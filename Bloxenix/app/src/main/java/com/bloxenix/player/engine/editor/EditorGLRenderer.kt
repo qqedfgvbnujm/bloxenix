@@ -98,7 +98,11 @@ class EditorGLRenderer(val editorState: EditorState, val camera: Camera) : GLSur
 
         for (obj in editorState.worldData.objects) {
             val isSelected = editorState.selectedObjectIds.contains(obj.id)
-            drawObject(obj, isSelected)
+            try {
+                drawObject(obj, isSelected)
+            } catch (e: Exception) {
+                android.util.Log.e("EditorGLRenderer", "Skipping invalid mesh for object ${obj.id}", e)
+            }
         }
 
         ParticleSystem.render(vpMatrix, aPositionLoc, uColorLoc, uMVPMatrixLoc, uEmissiveLoc)
