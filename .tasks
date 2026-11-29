@@ -171,7 +171,7 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
 
 ## 7. App theme and launcher icon variants
 
-- [ ] Verify the General Settings page contains the Light theme switch and that its value persists after app restart.
+- [ ] Verify the General Settings page and Theme Customization screen both contain the Light theme switch and that their shared value persists after app restart.
 - [ ] Verify switching Light theme changes only the launcher icon background while preserving the selected main-color foreground.
 - [ ] Verify Light theme + light main color automatically switches to Dark theme; verify Dark theme + dark main color automatically switches to Light theme.
 - [ ] Verify automatic conflict correction inverts both icon colors (for example, light background/dark foreground becomes dark background/light foreground).
@@ -185,3 +185,5 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
 
 - [ ] Verify manual theme toggle preserves Red/Orange/Yellow/Green/Cyan/Blue/Purple/Gray foreground colors and changes only the launcher background.
 - [ ] Verify manual toggle from Light + Black changes the accent/icon foreground to White when switching to Dark; verify Dark + White changes to Black when switching to Light.
+
+- [ ] Verify toggling Light theme from Theme Customization immediately updates the app appearance and launcher icon without resetting the selected main color.

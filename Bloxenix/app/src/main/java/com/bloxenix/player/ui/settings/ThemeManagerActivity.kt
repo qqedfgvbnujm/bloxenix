@@ -31,6 +31,7 @@ class ThemeManagerActivity : BaseActivity() {
     private var primaryColorState = mutableStateOf("#E53935")
     private var gradientColorState = mutableStateOf("#FB8C00")
     private var gradientEnabledState = mutableStateOf(false)
+    private var lightThemeState = mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,6 +40,7 @@ class ThemeManagerActivity : BaseActivity() {
             primaryColorState.value = ThemeManager.getCachedAccentColor(this).toHex()
             gradientColorState.value = ThemeManager.getGradientColor2(this).toHex()
             gradientEnabledState.value = ThemeManager.isGradientEnabled(this)
+            lightThemeState.value = ThemeManager.isLightTheme(this)
         } catch (_: Exception) {}
 
         setContent {
@@ -47,6 +49,12 @@ class ThemeManagerActivity : BaseActivity() {
                 primaryColor = primaryColorState.value,
                 gradientColor = gradientColorState.value,
                 gradientEnabled = gradientEnabledState.value,
+                lightTheme = lightThemeState.value,
+                onLightThemeChange = {
+                    ThemeManager.setLightTheme(this, it)
+                    lightThemeState.value = ThemeManager.isLightTheme(this)
+                    primaryColorState.value = String.format("#%06X", 0xFFFFFF and ThemeManager.getCachedAccentColor(this))
+                },
                 onPrimaryColorChange = { primaryColorState.value = it },
                 onGradientColorChange = { gradientColorState.value = it },
                 onGradientEnabledChange = { gradientEnabledState.value = it },
@@ -82,6 +90,8 @@ fun ThemeManagerScreen(
     primaryColor: String,
     gradientColor: String,
     gradientEnabled: Boolean,
+    lightTheme: Boolean,
+    onLightThemeChange: (Boolean) -> Unit,
     onPrimaryColorChange: (String) -> Unit,
     onGradientColorChange: (String) -> Unit,
     onGradientEnabledChange: (Boolean) -> Unit,
@@ -152,6 +162,37 @@ fun ThemeManagerScreen(
                         painter = painterResource(android.R.drawable.ic_menu_close_clear_cancel),
                         contentDescription = "Close",
                         tint = colorResource(R.color.text_primary)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = colorResource(R.color.surface_elevated))
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Light theme",
+                            fontWeight = FontWeight.SemiBold,
+                            color = colorResource(R.color.text_primary)
+                        )
+                        Text(
+                            text = "Use a light app appearance",
+                            fontSize = 12.sp,
+                            color = colorResource(R.color.text_secondary)
+                        )
+                    }
+                    Switch(
+                        checked = lightTheme,
+                        onCheckedChange = onLightThemeChange
                     )
                 }
             }
