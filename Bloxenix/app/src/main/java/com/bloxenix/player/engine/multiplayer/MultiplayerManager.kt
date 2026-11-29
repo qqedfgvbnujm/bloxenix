@@ -266,7 +266,8 @@ class MultiplayerManager(private val serverId: String) {
     }
 
     fun updateOwnPosition(position: Vec3, yaw: Float) {
-        if (serverId.isEmpty() || ownUserId.isEmpty()) return
+        if (!isSyncing || serverId.isEmpty() || ownUserId.isEmpty()) return
+        val requestGeneration = sessionGeneration
         com.bloxenix.player.data.supabase.SupabaseClient.updateGameServerPosition(
             context = com.bloxenix.player.BloxenixApp.instance,
             serverId = serverId,
@@ -274,7 +275,11 @@ class MultiplayerManager(private val serverId: String) {
             y = position.y,
             z = position.z,
             yaw = yaw,
-            onError = { scheduleReconnect() }
+            onError = {
+                if (requestGeneration == sessionGeneration && isSyncing) {
+                    scheduleReconnect()
+                }
+            }
         )
     }
 
