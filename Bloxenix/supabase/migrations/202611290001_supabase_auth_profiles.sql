@@ -148,7 +148,7 @@ alter table public.users
 alter table public.users alter column id set not null;
 create unique index if not exists users_username_unique_idx on public.users (lower(username));
 
-do $
+do $$
 begin
     if not exists (
         select 1 from pg_constraint
@@ -159,7 +159,7 @@ begin
             add constraint users_id_auth_users_fkey
             foreign key (id) references auth.users(id) on delete cascade;
     end if;
-end $;
+end $$;
 
 create or replace function public.bloxenix_create_profile_for_auth_user()
 returns trigger
