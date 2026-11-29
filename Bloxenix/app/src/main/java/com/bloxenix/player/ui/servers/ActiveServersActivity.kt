@@ -130,7 +130,7 @@ fun ActiveServersScreen(
     var showCreateDialog by remember { mutableStateOf(false) }
     var makePrivate by remember { mutableStateOf(false) }
     var selectedPrivacyMode by remember { mutableStateOf("friends") }
-    var maxPlayers by remember { mutableFloatStateOf(20f) }
+    var maxPlayers by remember { mutableStateOf(20f) }
 
     Box(
         modifier = Modifier
