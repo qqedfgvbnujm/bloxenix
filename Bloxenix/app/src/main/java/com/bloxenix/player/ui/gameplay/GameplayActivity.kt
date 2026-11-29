@@ -395,14 +395,22 @@ class GameplayActivity : BaseActivity() {
         if (currentServerId.isEmpty()) return
 
         val uid = SessionManager.currentUserId() ?: return
-        multiplayerManager.joinServer(uid)
         multiplayerManager.onRemotePlayersChanged = { remotePlayers ->
             runOnUiThread { renderer.remotePlayers = remotePlayers }
+        }
+        multiplayerManager.onServerJoined = {
+            handler.post(positionSyncRunnable)
+        }
+        multiplayerManager.onServerJoinError = { message ->
+            runOnUiThread {
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+                finish()
+            }
         }
         multiplayerManager.onServerClosed = {
             runOnUiThread { showServerShutdownError() }
         }
-        handler.post(positionSyncRunnable)
+        multiplayerManager.joinServer(uid)
     }
 
     private fun showServerShutdownError() {
