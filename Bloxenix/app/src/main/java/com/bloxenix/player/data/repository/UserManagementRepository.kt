@@ -56,10 +56,7 @@ object UserManagementRepository {
             collection = Constants.COLLECTION_USERS,
             id = userId,
             dataMap = mapOf("isAppSupporter" to isSupporter),
-            onSuccess = {
-                com.bloxenix.player.data.session.SessionManager.clearCache()
-                onComplete()
-            },
+            onSuccess = { onComplete() },
             onError = { onComplete() }
         )
     }
@@ -84,10 +81,7 @@ object UserManagementRepository {
             collection = Constants.COLLECTION_USERS,
             id = userId,
             dataMap = updates,
-            onSuccess = {
-                com.bloxenix.player.data.session.SessionManager.clearCache()
-                onComplete()
-            },
+            onSuccess = { onComplete() },
             onError = { onComplete() }
         )
     }
