@@ -227,3 +227,5 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
 - [ ] Test mesh validation with empty arrays, mismatched normals, NaN/Infinity coordinates, out-of-range indices, non-triangle index counts, and the 65,536-vertex boundary; in Gameplay and Studio, simulate GL buffer allocation/upload failure and verify temporary buffers are deleted and later valid objects still render.
 
 - [ ] Verify cylinder, cone and Pyramid3/Pyramid4 triangle winding with back-face culling enabled; confirm side and cap/base faces remain visible from outside and normals point outward.
+
+- [ ] Verify object lighting with non-uniform scale (for example X=2, Y=0.5, Z=1) and rotations in Gameplay and Studio; face normals must remain perpendicular to transformed surfaces and lighting must match the unscaled reference.
