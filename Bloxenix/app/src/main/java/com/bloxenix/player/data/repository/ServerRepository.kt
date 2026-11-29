@@ -47,24 +47,29 @@ object ServerRepository {
         onSuccess: (String) -> Unit,
         onError: (String) -> Unit
     ) {
-        val server = Server(
+        val normalizedPrivacyMode = when (privacyMode.trim().lowercase().replace(' ', '_')) {
+            "friendsoffriends", "friends_of_friends" -> "friends_of_friends"
+            "onlyme", "only_me" -> "only_me"
+            else -> "friends"
+        }
+        com.bloxenix.player.data.supabase.SupabaseClient.createGameServer(
+            context = com.bloxenix.player.BloxenixApp.instance,
             gameId = gameId,
-            ownerId = ownerId,
             isPrivate = isPrivate,
-            privacyMode = privacyMode,
-            currentPlayers = 0,
-            maxPlayers = maxPlayers,
-            createdAt = System.currentTimeMillis(),
-            playerIds = emptyList()
+            privacyMode = normalizedPrivacyMode,
+            maxPlayers = maxPlayers.coerceIn(1, 100),
+            onSuccess = onSuccess,
+            onError = onError
         )
-        val map = FirebaseClient.gson.fromJson(FirebaseClient.gson.toJson(server), Map::class.java) as Map<String, Any?>
-        FirebaseClient.createRecord(Constants.COLLECTION_SERVERS, map, { json ->
-            onSuccess(json.get("id")?.asString ?: "")
-        }, { err -> onError(err) })
     }
 
     fun shutdownServer(serverId: String, onComplete: () -> Unit) {
-        FirebaseClient.deleteRecord(Constants.COLLECTION_SERVERS, serverId, { onComplete() }, { onComplete() })
+        com.bloxenix.player.data.supabase.SupabaseClient.shutdownGameServer(
+            context = com.bloxenix.player.BloxenixApp.instance,
+            serverId = serverId,
+            onSuccess = onComplete,
+            onError = { onComplete() }
+        )
     }
 
     fun hasFriendsOnServer(server: Server, friendIds: List<String>): Boolean {
