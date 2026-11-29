@@ -33,7 +33,6 @@ class MultiplayerManager(private val serverId: String) {
             onSuccess = {
                 reconnectInFlight = false
                 reconnectAttempt = 0
-                isFetchingPositions = false
                 handler.removeCallbacks(fetchPositionsRunnable)
                 handler.removeCallbacks(presenceCleanupRunnable)
                 handler.post(fetchPositionsRunnable)
