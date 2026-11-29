@@ -177,14 +177,24 @@ class EditorGLRenderer(val editorState: EditorState, val camera: Camera) : GLSur
 
             val handles = IntArray(3)
             GLES30.glGenBuffers(3, handles, 0)
-            GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, handles[0])
-            GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, mesh.positions.size * 4, vertexBuffer, GLES30.GL_STATIC_DRAW)
-            GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, handles[1])
-            GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, mesh.normals.size * 4, normalBuffer, GLES30.GL_STATIC_DRAW)
-            GLES30.glBindBuffer(GLES30.GL_ELEMENT_ARRAY_BUFFER, handles[2])
-            GLES30.glBufferData(GLES30.GL_ELEMENT_ARRAY_BUFFER, mesh.indices.size * 2, indexBuffer, GLES30.GL_STATIC_DRAW)
+            try {
+                check(handles.all { it != 0 }) { "OpenGL failed to allocate mesh buffers" }
+                GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, handles[0])
+                GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, mesh.positions.size * 4, vertexBuffer, GLES30.GL_STATIC_DRAW)
+                GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, handles[1])
+                GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, mesh.normals.size * 4, normalBuffer, GLES30.GL_STATIC_DRAW)
+                GLES30.glBindBuffer(GLES30.GL_ELEMENT_ARRAY_BUFFER, handles[2])
+                GLES30.glBufferData(GLES30.GL_ELEMENT_ARRAY_BUFFER, mesh.indices.size * 2, indexBuffer, GLES30.GL_STATIC_DRAW)
 
-            com.bloxenix.player.engine.MeshBuffers(handles[0], handles[1], handles[2], mesh.indices.size)
+                val glError = GLES30.glGetError()
+                check(glError == GLES30.GL_NO_ERROR) { "OpenGL mesh buffer upload failed: 0x${glError.toString(16)}" }
+                com.bloxenix.player.engine.MeshBuffers(handles[0], handles[1], handles[2], mesh.indices.size)
+            } catch (e: Exception) {
+                GLES30.glDeleteBuffers(handles.size, handles, 0)
+                GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, 0)
+                GLES30.glBindBuffer(GLES30.GL_ELEMENT_ARRAY_BUFFER, 0)
+                throw e
+            }
         }
     }
 }
