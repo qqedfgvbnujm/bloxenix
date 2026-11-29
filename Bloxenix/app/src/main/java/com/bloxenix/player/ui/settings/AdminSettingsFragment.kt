@@ -162,7 +162,9 @@ class AdminSettingsFragment : Fragment() {
 
 
     private fun loadActionLogs() {
-        val since = java.time.Instant.now().minus(java.time.Duration.ofHours(24)).toString()
+        val since = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", java.util.Locale.US).apply {
+            timeZone = java.util.TimeZone.getTimeZone("UTC")
+        }.format(java.util.Date(System.currentTimeMillis() - 24L * 60L * 60L * 1000L))
         SupabaseClient.getRecordsList(
             context = requireContext(),
             collectionId = "admin_action_logs",
