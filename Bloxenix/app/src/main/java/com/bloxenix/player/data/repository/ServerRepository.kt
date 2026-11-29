@@ -1,10 +1,13 @@
 package com.bloxenix.player.data.repository
 
-import com.bloxenix.player.data.firebase.FirebaseClient
+import com.bloxenix.player.BloxenixApp
 import com.bloxenix.player.data.model.Server
-import com.bloxenix.player.util.Constants
+import com.bloxenix.player.data.supabase.SupabaseClient
+import com.google.gson.Gson
 
 object ServerRepository {
+
+    private val gson = Gson()
 
     fun getServersForGame(
         gameId: String,
@@ -16,25 +19,33 @@ object ServerRepository {
         onSuccess: (List<Server>) -> Unit,
         onError: (String) -> Unit
     ) {
-        FirebaseClient.getRecordsList(
-            collection = Constants.COLLECTION_SERVERS,
+        if (gameId.isBlank() || !gameId.matches(Regex("[A-Za-z0-9_-]{1,128}"))) {
+            onError("Invalid game")
+            return
+        }
+
+        SupabaseClient.getRecordsList(
+            context = BloxenixApp.instance,
+            collectionId = "servers",
             filter = "gameId = '$gameId'",
             perPage = 500,
             onSuccess = { items ->
                 val now = System.currentTimeMillis()
-                var servers = items.mapNotNull { FirebaseClient.gson.fromJson(it, Server::class.java) }
-                servers = servers.filter { server ->
+                val servers = items.mapNotNull { item ->
+                    runCatching { gson.fromJson(item, Server::class.java) }.getOrNull()
+                }.filter { server ->
                     val age = now - server.createdAt
                     server.currentPlayers in minPlayers..maxPlayers && age in minAgeMs..maxAgeMs
-                }
-                servers = if (sortDescending) {
-                    servers.sortedByDescending { it.currentPlayers }
-                } else {
-                    servers.sortedBy { it.currentPlayers }
+                }.let { filtered ->
+                    if (sortDescending) {
+                        filtered.sortedByDescending { it.currentPlayers }
+                    } else {
+                        filtered.sortedBy { it.currentPlayers }
+                    }
                 }
                 onSuccess(servers)
             },
-            onError = { err -> onError(err) }
+            onError = onError
         )
     }
 
@@ -52,8 +63,8 @@ object ServerRepository {
             "onlyme", "only_me" -> "only_me"
             else -> "friends"
         }
-        com.bloxenix.player.data.supabase.SupabaseClient.createGameServer(
-            context = com.bloxenix.player.BloxenixApp.instance,
+        SupabaseClient.createGameServer(
+            context = BloxenixApp.instance,
             gameId = gameId,
             isPrivate = isPrivate,
             privacyMode = normalizedPrivacyMode,
@@ -64,8 +75,8 @@ object ServerRepository {
     }
 
     fun shutdownServer(serverId: String, onComplete: () -> Unit) {
-        com.bloxenix.player.data.supabase.SupabaseClient.shutdownGameServer(
-            context = com.bloxenix.player.BloxenixApp.instance,
+        SupabaseClient.shutdownGameServer(
+            context = BloxenixApp.instance,
             serverId = serverId,
             onSuccess = onComplete,
             onError = { onComplete() }
