@@ -229,3 +229,6 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
 - [ ] Verify cylinder, cone and Pyramid3/Pyramid4 triangle winding with back-face culling enabled; confirm side and cap/base faces remain visible from outside and normals point outward.
 
 - [ ] Verify object lighting with non-uniform scale (for example X=2, Y=0.5, Z=1) and rotations in Gameplay and Studio; face normals must remain perpendicular to transformed surfaces and lighting must match the unscaled reference.
+
+
+- [ ] Verify negative scale on each axis and on two axes preserves outward-facing geometry with back-face culling in Gameplay and Studio; verify zero, near-zero and non-finite scale values are skipped without NaN lighting or a GL-thread crash.
