@@ -208,16 +208,39 @@ class AdminSettingsFragment : Fragment() {
             .show()
     }
 
+    private fun showManagementError(message: String) {
+        activity?.runOnUiThread {
+            context?.let {
+                Toast.makeText(it, message, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
     private fun toggleFreeze(user: User) {
-        UserManagementRepository.toggleFreeze(user.id, !user.isFrozen) { loadUsers(""); loadActionLogs() }
+        UserManagementRepository.toggleFreeze(
+            user.id,
+            !user.isFrozen,
+            onComplete = { loadUsers(""); loadActionLogs() },
+            onError = { showManagementError("Could not change freeze status: $it") }
+        )
     }
 
     private fun toggleVerify(user: User) {
-        UserManagementRepository.toggleVerified(user.id, !user.verified) { loadUsers(""); loadActionLogs() }
+        UserManagementRepository.toggleVerified(
+            user.id,
+            !user.verified,
+            onComplete = { loadUsers(""); loadActionLogs() },
+            onError = { showManagementError("Could not change verification: $it") }
+        )
     }
 
     private fun toggleAppSupporter(user: User) {
-        UserManagementRepository.toggleAppSupporter(user.id, !user.isAppSupporter) { loadUsers(""); loadActionLogs() }
+        UserManagementRepository.toggleAppSupporter(
+            user.id,
+            !user.isAppSupporter,
+            onComplete = { loadUsers(""); loadActionLogs() },
+            onError = { showManagementError("Could not change supporter status: $it") }
+        )
     }
 
     private fun confirmDeleteUser(user: User) {
@@ -253,7 +276,12 @@ class AdminSettingsFragment : Fragment() {
     }
 
     private fun toggleModerator(user: User) {
-        UserManagementRepository.toggleModerator(user.id, !user.isModerator) { loadUsers(""); loadActionLogs() }
+        UserManagementRepository.toggleModerator(
+            user.id,
+            !user.isModerator,
+            onComplete = { loadUsers(""); loadActionLogs() },
+            onError = { showManagementError("Could not change moderator role: $it") }
+        )
     }
 
     private fun sendGlobalAnnouncement(text: String) {
