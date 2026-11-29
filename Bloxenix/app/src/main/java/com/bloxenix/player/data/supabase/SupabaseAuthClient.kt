@@ -382,6 +382,11 @@ object SupabaseAuthClient {
                 response.use {
                     val responseBody = it.body?.string().orEmpty()
                     if (!it.isSuccessful) {
+                        // A rejected refresh token cannot recover this session. Clear only for
+                        // definitive Auth rejection; transient network/server failures keep it.
+                        if (path.contains("grant_type=refresh_token") && it.code in 400..403) {
+                            clearSession(context)
+                        }
                         main.post { onError(parseError(responseBody, it.code)) }
                         return
                     }
