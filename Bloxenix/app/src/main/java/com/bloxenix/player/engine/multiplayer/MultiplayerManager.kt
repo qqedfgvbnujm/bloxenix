@@ -47,13 +47,7 @@ class MultiplayerManager(private val serverId: String) {
                     handler.removeCallbacks(fetchPositionsRunnable)
                     handler.removeCallbacks(presenceCleanupRunnable)
                     onServerClosed?.invoke()
-                } else if (
-                    message.contains("refresh", ignoreCase = true) ||
-                    message.contains("No active Supabase session", ignoreCase = true) ||
-                    message.contains("JWT expired", ignoreCase = true) ||
-                    message.contains("invalid_grant", ignoreCase = true) ||
-                    message.contains("Supabase Auth error (401)", ignoreCase = true)
-                ) {
+                } else if (isDefinitiveAuthenticationFailure(message)) {
                     isSyncing = false
                     handler.removeCallbacks(fetchPositionsRunnable)
                     handler.removeCallbacks(presenceCleanupRunnable)
@@ -63,6 +57,19 @@ class MultiplayerManager(private val serverId: String) {
                 }
             }
         )
+    }
+
+    private fun isDefinitiveAuthenticationFailure(message: String): Boolean {
+        val normalized = message.lowercase()
+        return normalized.contains("no active supabase session") ||
+            normalized.contains("jwt expired") ||
+            normalized.contains("invalid_grant") ||
+            normalized.contains("invalid refresh token") ||
+            normalized.contains("refresh token not found") ||
+            normalized.contains("refresh token expired") ||
+            normalized.contains("refresh token revoked") ||
+            normalized.contains("refresh token already used") ||
+            normalized.contains("supabase auth error (401)")
     }
 
     private fun scheduleReconnect() {
