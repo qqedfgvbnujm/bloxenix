@@ -13,11 +13,54 @@ class MultiplayerManager(private val serverId: String) {
     private val handler = Handler(Looper.getMainLooper())
     private var isSyncing = false
     private var isFetchingPositions = false
+    private var reconnectAttempt = 0
+    private var reconnectInFlight = false
+    private var hasJoinedOnce = false
 
     var onRemotePlayersChanged: ((List<RemotePlayer>) -> Unit)? = null
     var onServerJoined: (() -> Unit)? = null
     var onServerJoinError: ((String) -> Unit)? = null
     var onServerClosed: (() -> Unit)? = null
+    var onConnectionRestored: (() -> Unit)? = null
+
+    private val reconnectRunnable = Runnable {
+        if (!isSyncing || serverId.isEmpty() || ownUserId.isEmpty() || reconnectInFlight) return@Runnable
+        reconnectInFlight = true
+        com.bloxenix.player.data.supabase.SupabaseClient.joinGameServer(
+            context = com.bloxenix.player.BloxenixApp.instance,
+            serverId = serverId,
+            onSuccess = {
+                reconnectInFlight = false
+                reconnectAttempt = 0
+                isFetchingPositions = false
+                handler.removeCallbacks(fetchPositionsRunnable)
+                handler.removeCallbacks(presenceCleanupRunnable)
+                handler.post(fetchPositionsRunnable)
+                handler.postDelayed(presenceCleanupRunnable, 5000L)
+                onConnectionRestored?.invoke()
+            },
+            onError = { message ->
+                reconnectInFlight = false
+                if (message.contains("Server not found", ignoreCase = true)) {
+                    isSyncing = false
+                    handler.removeCallbacks(fetchPositionsRunnable)
+                    handler.removeCallbacks(presenceCleanupRunnable)
+                    onServerClosed?.invoke()
+                } else {
+                    scheduleReconnect()
+                }
+            }
+        )
+    }
+
+    private fun scheduleReconnect() {
+        if (!isSyncing || serverId.isEmpty() || ownUserId.isEmpty() || reconnectInFlight) return
+        handler.removeCallbacks(reconnectRunnable)
+        val delays = longArrayOf(2000L, 4000L, 8000L, 16000L, 30000L)
+        val delay = delays[reconnectAttempt.coerceAtMost(delays.lastIndex)]
+        reconnectAttempt = (reconnectAttempt + 1).coerceAtMost(delays.lastIndex)
+        handler.postDelayed(reconnectRunnable, delay)
+    }
 
     private val fetchPositionsRunnable = object : Runnable {
         override fun run() {
@@ -63,7 +106,12 @@ class MultiplayerManager(private val serverId: String) {
                     blockedUserIds = user?.blockedUserIds ?: emptyList()
                 }
                 isSyncing = true
+                hasJoinedOnce = true
+                reconnectAttempt = 0
+                reconnectInFlight = false
+                handler.removeCallbacks(reconnectRunnable)
                 handler.removeCallbacks(fetchPositionsRunnable)
+                handler.removeCallbacks(presenceCleanupRunnable)
                 handler.post(fetchPositionsRunnable)
                 handler.postDelayed(presenceCleanupRunnable, 5000L)
                 onServerJoined?.invoke()
@@ -125,6 +173,7 @@ class MultiplayerManager(private val serverId: String) {
             },
             onError = {
                 isFetchingPositions = false
+                scheduleReconnect()
             },
             filter = "server_id = '$serverId'",
             perPage = 50
@@ -165,7 +214,8 @@ class MultiplayerManager(private val serverId: String) {
             x = position.x,
             y = position.y,
             z = position.z,
-            yaw = yaw
+            yaw = yaw,
+            onError = { scheduleReconnect() }
         )
     }
 
@@ -173,6 +223,8 @@ class MultiplayerManager(private val serverId: String) {
         if (!isSyncing || serverId.isEmpty() || ownUserId.isEmpty()) return
         isSyncing = false
         isFetchingPositions = false
+        reconnectInFlight = false
+        handler.removeCallbacks(reconnectRunnable)
         handler.removeCallbacks(fetchPositionsRunnable)
         handler.removeCallbacks(presenceCleanupRunnable)
 
