@@ -339,7 +339,6 @@ object ThemeManager {
             "#8E24AA" -> R.mipmap.ic_launcher_purple
             "#FFFFFF" -> R.mipmap.ic_launcher_white
             "#9E9E9E" -> R.mipmap.ic_launcher_gray
-            "#121212" -> R.mipmap.ic_launcher_dark
             else -> R.mipmap.ic_launcher_red
         }
     }

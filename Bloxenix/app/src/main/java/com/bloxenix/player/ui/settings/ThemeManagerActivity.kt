@@ -1,6 +1,8 @@
 package com.bloxenix.player.ui.settings
 
 import android.os.Bundle
+import android.graphics.Color as AndroidColor
+import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -50,8 +52,17 @@ class ThemeManagerActivity : BaseActivity() {
                 onApply = {
                     try {
                         if (primaryColorState.value.isNotEmpty()) {
-                            ThemeManager.cacheAccentColor(this, primaryColorState.value)
-                            IconManager.updateIcon(this, primaryColorState.value)
+                            val parsedPrimary = ThemeManager.parseCustomColorString(primaryColorState.value).hex
+                            val parsedColor = AndroidColor.parseColor(parsedPrimary)
+                            val brightness = AndroidColor.red(parsedColor) * 0.299 +
+                                AndroidColor.green(parsedColor) * 0.587 +
+                                AndroidColor.blue(parsedColor) * 0.114
+                            if (brightness < 45.0) {
+                                Toast.makeText(this, "This color is too dark for the dark theme", Toast.LENGTH_LONG).show()
+                                return@ThemeManagerScreen
+                            }
+                            ThemeManager.cacheAccentColor(this, parsedPrimary)
+                            IconManager.updateIcon(this, parsedPrimary)
                         }
                         if (gradientColorState.value.isNotEmpty()) {
                             ThemeManager.saveGradientColor2(this, gradientColorState.value)
