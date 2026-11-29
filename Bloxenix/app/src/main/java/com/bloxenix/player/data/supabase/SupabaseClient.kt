@@ -360,6 +360,37 @@ object SupabaseClient {
         })
     }
 
+    fun reverseAdminAction(
+        context: Context,
+        actionId: String,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
+    ) {
+        val endpoint = getEndpoint(context)
+        val apiKey = getApiKey(context)
+        val body = gson.toJson(mapOf("action_id" to actionId))
+            .toRequestBody("application/json".toMediaType())
+        val request = Request.Builder()
+            .url("$endpoint/rest/v1/rpc/bloxenix_reverse_admin_action")
+            .addHeader("apikey", apiKey)
+            .addHeader("Authorization", "Bearer ${SupabaseAuthClient.getSession()?.accessToken ?: apiKey}")
+            .addHeader("Content-Type", "application/json")
+            .post(body)
+            .build()
+
+        client.newCall(request).enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                handler.post { onError(e.localizedMessage ?: "Network error") }
+            }
+
+            override fun onResponse(call: Call, response: Response) {
+                val responseBody = response.body?.string().orEmpty()
+                if (response.isSuccessful) handler.post(onSuccess)
+                else handler.post { onError("Supabase Error ${response.code}: $responseBody") }
+            }
+        })
+    }
+
     fun deleteRecord(
         context: Context,
         collectionId: String,
