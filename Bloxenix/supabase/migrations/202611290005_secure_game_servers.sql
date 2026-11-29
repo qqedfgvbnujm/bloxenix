@@ -20,32 +20,50 @@ alter table public.servers enable row level security;
 revoke all on public.servers from anon, authenticated;
 grant select on public.servers to authenticated;
 
+create or replace function public.bloxenix_can_access_private_server(
+    server_owner_id uuid,
+    server_privacy_mode text,
+    server_player_ids text[]
+)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $
+declare
+    caller_id uuid := auth.uid();
+    caller_friends text[];
+    owner_friends text[];
+begin
+    if caller_id is null then return false; end if;
+    if caller_id = server_owner_id then return true; end if;
+    if caller_id::text = any(coalesce(server_player_ids, '{}')) then return true; end if;
+    if server_privacy_mode = 'only_me' then return false; end if;
+
+    select coalesce("friendIds", '{}') into caller_friends
+    from public.users where id = caller_id;
+    select coalesce("friendIds", '{}') into owner_friends
+    from public.users where id = server_owner_id;
+
+    if server_privacy_mode = 'friends' then
+        return caller_id::text = any(owner_friends);
+    elsif server_privacy_mode = 'friends_of_friends' then
+        return coalesce(caller_friends, '{}') && coalesce(owner_friends, '{}');
+    end if;
+    return false;
+end;
+$;
+
+revoke all on function public.bloxenix_can_access_private_server(uuid, text, text[]) from public;
+grant execute on function public.bloxenix_can_access_private_server(uuid, text, text[]) to authenticated;
+
 drop policy if exists "Players can view accessible servers" on public.servers;
 create policy "Players can view accessible servers"
 on public.servers for select to authenticated
 using (
     not "isPrivate"
-    or "ownerId" = auth.uid()
-    or auth.uid()::text = any("playerIds")
-    or (
-        "privacyMode" = 'friends'
-        and exists (
-            select 1 from public.users owner_profile
-            where owner_profile.id = "ownerId"
-              and auth.uid()::text = any(owner_profile."friendIds")
-        )
-    )
-    or (
-        "privacyMode" = 'friends_of_friends'
-        and exists (
-            select 1
-            from public.users owner_profile
-            join public.users caller_profile
-              on owner_profile."friendIds" && caller_profile."friendIds"
-            where owner_profile.id = "ownerId"
-              and caller_profile.id = auth.uid()
-        )
-    )
+    or public.bloxenix_can_access_private_server("ownerId", "privacyMode", "playerIds")
 );
 
 create or replace function public.bloxenix_create_server(
