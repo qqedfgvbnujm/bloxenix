@@ -182,3 +182,6 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
 - [ ] Verify manual theme switching cannot leave a light accent on a light background or a dark accent on a dark background; the app must choose the compatible theme and matching launcher icon.
 - [ ] Verify the standard red/blue/green/yellow accents do not trigger automatic theme changes; only near-white and near-black accents should trigger the contrast correction.
 - [ ] Verify Gray and Black are available in the main-color selector and the Black accent switches to Light theme with a black X on a white launcher background.
+
+- [ ] Verify manual theme toggle preserves Red/Orange/Yellow/Green/Cyan/Blue/Purple/Gray foreground colors and changes only the launcher background.
+- [ ] Verify manual toggle from Light + Black changes the accent/icon foreground to White when switching to Dark; verify Dark + White changes to Black when switching to Light.

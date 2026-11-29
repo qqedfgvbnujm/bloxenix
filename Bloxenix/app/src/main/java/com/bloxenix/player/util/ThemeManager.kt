@@ -251,30 +251,33 @@ object ThemeManager {
     private fun isNearBlackAccent(color: Int): Boolean =
         Color.red(color) <= 35 && Color.green(color) <= 35 && Color.blue(color) <= 35
 
-    private fun resolveCompatibleTheme(context: Context, requestedLight: Boolean): Boolean {
+    private fun adjustAccentForTheme(context: Context, lightTheme: Boolean) {
         val accent = getCachedAccentColor(context)
-        return when {
-            requestedLight && isNearWhiteAccent(accent) -> false
-            !requestedLight && isNearBlackAccent(accent) -> true
-            else -> requestedLight
-        }
+        val replacement = when {
+            lightTheme && isNearWhiteAccent(accent) -> "#121212"
+            !lightTheme && isNearBlackAccent(accent) -> "#FFFFFF"
+            else -> null
+        } ?: return
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+            .putString(KEY_ACCENT_COLOR, replacement)
+            .putString(KEY_PRIMARY_ACTION_COLOR, replacement)
+            .putBoolean(KEY_HAS_SAVED_ACCENT, true)
+            .apply()
     }
 
     fun applySavedTheme(context: Context) {
-        val requested = isLightTheme(context)
-        val resolved = resolveCompatibleTheme(context, requested)
-        if (resolved != requested) {
-            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_LIGHT_THEME, resolved).apply()
-        }
-        AppCompatDelegate.setDefaultNightMode(if (resolved) AppCompatDelegate.MODE_NIGHT_NO else AppCompatDelegate.MODE_NIGHT_YES)
+        val lightTheme = isLightTheme(context)
+        adjustAccentForTheme(context, lightTheme)
+        AppCompatDelegate.setDefaultNightMode(if (lightTheme) AppCompatDelegate.MODE_NIGHT_NO else AppCompatDelegate.MODE_NIGHT_YES)
         IconManager.updateIcon(context, String.format("#%06X", 0xFFFFFF and getCachedAccentColor(context)))
     }
 
     fun setLightTheme(context: Context, enabled: Boolean) {
         try {
-            val resolved = resolveCompatibleTheme(context, enabled)
-            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_LIGHT_THEME, resolved).apply()
-            applySavedTheme(context)
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_LIGHT_THEME, enabled).apply()
+            adjustAccentForTheme(context, enabled)
+            AppCompatDelegate.setDefaultNightMode(if (enabled) AppCompatDelegate.MODE_NIGHT_NO else AppCompatDelegate.MODE_NIGHT_YES)
+            IconManager.updateIcon(context, String.format("#%06X", 0xFFFFFF and getCachedAccentColor(context)))
         } catch (t: Throwable) { Log.e("ThemeManager", "Unable to change app theme", t) }
     }
 
@@ -373,9 +376,11 @@ object ThemeManager {
                 .putString(KEY_PRIMARY_ACTION_COLOR, result.hex)
                 .putBoolean(KEY_HAS_SAVED_ACCENT, true)
                 .apply()
-            val currentTheme = isLightTheme(context)
-            val compatibleTheme = resolveCompatibleTheme(context, currentTheme)
-            if (compatibleTheme != currentTheme) setLightTheme(context, compatibleTheme)
+            val currentLightTheme = isLightTheme(context)
+            val selectedAccent = Color.parseColor(result.hex)
+            val conflictsWithTheme = (currentLightTheme && isNearWhiteAccent(selectedAccent)) ||
+                (!currentLightTheme && isNearBlackAccent(selectedAccent))
+            if (conflictsWithTheme) setLightTheme(context, !currentLightTheme)
             else IconManager.updateIcon(context, result.hex)
         } catch (_: Throwable) {}
     }
