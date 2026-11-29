@@ -79,6 +79,52 @@ object SupabaseClient {
         return getEndpoint(context).isNotBlank() && getApiKey(context).isNotBlank() && !getApiKey(context).startsWith("sb_secret_")
     }
 
+    fun getPublicProfilesByIds(
+        context: Context,
+        userIds: List<String>,
+        onSuccess: (Map<String, JsonObject>) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        val safeIds = userIds.distinct().filter { it.matches(Regex("[0-9a-fA-F-]{36}")) }
+        if (safeIds.isEmpty()) {
+            handler.post { onSuccess(emptyMap()) }
+            return
+        }
+
+        val encodedIds = safeIds.joinToString(",")
+        val url = "${getEndpoint(context)}/rest/v1/public_profiles?select=id,nickname,username,avatarUrl,avatarColorHex&id=in.($encodedIds)"
+        val request = Request.Builder()
+            .url(url)
+            .addHeader("apikey", getApiKey(context))
+            .addHeader("Accept", "application/json")
+            .get()
+            .build()
+
+        client.newCall(request).enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                handler.post { onError(e.localizedMessage ?: "Network error") }
+            }
+
+            override fun onResponse(call: Call, response: Response) {
+                val body = response.body?.string().orEmpty()
+                if (!response.isSuccessful) {
+                    handler.post { onError("Supabase Error ${response.code}: $body") }
+                    return
+                }
+                try {
+                    val profiles = gson.fromJson(body, com.google.gson.JsonArray::class.java)
+                        .mapNotNull { if (it.isJsonObject) it.asJsonObject else null }
+                        .mapNotNull { profile ->
+                            profile.get("id")?.asString?.let { it to profile }
+                        }.toMap()
+                    handler.post { onSuccess(profiles) }
+                } catch (e: Exception) {
+                    handler.post { onError(e.localizedMessage ?: "Profile parse error") }
+                }
+            }
+        })
+    }
+
     fun getRecord(
         context: Context,
         collectionId: String,
