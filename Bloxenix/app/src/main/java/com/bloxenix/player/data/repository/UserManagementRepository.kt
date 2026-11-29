@@ -103,9 +103,11 @@ object UserManagementRepository {
             "createdAt" to System.currentTimeMillis(),
             "bannedUntil" to banEndAt
         )
-        FirebaseClient.createRecord(
-            "bans",
-            ban,
+        com.bloxenix.player.data.supabase.SupabaseClient.createRecord(
+            context = com.bloxenix.player.BloxenixApp.instance,
+            collectionId = "bans",
+            documentId = "",
+            dataMap = ban,
             onSuccess = {
                 if (durationLabel == "Account deletion") deleteUser(userId, onComplete)
                 else onComplete()
