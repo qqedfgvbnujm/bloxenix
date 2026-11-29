@@ -27,6 +27,7 @@ import com.bloxenix.player.util.Constants
 class AdminSettingsFragment : Fragment() {
 
     private lateinit var adapter: UserManagementAdapter
+    private lateinit var actionLogAdapter: com.bloxenix.player.ui.admin.AdminActionLogAdapter
     private var searchByUsername = true
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -145,6 +146,50 @@ class AdminSettingsFragment : Fragment() {
             },
             onError = { }
         )
+    }
+
+
+    private fun loadActionLogs() {
+        val since = java.time.Instant.now().minus(java.time.Duration.ofHours(24)).toString()
+        SupabaseClient.getRecordsList(
+            context = requireContext(),
+            collectionId = "admin_action_logs",
+            onSuccess = { actions -> actionLogAdapter.submitList(actions) },
+            onError = { error ->
+                activity?.runOnUiThread {
+                    Toast.makeText(requireContext(), "Action log unavailable: $error", Toast.LENGTH_LONG).show()
+                }
+            },
+            filter = "created_at >= $since",
+            sort = "-created_at",
+            perPage = 100
+        )
+    }
+
+    private fun confirmReverseAction(actionId: String) {
+        android.app.AlertDialog.Builder(requireContext())
+            .setTitle("Reverse action?")
+            .setMessage("This will restore the previous value for the affected account. The reversal will also be recorded.")
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Reverse") { _, _ ->
+                SupabaseClient.reverseAdminAction(
+                    context = requireContext(),
+                    actionId = actionId,
+                    onSuccess = {
+                        activity?.runOnUiThread {
+                            Toast.makeText(requireContext(), "Action reversed", Toast.LENGTH_SHORT).show()
+                            loadActionLogs()
+                            loadUsers("")
+                        }
+                    },
+                    onError = { error ->
+                        activity?.runOnUiThread {
+                            Toast.makeText(requireContext(), "Could not reverse action: $error", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                )
+            }
+            .show()
     }
 
     private fun toggleFreeze(user: User) {
