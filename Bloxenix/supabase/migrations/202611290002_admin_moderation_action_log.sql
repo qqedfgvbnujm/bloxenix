@@ -113,7 +113,9 @@ with (security_barrier = true)
 as
 select
     id, username, nickname, "avatarUrl", verified, "isAdmin", "isModerator",
-    "isAppSupporter", "isSubscribed", "isFrozen", bloxys, "isBloxysUnlimited"
+    "isAppSupporter", "isSubscribed", "isFrozen",
+    case when public.bloxenix_is_admin() then bloxys else 0 end as bloxys,
+    case when public.bloxenix_is_admin() then "isBloxysUnlimited" else false end as "isBloxysUnlimited"
 from public.users
 where public.bloxenix_can_manage_users()
   and id <> auth.uid();
