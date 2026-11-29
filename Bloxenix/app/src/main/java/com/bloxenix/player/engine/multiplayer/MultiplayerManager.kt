@@ -85,12 +85,13 @@ class MultiplayerManager(private val serverId: String) {
         val delay = delays[reconnectAttempt.coerceAtMost(delays.lastIndex)]
         reconnectAttempt = (reconnectAttempt + 1).coerceAtMost(delays.lastIndex)
         reconnectScheduled = true
+        handler.removeCallbacks(fetchPositionsRunnable)
         handler.postDelayed(reconnectRunnable, delay)
     }
 
     private val fetchPositionsRunnable = object : Runnable {
         override fun run() {
-            if (!isSyncing || serverId.isEmpty()) return
+            if (!isSyncing || serverId.isEmpty() || reconnectScheduled || reconnectInFlight) return
             fetchRemotePlayerPositions()
             handler.postDelayed(this, 300L)
         }
@@ -269,7 +270,8 @@ class MultiplayerManager(private val serverId: String) {
     }
 
     fun updateOwnPosition(position: Vec3, yaw: Float) {
-        if (!isSyncing || serverId.isEmpty() || ownUserId.isEmpty()) return
+        if (!isSyncing || serverId.isEmpty() || ownUserId.isEmpty() ||
+            reconnectScheduled || reconnectInFlight) return
         val requestGeneration = sessionGeneration
         com.bloxenix.player.data.supabase.SupabaseClient.updateGameServerPosition(
             context = com.bloxenix.player.BloxenixApp.instance,
