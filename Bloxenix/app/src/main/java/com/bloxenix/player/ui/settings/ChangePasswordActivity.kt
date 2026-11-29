@@ -15,10 +15,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bloxenix.player.R
-import com.bloxenix.player.data.firebase.FirebaseClient
 import com.bloxenix.player.data.session.SessionManager
+import com.bloxenix.player.data.supabase.SupabaseAuthClient
 import com.bloxenix.player.ui.base.BaseActivity
-import com.bloxenix.player.util.Constants
 
 class ChangePasswordActivity : BaseActivity() {
 
@@ -54,23 +53,36 @@ class ChangePasswordActivity : BaseActivity() {
 
     private fun verifyCurrentPassword() {
         val currentPassword = field1State.value
-        val uid = SessionManager.currentUserId(this) ?: return
-
-        FirebaseClient.getRecord(Constants.COLLECTION_USERS, uid, { doc ->
-            val storedPassword = doc.get("password")?.asString ?: ""
-            if (storedPassword == currentPassword || storedPassword.isEmpty()) {
-                stepTwoState.value = true
-                titleState.value = "Enter new password"
-                field1State.value = ""
-                field2State.value = ""
-                errorState.value = ""
-            } else {
-                errorState.value = "Incorrect password"
+        if (currentPassword.isBlank()) {
+            errorState.value = "Enter your current password"
+            return
+        }
+        SessionManager.getCurrentUserProfile(this, forceRefresh = true) { user ->
+            val email = user?.email.orEmpty()
+            if (email.isBlank()) {
+                errorState.value = "A verified email account is required to change the password"
+                return@getCurrentUserProfile
             }
-        }, {
-            errorState.value = "Failed to verify password"
-        })
+            SupabaseAuthClient.signIn(
+                context = this,
+                email = email,
+                password = currentPassword,
+                onSuccess = {
+                    verifiedCurrentPassword = currentPassword
+                    stepTwoState.value = true
+                    titleState.value = "Enter new password"
+                    field1State.value = ""
+                    field2State.value = ""
+                    errorState.value = ""
+                },
+                onError = { errorState.value = "Current password is incorrect: $it" }
+            )
+        }
     }
+
+    private var verifiedCurrentPassword: String = ""
+
+    private fun currentPasswordState(): String = verifiedCurrentPassword
 
     private fun submitNewPassword() {
         val newPassword = field1State.value
@@ -85,13 +97,25 @@ class ChangePasswordActivity : BaseActivity() {
             return
         }
 
-        val uid = SessionManager.currentUserId(this) ?: return
-        FirebaseClient.updateRecord(Constants.COLLECTION_USERS, uid, mapOf("password" to newPassword), {
-            SessionManager.clearCache(this)
-            finish()
-        }, { err ->
-            errorState.value = err
-        })
+        val currentPassword = currentPasswordState()
+        SessionManager.getCurrentUserProfile(this, forceRefresh = true) { user ->
+            val email = user?.email.orEmpty()
+            if (email.isBlank()) {
+                errorState.value = "Account email is unavailable"
+                return@getCurrentUserProfile
+            }
+            SupabaseAuthClient.changePassword(
+                context = this,
+                email = email,
+                currentPassword = currentPassword,
+                newPassword = newPassword,
+                onSuccess = {
+                    SessionManager.clearCache(this)
+                    finish()
+                },
+                onError = { errorState.value = it }
+            )
+        }
     }
 }
 
