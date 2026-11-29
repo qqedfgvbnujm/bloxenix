@@ -37,6 +37,15 @@ class InfoActivity : BaseActivity() {
                 InfoScreen(
                     versionName = BuildConfig.VERSION_NAME,
                     onClose = { finish() },
+                    onViewWhatsNew = {
+                        AppCustomDialog(
+                            context = this,
+                            title = "What's new in ${BuildConfig.VERSION_NAME}?",
+                            message = "Bloxenix release!",
+                            positiveText = "OK",
+                            onPositive = {}
+                        ).show()
+                    },
                     onViewRules = { AppRulesHelper.showRulesDialog(this) },
                     onViewTelegram = { TelegramChannelHelper.showDialog(this) },
                     onViewAuthors = {
@@ -75,6 +84,7 @@ class InfoActivity : BaseActivity() {
 fun InfoScreen(
     versionName: String,
     onClose: () -> Unit,
+    onViewWhatsNew: () -> Unit,
     onViewRules: () -> Unit,
     onViewTelegram: () -> Unit,
     onViewAuthors: () -> Unit,
@@ -153,6 +163,19 @@ fun InfoScreen(
                     fontSize = 14.sp,
                     color = colorResource(R.color.text_secondary)
                 )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                Button(
+                    onClick = onViewWhatsNew,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = colorResource(R.color.surface_elevated),
+                        contentColor = colorResource(R.color.text_primary)
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("What's new in $versionName?")
+                }
 
                 HorizontalDivider(
                     modifier = Modifier.padding(vertical = 20.dp),
