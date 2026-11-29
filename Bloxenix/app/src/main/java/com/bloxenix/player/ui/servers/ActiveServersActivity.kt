@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.sp
 import com.bloxenix.player.R
 import com.bloxenix.player.data.model.Server
 import com.bloxenix.player.data.repository.ServerRepository
+import com.bloxenix.player.data.supabase.SupabaseAuthClient
 import com.bloxenix.player.ui.base.BaseActivity
 import com.bloxenix.player.ui.gameloading.GameLoadingActivity
 import com.bloxenix.player.util.Constants
@@ -29,6 +30,7 @@ class ActiveServersActivity : BaseActivity() {
 
     private var serversState = mutableStateOf<List<Server>>(emptyList())
     private lateinit var gameId: String
+    private var isCreatingServerState = mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,6 +43,8 @@ class ActiveServersActivity : BaseActivity() {
         setContent {
             ActiveServersScreen(
                 servers = serversState.value,
+                isCreatingServer = isCreatingServerState.value,
+                onCreateServer = { isPrivate, privacyMode, maxPlayers -> createServer(isPrivate, privacyMode, maxPlayers) },
                 onClose = { finish() },
                 onServerClick = { server -> joinServer(server) },
                 onApplyFilters = { minPlayers, maxPlayers, minAgeMs, maxAgeMs, sortDescending ->
@@ -73,6 +77,36 @@ class ActiveServersActivity : BaseActivity() {
         )
     }
 
+    private fun createServer(isPrivate: Boolean, privacyMode: String, maxPlayers: Int) {
+        if (isCreatingServerState.value) return
+        val ownerId = SupabaseAuthClient.getSession()?.userId
+        if (ownerId.isNullOrBlank()) {
+            Toast.makeText(this, "Please log in to create a server", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        isCreatingServerState.value = true
+        ServerRepository.createServer(
+            gameId = gameId,
+            ownerId = ownerId,
+            isPrivate = isPrivate,
+            privacyMode = privacyMode,
+            maxPlayers = maxPlayers,
+            onSuccess = { serverId ->
+                isCreatingServerState.value = false
+                val intent = Intent(this, GameLoadingActivity::class.java)
+                intent.putExtra(Constants.EXTRA_GAME_ID, gameId)
+                intent.putExtra(Constants.EXTRA_SERVER_ID, serverId)
+                startActivity(intent)
+                finish()
+            },
+            onError = { message ->
+                isCreatingServerState.value = false
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+            }
+        )
+    }
+
     private fun joinServer(server: Server) {
         val intent = Intent(this, GameLoadingActivity::class.java)
         intent.putExtra(Constants.EXTRA_GAME_ID, gameId)
@@ -84,6 +118,8 @@ class ActiveServersActivity : BaseActivity() {
 @Composable
 fun ActiveServersScreen(
     servers: List<Server>,
+    isCreatingServer: Boolean,
+    onCreateServer: (Boolean, String, Int) -> Unit,
     onClose: () -> Unit,
     onServerClick: (Server) -> Unit,
     onApplyFilters: (Int, Int, Long, Long, Boolean) -> Unit
@@ -91,6 +127,10 @@ fun ActiveServersScreen(
     var playerRange by remember { mutableStateOf(0f..100f) }
     var ageRangeHours by remember { mutableStateOf(0f..168f) }
     var sortDescending by remember { mutableStateOf(true) }
+    var showCreateDialog by remember { mutableStateOf(false) }
+    var makePrivate by remember { mutableStateOf(false) }
+    var selectedPrivacyMode by remember { mutableStateOf("friends") }
+    var maxPlayers by remember { mutableFloatStateOf(20f) }
 
     Box(
         modifier = Modifier
@@ -119,6 +159,67 @@ fun ActiveServersScreen(
                         tint = colorResource(R.color.text_primary)
                     )
                 }
+            }
+
+            Button(
+                onClick = { showCreateDialog = true },
+                enabled = !isCreatingServer,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+            ) {
+                Text(if (isCreatingServer) "Creating server..." else "Create server")
+            }
+
+            if (showCreateDialog) {
+                AlertDialog(
+                    onDismissRequest = { if (!isCreatingServer) showCreateDialog = false },
+                    title = { Text("Create server") },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = makePrivate, onCheckedChange = { makePrivate = it })
+                                Text("Private server")
+                            }
+                            if (makePrivate) {
+                                Text("Who can join?", fontWeight = FontWeight.SemiBold)
+                                listOf(
+                                    "friends" to "Friends",
+                                    "friends_of_friends" to "Friends of friends",
+                                    "only_me" to "Only me"
+                                ).forEach { (value, label) ->
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        RadioButton(
+                                            selected = selectedPrivacyMode == value,
+                                            onClick = { selectedPrivacyMode = value }
+                                        )
+                                        Text(label)
+                                    }
+                                }
+                            }
+                            Text("Maximum players: ${maxPlayers.toInt()}")
+                            Slider(
+                                value = maxPlayers,
+                                onValueChange = { maxPlayers = it },
+                                valueRange = 1f..100f,
+                                steps = 98
+                            )
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(
+                            enabled = !isCreatingServer,
+                            onClick = {
+                                showCreateDialog = false
+                                onCreateServer(makePrivate, selectedPrivacyMode, maxPlayers.toInt().coerceIn(1, 100))
+                            }
+                        ) { Text("Create") }
+                    },
+                    dismissButton = {
+                        TextButton(
+                            enabled = !isCreatingServer,
+                            onClick = { showCreateDialog = false }
+                        ) { Text("Cancel") }
+                    }
+                )
             }
 
             Column(

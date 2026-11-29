@@ -187,3 +187,7 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
 - [ ] Verify manual toggle from Light + Black changes the accent/icon foreground to White when switching to Dark; verify Dark + White changes to Black when switching to Light.
 
 - [ ] Verify toggling Light theme from Theme Customization immediately updates the app appearance and launcher icon without resetting the selected main color.
+
+- [ ] In Active servers, create a public server and verify the creator enters gameplay as the first player.
+- [ ] Create private servers for Friends, Friends of friends and Only me; verify access restrictions using separate test accounts.
+- [ ] Verify the server creation dialog enforces a 1–100 player limit, blocks duplicate taps while the RPC is pending, and displays RPC/network errors without navigating away.
