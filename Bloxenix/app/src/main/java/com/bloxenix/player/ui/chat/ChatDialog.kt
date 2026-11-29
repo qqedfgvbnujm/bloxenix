@@ -105,9 +105,9 @@ class ChatDialog : DialogFragment() {
     private fun listenPrivateChat(otherUserId: String) {
         val chatKey = privateChatKey(ownUserId, otherUserId)
         FirebaseClient.getRecordsList(
-            collection = "messages",
+            collection = "direct_messages",
             filter = "chatKey = '$chatKey'",
-            sort = "createdAt",
+            sort = "timestamp",
             onSuccess = { items ->
                 val list = items.mapNotNull { FirebaseClient.gson.fromJson(it, ChatMessage::class.java) }
                 tabs[otherUserId] = list.toMutableList()
@@ -137,10 +137,27 @@ class ChatDialog : DialogFragment() {
                 "chatKey" to if (isPriv) privateChatKey(ownUserId, activeTabUserId!!) else ""
             )
 
-            FirebaseClient.createRecord("messages", messageMap, {
-                etMessage.setText("")
-                if (isPriv) listenPrivateChat(activeTabUserId!!) else listenServerChat()
-            }, {})
+            if (isPriv) {
+                com.bloxenix.player.data.supabase.SupabaseClient.sendDirectMessage(
+                    requireContext(),
+                    activeTabUserId!!,
+                    text,
+                    onSuccess = {
+                        etMessage.setText("")
+                        listenPrivateChat(activeTabUserId!!)
+                    },
+                    onError = { error ->
+                        android.widget.Toast.makeText(requireContext(), error, android.widget.Toast.LENGTH_LONG).show()
+                    }
+                )
+            } else {
+                FirebaseClient.createRecord("messages", messageMap, {
+                    etMessage.setText("")
+                    listenServerChat()
+                }, { error ->
+                    android.widget.Toast.makeText(requireContext(), error, android.widget.Toast.LENGTH_LONG).show()
+                })
+            }
         }
     }
 
