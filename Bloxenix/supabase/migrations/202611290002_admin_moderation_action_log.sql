@@ -282,6 +282,7 @@ set search_path = public, pg_temp
 as $$
 declare
     action_record public.admin_action_logs%rowtype;
+    target_record public.users%rowtype;
     field_name text;
     previous_value jsonb;
 begin
@@ -306,6 +307,17 @@ begin
 
     field_name := action_record.action_type;
     previous_value := action_record.old_values -> field_name;
+
+    select * into target_record
+      from public.users
+      where id = action_record.target_id
+      for update;
+    if not found then
+        raise exception 'Target account no longer exists';
+    end if;
+    if (to_jsonb(target_record) -> field_name) is distinct from (action_record.new_values -> field_name) then
+        raise exception 'Target value changed after this action; reversal is unsafe';
+    end if;
 
     if field_name <> 'isFrozen' and not public.bloxenix_is_admin() then
         raise exception 'Only an admin can reverse this action';
