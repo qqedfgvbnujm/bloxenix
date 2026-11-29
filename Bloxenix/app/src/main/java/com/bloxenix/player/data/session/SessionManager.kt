@@ -3,6 +3,7 @@ package com.bloxenix.player.data.session
 import android.content.Context
 import com.bloxenix.player.data.firebase.FirebaseClient
 import com.bloxenix.player.data.model.User
+import com.bloxenix.player.data.supabase.SupabaseAuthClient
 import com.bloxenix.player.util.Constants
 import com.bloxenix.player.util.UsernameUtils
 import com.google.gson.JsonObject
@@ -32,8 +33,14 @@ object SessionManager {
     fun currentUserId(): String? = cachedUser?.id ?: currentUserId(com.bloxenix.player.BloxenixApp.instance)
 
     fun isLoggedIn(context: Context): Boolean {
-        return currentUserId(context) != null
+        val activeId = currentUserId(context) ?: return false
+        return isImpersonating(context) ||
+            SupabaseAuthClient.getSession()?.userId == activeId
     }
+
+    @Volatile
+    var requiresEmailConfirmation: Boolean = false
+        private set
 
     fun startImpersonating(context: Context, adminUid: String, targetUid: String) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -77,51 +84,49 @@ object SessionManager {
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
-        val rawUser = username.trim()
-        val dbUsername = rawUser.lowercase()
-        if (!UsernameUtils.isValidUsername(rawUser)) {
+        val cleanUsername = username.trim().lowercase()
+        val cleanEmail = email.trim()
+        requiresEmailConfirmation = false
+
+        if (!UsernameUtils.isValidUsername(cleanUsername)) {
             onError("Username must be 3-20 characters long (letters, numbers, or underscores)")
             return
         }
-
-        isUsernameTaken(dbUsername) { taken ->
-            if (taken) {
-                onError("This username is already taken")
-                return@isUsernameTaken
-            }
-
-            val userMap = mutableMapOf<String, Any?>(
-                "username" to dbUsername,
-                "nickname" to rawUser,
-                "password" to password,
-                "passwordConfirm" to password,
-                "email" to email,
-                "birthDate" to birthDateMillis,
-                "createdAt" to System.currentTimeMillis(),
-                "lastActiveAt" to System.currentTimeMillis(),
-                "bloxys" to 0L,
-                "experience" to 0L,
-                "isGuest" to false,
-                "spinPasses" to 10,
-                "recentGameIds" to listOf(com.bloxenix.player.util.IdGenerator.DEFAULT_SANDBOX_GAME_ID)
-            )
-
-            FirebaseClient.createRecord(
-                collection = Constants.COLLECTION_USERS,
-                dataMap = userMap,
-                onSuccess = { json ->
-                    val recId = json.get("id")?.asString ?: ""
-                    if (recId.isNotBlank()) {
-                        saveActiveUserId(context, recId)
-                        cachedUser = FirebaseClient.gson.fromJson(json, User::class.java).apply { id = recId }
-                        onSuccess()
-                    } else {
-                        onError("Failed to obtain created user record ID")
-                    }
-                },
-                onError = { err -> onError(err) }
-            )
+        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(cleanEmail).matches()) {
+            onError("Invalid email format")
+            return
         }
+        if (password.length < 8) {
+            onError("Password must contain at least 8 characters")
+            return
+        }
+
+        SupabaseAuthClient.signUp(
+            context = context,
+            email = cleanEmail,
+            password = password,
+            username = cleanUsername,
+            birthDateMillis = birthDateMillis,
+            onSuccess = { session ->
+                if (session == null) {
+                    requiresEmailConfirmation = true
+                    onSuccess()
+                } else {
+                    saveActiveUserId(context, session.userId)
+                    cachedUser = User(
+                        id = session.userId,
+                        username = cleanUsername,
+                        nickname = username.trim(),
+                        email = cleanEmail,
+                        birthDate = birthDateMillis,
+                        createdAt = System.currentTimeMillis(),
+                        lastActiveAt = System.currentTimeMillis()
+                    )
+                    onSuccess()
+                }
+            },
+            onError = onError
+        )
     }
 
     fun logIn(
@@ -131,70 +136,42 @@ object SessionManager {
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
-        val cleanInput = identifier.trim()
-
-        val filter = when {
-            cleanInput.contains("@") -> {
-                if (!android.util.Patterns.EMAIL_ADDRESS.matcher(cleanInput).matches()) {
-                    onError("Invalid email format")
-                    return
-                }
-                "email = '$cleanInput'"
-            }
-            else -> {
-                "username = '${cleanInput.lowercase()}' || id = '$cleanInput'"
-            }
+        val email = identifier.trim()
+        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            onError("Enter the email address associated with your account")
+            return
         }
 
-        FirebaseClient.getRecordsList(
-            collection = Constants.COLLECTION_USERS,
-            filter = filter,
-            perPage = 1,
-            onSuccess = { items ->
-                val first = items.firstOrNull()
-                if (first != null) {
-                    val storedPassword = first.get("password")?.asString ?: ""
-                    if (storedPassword.isNotBlank() && storedPassword == password) {
-                        val uid = first.get("id")?.asString ?: ""
-                        saveActiveUserId(context, uid)
-                        FirebaseClient.updateRecord(Constants.COLLECTION_USERS, uid, mapOf("lastActiveAt" to System.currentTimeMillis()), {}, {})
+        SupabaseAuthClient.signIn(
+            context = context,
+            email = email,
+            password = password,
+            onSuccess = { authSession ->
+                saveActiveUserId(context, authSession.userId)
+                cachedUser = null
+                FirebaseClient.getRecord(
+                    collection = Constants.COLLECTION_USERS,
+                    id = authSession.userId,
+                    onSuccess = { json ->
+                        cachedUser = parseUserJsonObject(json)
+                        FirebaseClient.updateRecord(
+                            Constants.COLLECTION_USERS,
+                            authSession.userId,
+                            mapOf("lastActiveAt" to System.currentTimeMillis()),
+                            {},
+                            {}
+                        )
                         onSuccess()
-                    } else {
-                        onError("Incorrect password")
+                    },
+                    onError = { message ->
+                        SupabaseAuthClient.clearSession(context)
+                        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                            .edit().remove(KEY_ACTIVE_USER_ID).apply()
+                        onError("Account profile could not be loaded. Apply the Supabase auth migration and try again. $message")
                     }
-                } else {
-                    onError("No account found with this username, email, or UID")
-                }
+                )
             },
-            onError = { err -> onError(err) }
-        )
-    }
-
-    private fun findMinimumGuestNumber(onFound: (Int) -> Unit) {
-        FirebaseClient.getRecordsList(
-            collection = Constants.COLLECTION_USERS,
-            filter = "username ~ 'guest_'",
-            perPage = 200,
-            onSuccess = { items ->
-                val taken = mutableSetOf<Int>()
-                for (item in items) {
-                    val uname = item.get("username")?.asString ?: ""
-                    if (uname.startsWith("guest_")) {
-                        val num = uname.removePrefix("guest_").toIntOrNull()
-                        if (num != null && num >= 0) {
-                            taken.add(num)
-                        }
-                    }
-                }
-                var minNum = 0
-                while (taken.contains(minNum)) {
-                    minNum++
-                }
-                onFound(minNum)
-            },
-            onError = {
-                onFound(0)
-            }
+            onError = onError
         )
     }
 
@@ -203,47 +180,23 @@ object SessionManager {
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
-        findMinimumGuestNumber { guestNum ->
-            val guestUser = User(
-                username = "guest_$guestNum",
-                nickname = "Guest $guestNum",
-                password = "",
-                createdAt = System.currentTimeMillis(),
-                lastActiveAt = System.currentTimeMillis(),
-                isGuest = true,
-                spinPasses = 10
-            )
-
-            val userMap = mutableMapOf<String, Any?>(
-                "username" to guestUser.username,
-                "nickname" to guestUser.nickname,
-                "password" to "GuestPass123!",
-                "passwordConfirm" to "GuestPass123!",
-                "createdAt" to guestUser.createdAt,
-                "lastActiveAt" to guestUser.lastActiveAt,
-                "isGuest" to true,
-                "spinPasses" to 10,
-                "recentGameIds" to listOf(com.bloxenix.player.util.IdGenerator.DEFAULT_SANDBOX_GAME_ID)
-            )
-
-            FirebaseClient.createRecord(Constants.COLLECTION_USERS, userMap, { json ->
-                val recId = json.get("id")?.asString ?: ""
-                if (recId.isNotBlank()) {
-                    guestUser.id = recId
-                    saveActiveUserId(context, recId)
-                    cachedUser = guestUser
-                    onSuccess()
-                } else {
-                    onSuccess()
-                }
-            }, {
-                val fallbackId = com.bloxenix.player.util.IdGenerator.generate(com.bloxenix.player.util.IdGenerator.PREFIX_GUEST)
-                guestUser.id = fallbackId
-                saveActiveUserId(context, fallbackId)
-                cachedUser = guestUser
+        SupabaseAuthClient.signInAnonymously(
+            context = context,
+            onSuccess = { authSession ->
+                saveActiveUserId(context, authSession.userId)
+                cachedUser = User(
+                    id = authSession.userId,
+                    username = "guest_${authSession.userId.take(8)}",
+                    nickname = "Guest",
+                    isGuest = true,
+                    createdAt = System.currentTimeMillis(),
+                    lastActiveAt = System.currentTimeMillis(),
+                    spinPasses = 10
+                )
                 onSuccess()
-            })
-        }
+            },
+            onError = onError
+        )
     }
 
     private fun parseUserJsonObject(json: JsonObject): User? {
@@ -322,18 +275,15 @@ object SessionManager {
     }
 
     fun logOut(context: Context? = null) {
-        val uid = currentUserId(context)
-        if (uid != null) {
-            FirebaseClient.getRecord(Constants.COLLECTION_USERS, uid, { json ->
-                val isGuest = json.get("isGuest")?.asBoolean == true
-                if (isGuest) {
-                    FirebaseClient.deleteRecord(Constants.COLLECTION_USERS, uid, {}, {})
-                }
-            }, {})
+        val appContext = context?.applicationContext ?: com.bloxenix.player.BloxenixApp.instance
+        val authSession = SupabaseAuthClient.getSession()
+        if (authSession != null) {
+            SupabaseAuthClient.signOut(appContext, authSession.accessToken, {}, {})
         }
+        SupabaseAuthClient.clearSession(appContext)
 
         context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            ?.edit()?.remove("active_user_id")?.remove("admin_impersonator_id")?.apply()
+            ?.edit()?.remove(KEY_ACTIVE_USER_ID)?.remove("admin_impersonator_id")?.apply()
         desktopUserId = null
         try {
             java.util.prefs.Preferences.userRoot().node("bloxenix_session").remove(KEY_ACTIVE_USER_ID)
