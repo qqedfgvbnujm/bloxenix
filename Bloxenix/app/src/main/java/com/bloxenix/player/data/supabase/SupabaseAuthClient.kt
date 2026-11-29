@@ -218,32 +218,33 @@ object SupabaseAuthClient {
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
-        val session = currentSession ?: restoreSession(context)
-        if (session == null) {
-            main.post { onError("Your session has expired. Sign in again.") }
-            return
-        }
-        val request = Request.Builder()
-            .url(SupabaseClient.getEndpoint(context) + "/functions/v1/delete-account")
-            .addHeader("apikey", SupabaseClient.getApiKey(context))
-            .addHeader("Authorization", "Bearer ${session.accessToken}")
-            .post("{}".toRequestBody(jsonMediaType))
-            .build()
-        http.newCall(request).enqueue(object : Callback {
-            override fun onFailure(call: Call, e: IOException) {
-                main.post { onError(e.localizedMessage ?: "Network error") }
-            }
-            override fun onResponse(call: Call, response: Response) {
-                response.use {
-                    if (it.isSuccessful) {
-                        clearSession(context)
-                        main.post(onSuccess)
-                    } else {
-                        main.post { onError(readError(it)) }
+        refreshSessionIfNeeded(
+            context,
+            onReady = { session ->
+                val request = Request.Builder()
+                    .url(SupabaseClient.getEndpoint(context) + "/functions/v1/delete-account")
+                    .addHeader("apikey", SupabaseClient.getApiKey(context))
+                    .addHeader("Authorization", "Bearer ${session.accessToken}")
+                    .post("{}".toRequestBody(jsonMediaType))
+                    .build()
+                http.newCall(request).enqueue(object : Callback {
+                    override fun onFailure(call: Call, e: IOException) {
+                        main.post { onError(e.localizedMessage ?: "Network error") }
                     }
-                }
-            }
-        })
+                    override fun onResponse(call: Call, response: Response) {
+                        response.use {
+                            if (it.isSuccessful) {
+                                clearSession(context)
+                                main.post(onSuccess)
+                            } else {
+                                main.post { onError(readError(it)) }
+                            }
+                        }
+                    }
+                })
+            },
+            onError = onError
+        )
     }
 
     fun refreshSession(
