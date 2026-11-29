@@ -22,6 +22,7 @@ class MultiplayerManager(private val serverId: String) {
     var onServerJoinError: ((String) -> Unit)? = null
     var onServerClosed: (() -> Unit)? = null
     var onConnectionRestored: (() -> Unit)? = null
+    var onAuthenticationRequired: (() -> Unit)? = null
 
     private val reconnectRunnable = Runnable {
         reconnectScheduled = false
@@ -46,6 +47,17 @@ class MultiplayerManager(private val serverId: String) {
                     handler.removeCallbacks(fetchPositionsRunnable)
                     handler.removeCallbacks(presenceCleanupRunnable)
                     onServerClosed?.invoke()
+                } else if (
+                    message.contains("refresh", ignoreCase = true) ||
+                    message.contains("No active Supabase session", ignoreCase = true) ||
+                    message.contains("JWT expired", ignoreCase = true) ||
+                    message.contains("invalid_grant", ignoreCase = true) ||
+                    message.contains("Supabase Auth error (401)", ignoreCase = true)
+                ) {
+                    isSyncing = false
+                    handler.removeCallbacks(fetchPositionsRunnable)
+                    handler.removeCallbacks(presenceCleanupRunnable)
+                    onAuthenticationRequired?.invoke()
                 } else {
                     scheduleReconnect()
                 }
