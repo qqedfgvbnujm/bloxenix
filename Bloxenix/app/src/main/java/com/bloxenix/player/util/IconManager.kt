@@ -18,7 +18,6 @@ object IconManager {
         "com.bloxenix.player.IconPurple",
         "com.bloxenix.player.IconWhite",
         "com.bloxenix.player.IconGray",
-        "com.bloxenix.player.IconDark"
     )
 
     private val colorToAlias = mapOf(
@@ -31,7 +30,6 @@ object IconManager {
         "#8E24AA" to "com.bloxenix.player.IconPurple",
         "#FFFFFF" to "com.bloxenix.player.IconWhite",
         "#9E9E9E" to "com.bloxenix.player.IconGray",
-        "#121212" to "com.bloxenix.player.IconDark"
     )
 
     fun findClosestIconColor(hexColor: String): String {

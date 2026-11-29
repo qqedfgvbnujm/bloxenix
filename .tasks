@@ -163,3 +163,6 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
 - Публичный Supabase publishable key допустим в клиентском приложении; service-role key — только на сервере.
 - Не присылать секреты в чат и не хранить их в открытом виде в репозитории.
 - Все проверки удаления выполнять только на тестовом аккаунте без важных данных.
+
+- [ ] Verify all nine launcher colors use the unified X silhouette on a solid dark background.
+- [ ] Verify Dark primary-color preset and Dark launcher alias are unavailable.
