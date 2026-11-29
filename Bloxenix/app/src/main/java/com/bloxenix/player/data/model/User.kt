@@ -4,7 +4,7 @@ data class User(
     var id: String = "",
     var username: String = "",
     var nickname: String = "",
-    var password: String = "",
+    @Transient var password: String = "",
     var email: String = "",
     var isGuest: Boolean = false,
     var avatarUrl: String = "",
