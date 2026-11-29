@@ -29,6 +29,32 @@ using (
     )
 );
 
+-- Remove the departing player's last position in the same transaction as leaving.
+create or replace function public.bloxenix_leave_server(target_server_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $
+declare
+    caller_id uuid := auth.uid();
+begin
+    if caller_id is null then raise exception 'Authentication required'; end if;
+
+    update public.servers
+    set "playerIds" = array_remove("playerIds", caller_id::text),
+        "currentPlayers" = greatest(0, "currentPlayers" - 1)
+    where id = target_server_id
+      and caller_id::text = any("playerIds");
+
+    delete from public.player_positions
+    where server_id = target_server_id and user_id = caller_id;
+end;
+$;
+
+revoke all on function public.bloxenix_leave_server(uuid) from public;
+grant execute on function public.bloxenix_leave_server(uuid) to authenticated;
+
 create or replace function public.bloxenix_update_server_position(
     target_server_id uuid,
     position_x double precision,
