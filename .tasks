@@ -221,3 +221,4 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
 - [ ] Verify a delayed public-profile response from a previous multiplayer session cannot overwrite the blocked-user list after leaving or rejoining.
 
 - [ ] Verify transient multiplayer network loss pauses position polling and outgoing position writes during reconnect backoff, then resumes both after the server join RPC succeeds.
+- [ ] Verify Gameplay and Studio editor recreate mesh and particle GPU buffers after EGL/OpenGL context loss (background/foreground, screen lock/unlock, activity recreation); confirm objects and particles render without a blank/gray viewport.
