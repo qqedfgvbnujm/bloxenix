@@ -28,6 +28,8 @@ class GameLoadingActivity : BaseActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private var progressState = mutableStateOf(0)
     private var statusState = mutableStateOf("Connecting...")
+    private var errorState = mutableStateOf<String?>(null)
+    private var retryAction: (() -> Unit)? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,16 +38,19 @@ class GameLoadingActivity : BaseActivity() {
         val offline = intent.getBooleanExtra(Constants.EXTRA_OFFLINE, false)
         val serverId = intent.getStringExtra(Constants.EXTRA_SERVER_ID)
 
-        if (gameId == null) {
-            finish()
-            return
-        }
-
         setContent {
             GameLoadingScreen(
                 progress = progressState.value,
-                status = statusState.value
+                status = statusState.value,
+                error = errorState.value,
+                onRetry = retryAction?.let { action -> { action() } },
+                onBack = { finish() }
             )
+        }
+
+        if (gameId == null) {
+            showLoadError("Invalid game request", null)
+            return
         }
 
         if (offline) {
@@ -56,23 +61,42 @@ class GameLoadingActivity : BaseActivity() {
     }
 
     private fun loadOfflineAssets(gameId: String) {
+        errorState.value = null
+        progressState.value = 0
+        statusState.value = "Loading offline game..."
+        retryAction = { loadOfflineAssets(gameId) }
+
         val localGame = DownloadedGamesManager.getDownloadedGame(this, gameId)
-        if (localGame?.localWorldPath == null) {
-            finish()
+        val worldPath = localGame?.localWorldPath
+        if (worldPath.isNullOrBlank()) {
+            showLoadError("This game is not downloaded on this device.", null)
             return
         }
         simulateProgress {
-            val worldFile = File(localGame.localWorldPath!!)
-            launchGameplay(gameId, worldFile.readText(), null)
+            try {
+                val worldFile = File(worldPath)
+                if (!worldFile.isFile || !worldFile.canRead()) {
+                    showLoadError("Downloaded game files are missing or unavailable.", retryAction)
+                } else {
+                    launchGameplay(gameId, worldFile.readText(), null)
+                }
+            } catch (error: Exception) {
+                showLoadError(error.localizedMessage ?: "Could not read downloaded game files.", retryAction)
+            }
         }
     }
 
     private fun loadOnlineAssets(gameId: String, serverId: String?) {
+        errorState.value = null
+        progressState.value = 0
+        statusState.value = "Connecting..."
+        retryAction = { loadOnlineAssets(gameId, serverId) }
+
         GameRepository.getGameById(
             gameId,
             onSuccess = { game ->
                 if (game == null) {
-                    finish()
+                    showLoadError("This game is no longer available.", retryAction)
                     return@getGameById
                 }
                 statusState.value = "Loading assets"
@@ -80,10 +104,16 @@ class GameLoadingActivity : BaseActivity() {
                     launchGameplay(gameId, "{}", serverId)
                 }
             },
-            onError = {
-                finish()
+            onError = { message ->
+                showLoadError(message.ifBlank { "Could not connect to the game service." }, retryAction)
             }
         )
+    }
+
+    private fun showLoadError(message: String, retry: (() -> Unit)?) {
+        errorState.value = message
+        retryAction = retry
+        statusState.value = "Unable to load game"
     }
 
     private fun simulateProgress(onComplete: () -> Unit) {
@@ -120,7 +150,10 @@ class GameLoadingActivity : BaseActivity() {
 @Composable
 fun GameLoadingScreen(
     progress: Int,
-    status: String
+    status: String,
+    error: String?,
+    onRetry: (() -> Unit)?,
+    onBack: () -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -128,6 +161,21 @@ fun GameLoadingScreen(
             .background(colorResource(R.color.background_primary)),
         contentAlignment = Alignment.Center
     ) {
+        if (error != null) {
+            AlertDialog(
+                onDismissRequest = onBack,
+                title = { Text("Unable to load game") },
+                text = { Text(error) },
+                confirmButton = {
+                    if (onRetry != null) {
+                        TextButton(onClick = onRetry) { Text("Retry") }
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = onBack) { Text("Back") }
+                }
+            )
+        }
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,

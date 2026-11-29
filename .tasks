@@ -191,3 +191,7 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
 - [ ] In Active servers, create a public server and verify the creator enters gameplay as the first player.
 - [ ] Create private servers for Friends, Friends of friends and Only me; verify access restrictions using separate test accounts.
 - [ ] Verify the server creation dialog enforces a 1–100 player limit, blocks duplicate taps while the RPC is pending, and displays RPC/network errors without navigating away.
+
+- [ ] Verify GameLoading shows a readable error and Retry/Back actions when the online game lookup fails, returns no game, or the offline download is missing/unreadable.
+- [ ] Verify Retry resets progress and starts a fresh load without launching duplicate gameplay screens.
+- [ ] Verify joining a full, closed or inaccessible server shows the server RPC error and returns cleanly without leaving a stale membership.
