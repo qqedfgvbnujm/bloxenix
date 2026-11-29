@@ -67,7 +67,13 @@ class GLRenderer(var worldData: WorldData, val camera: Camera, val player: Playe
         GLES30.glEnable(GLES30.GL_DEPTH_TEST)
         GLES30.glEnable(GLES30.GL_CULL_FACE)
 
-        program = ShaderUtils.buildProgram()
+        program = 0
+        try {
+            program = ShaderUtils.buildProgram()
+        } catch (e: Exception) {
+            android.util.Log.e("GLRenderer", "OpenGL shader initialization failed", e)
+            return
+        }
         aPositionLoc = GLES30.glGetAttribLocation(program, "aPosition")
         aNormalLoc = GLES30.glGetAttribLocation(program, "aNormal")
         uMVPMatrixLoc = GLES30.glGetUniformLocation(program, "uMVPMatrix")
@@ -91,6 +97,11 @@ class GLRenderer(var worldData: WorldData, val camera: Camera, val player: Playe
     var localPlayerColorHex: String = "#1E88E5"
 
     override fun onDrawFrame(gl: GL10?) {
+        if (program == 0) {
+            GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT)
+            return
+        }
+
         val now = System.nanoTime()
         val delta = if (lastFrameTimeNanos == 0L) 0.016f else ((now - lastFrameTimeNanos) / 1_000_000_000f).coerceIn(0f, 0.1f)
         lastFrameTimeNanos = now
