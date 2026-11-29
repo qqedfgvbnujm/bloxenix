@@ -115,7 +115,8 @@ select
     id, username, nickname, "avatarUrl", verified, "isAdmin", "isModerator",
     "isAppSupporter", "isSubscribed", "isFrozen", bloxys, "isBloxysUnlimited"
 from public.users
-where public.bloxenix_can_manage_users()\n  and id <> auth.uid();
+where public.bloxenix_can_manage_users()
+  and id <> auth.uid();
 
 grant select on public.moderation_profiles to authenticated;
 
