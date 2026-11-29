@@ -11,6 +11,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import com.bloxenix.player.data.session.SessionManager
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,6 +37,7 @@ class PauseMenuActivity : AppCompatActivity() {
 
     private var serverId: String = ""
     private var gameId: String = ""
+    private var isServerOwner by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,6 +49,8 @@ class PauseMenuActivity : AppCompatActivity() {
                 PauseMenuScreen(
                     serverId = serverId,
                     gameId = gameId,
+                    isServerOwner = isServerOwner,
+                    onShutdown = { confirmServerShutdown() },
                     onContinue = { finish() },
                     onRespawn = { isSilent ->
                         val msg = if (isSilent) "Respawned silently" else "Respawned"
@@ -78,6 +85,35 @@ class PauseMenuActivity : AppCompatActivity() {
                 )
             }
         }
+
+        if (serverId.isNotBlank()) {
+            SupabaseClient.getRecord(
+                context = this,
+                collectionId = "servers",
+                documentId = serverId,
+                onSuccess = { server ->
+                    val ownerId = server.get("ownerId")?.takeIf { it.isJsonPrimitive }?.asString.orEmpty()
+                    runOnUiThread { isServerOwner = ownerId.isNotBlank() && ownerId == SessionManager.currentUserId() }
+                },
+                onError = {}
+            )
+        }
+    }
+
+    private fun confirmServerShutdown() {
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("Shut down server?")
+            .setMessage("This will close the server for every player and remove it from the server list.")
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Shut down") { _, _ ->
+                SupabaseClient.shutdownGameServer(
+                    context = this,
+                    serverId = serverId,
+                    onSuccess = { finishToMain() },
+                    onError = { message -> Toast.makeText(this, message, Toast.LENGTH_LONG).show() }
+                )
+            }
+            .show()
     }
 
     private fun finishToMain() {
@@ -90,6 +126,8 @@ class PauseMenuActivity : AppCompatActivity() {
 fun PauseMenuScreen(
     serverId: String,
     gameId: String,
+    isServerOwner: Boolean,
+    onShutdown: () -> Unit,
     onContinue: () -> Unit,
     onRespawn: (isSilent: Boolean) -> Unit,
     onLeave: (isSilent: Boolean) -> Unit,
@@ -212,6 +250,18 @@ fun PauseMenuScreen(
                     )
 
                     Spacer(modifier = Modifier.height(10.dp))
+
+                    if (isServerOwner && serverId.isNotBlank()) {
+                        Button(
+                            onClick = onShutdown,
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE53935), contentColor = Color.White),
+                            modifier = Modifier.fillMaxWidth().height(44.dp),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text("Shut down server", fontWeight = FontWeight.Bold)
+                        }
+                        Spacer(modifier = Modifier.height(10.dp))
+                    }
 
                     // 4. Settings
                     Button(
