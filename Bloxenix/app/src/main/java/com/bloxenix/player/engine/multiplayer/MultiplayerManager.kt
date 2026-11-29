@@ -143,10 +143,13 @@ class MultiplayerManager(private val serverId: String) {
                     )
                     return@joinGameServer
                 }
-                SessionManager.getCurrentUserProfile { user ->
-                    blockedUserIds = user?.blockedUserIds ?: emptyList()
-                }
                 isSyncing = true
+                val profileRequestGeneration = sessionGeneration
+                SessionManager.getCurrentUserProfile { user ->
+                    if (profileRequestGeneration == sessionGeneration && isSyncing) {
+                        blockedUserIds = user?.blockedUserIds ?: emptyList()
+                    }
+                }
                 reconnectAttempt = 0
                 reconnectInFlight = false
                 reconnectScheduled = false
