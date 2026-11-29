@@ -19,10 +19,10 @@ The first migration creates the Auth-linked `public.users` profile, profile-crea
 Deploy the Edge Function:
 
 ```bash
-supabase functions deploy delete-account --project-ref jnfggwdcicbayjttxuhd
+supabase functions deploy delete-account --project-ref jnfggwdcicbayjttxuhd\nsupabase functions deploy admin-delete-user --project-ref jnfggwdcicbayjttxuhd
 ```
 
-The function validates the caller's access token and deletes only the authenticated user's Auth record. The database foreign key removes that user's profile.
+The `delete-account` function validates the caller's access token and deletes only the authenticated user's Auth record. The `admin-delete-user` function additionally checks the caller's admin role server-side, blocks self-deletion and deletion of other admins, records an irreversible audit event, and deletes the target Auth account. The database foreign key removes the associated profile.
 
 ## 4. Verify function secrets
 
