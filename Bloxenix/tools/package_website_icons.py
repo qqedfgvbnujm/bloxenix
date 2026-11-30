@@ -9,7 +9,8 @@ import zipfile
 BASE = Path(__file__).resolve().parents[1]
 RES = BASE / "app" / "src" / "main" / "res"
 ZIP_PATH = BASE / "bloxenix.zip"
-WEB_ICON = BASE / "assets" / "icons" / "ic_launcher.webp"
+WEB_ICON = BASE / "assets" / "icons" / "ic_launcher.svg"
+OLD_WEB_ICON = BASE / "assets" / "icons" / "ic_launcher.webp"
 ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 SUPPORTED = {".xml", ".png", ".webp", ".jpg", ".jpeg", ".svg"}
 
@@ -94,14 +95,34 @@ def vector_to_svg(source):
     ).encode("utf-8")
 
 
+def build_launcher_svg(source):
+    try:
+        root = ET.parse(source).getroot()
+    except ET.ParseError as error:
+        raise SystemExit(f"Could not parse launcher vector {source}: {error}")
+    if root.tag.rsplit("}", 1)[-1] != "vector":
+        raise SystemExit(f"Launcher foreground is not an Android vector: {source}")
+    width = android_attr(root, "viewportWidth", "108")
+    height = android_attr(root, "viewportHeight", "108")
+    body = "".join(render_vector_node(child) for child in root)
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+        f'viewBox="0 0 {width} {height}">'
+        f'<rect width="{width}" height="{height}" fill="#262626"/>'
+        f'{body}</svg>\\n'
+    ).encode("utf-8")
+
+
 def main():
     if not ZIP_PATH.exists():
         raise SystemExit(f"Website ZIP not found: {ZIP_PATH}")
-    source_icon = RES / "mipmap-xxxhdpi" / "ic_launcher_round.webp"
+    source_icon = RES / "drawable" / "ic_launcher_foreground_red.xml"
     if not source_icon.exists():
         raise SystemExit(f"Main launcher icon not found: {source_icon}")
     WEB_ICON.parent.mkdir(parents=True, exist_ok=True)
-    WEB_ICON.write_bytes(source_icon.read_bytes())
+    WEB_ICON.write_bytes(build_launcher_svg(source_icon))
+    if OLD_WEB_ICON.exists():
+        OLD_WEB_ICON.unlink()
 
     icon_files = []
     drawable = RES / "drawable"
@@ -127,7 +148,8 @@ def main():
         if path.is_file():
             entries[relative] = path.read_bytes()
 
-    entries["assets/icons/ic_launcher.webp"] = WEB_ICON.read_bytes()
+    entries.pop("assets/icons/ic_launcher.webp", None)
+    entries["assets/icons/ic_launcher.svg"] = WEB_ICON.read_bytes()
     for source in icon_files:
         relative = source.relative_to(RES).as_posix()
         archive_path = f"assets/icons/android/{relative}"

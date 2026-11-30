@@ -86,8 +86,8 @@
         .app-logo {
             width: 28px;
             height: 28px;
-            background: var(--bloxenix-red);
-            border-radius: 6px;
+            background: transparent;
+            border-radius: 0;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -824,7 +824,7 @@
         @keyframes waitSpin { to { transform: rotate(360deg); } }
         @media (prefers-reduced-motion: reduce) { .wait-spinner { animation-duration: 3s; } }
     </style>
-    <link rel="icon" type="image/webp" href="/assets/icons/ic_launcher.webp">
+    <link rel="icon" type="image/svg+xml" href="/assets/icons/ic_launcher.svg">
 </head>
 <body>
     <div class="fab-download" id="fabDownload" onclick="showView('download')" title="Download Bloxenix App">
@@ -834,7 +834,7 @@
     <header class="top-bar">
         <div class="app-brand" onclick="showView('home')">
             <div class="app-logo">
-                <img src="/assets/icons/ic_launcher.webp" alt="Bloxenix Logo" style="width:100%; height:100%; object-fit:contain; border-radius:6px;">
+                <img src="/assets/icons/ic_launcher.svg" alt="Bloxenix Logo" style="width:100%; height:100%; object-fit:contain; border-radius:6px;">
             </div>
             <span class="app-title">Bloxenix</span>
         </div>
@@ -863,7 +863,7 @@
 
         <section id="view-auth" class="app-view">
             <div class="auth-container">
-                <img src="/assets/icons/ic_launcher.webp" alt="Bloxenix Logo" style="width:64px; height:64px; object-fit:contain; border-radius:16px; margin:0 auto 16px; display:block;">
+                <img src="/assets/icons/ic_launcher.svg" alt="Bloxenix Logo" style="width:64px; height:64px; object-fit:contain; border-radius:16px; margin:0 auto 16px; display:block;">
                 <h2 id="authTitle" style="margin-bottom: 8px;">Sign in to Bloxenix</h2>
                 <p id="authSub" style="color: var(--text-secondary); font-size: 13px; margin-bottom: 24px;">Enter your login details or create an account</p>
 
@@ -1033,7 +1033,7 @@
                         <i class="fa-solid fa-arrow-left"></i>
                     </button>
                     <div class="app-logo">
-                        <img src="/assets/icons/ic_launcher.webp" alt="Bloxenix Logo" style="width:100%; height:100%; object-fit:contain; border-radius:6px;">
+                        <img src="/assets/icons/ic_launcher.svg" alt="Bloxenix Logo" style="width:100%; height:100%; object-fit:contain; border-radius:6px;">
                     </div>
                     <span class="app-title">Bloxenix</span>
                 </div>
@@ -1875,7 +1875,7 @@
         }
 
         function renderGameCard(game) {
-            const iconUrl = game.iconUrl || DB.getFileUrl('worlds', game.id, game.icon) || '/assets/icons/ic_launcher.webp';
+            const iconUrl = game.iconUrl || DB.getFileUrl('worlds', game.id, game.icon) || '/assets/icons/ic_launcher.svg';
             const avgRating = getGameRatingAvg(game).toFixed(1);
             return `
                 <div class="game-item-card" onclick="launchGame('${game.id}')">
@@ -1901,7 +1901,7 @@
 
             try {
                 const game = await DB.get('worlds', gameId);
-                const coverUrl = game.previewUrl || game.iconUrl || DB.getFileUrl('worlds', game.id, game.icon) || '/assets/icons/ic_launcher.webp';
+                const coverUrl = game.previewUrl || game.iconUrl || DB.getFileUrl('worlds', game.id, game.icon) || '/assets/icons/ic_launcher.svg';
                 const avgRating = getGameRatingAvg(game).toFixed(1);
 
                 content.innerHTML = `
