@@ -135,8 +135,9 @@ class StudioHomeActivity : BaseActivity() {
                 }
                 startActivity(intent)
             },
-            onError = {
-                Toast.makeText(this, "Failed to create new game", Toast.LENGTH_SHORT).show()
+            onError = { error ->
+                android.util.Log.e("StudioHomeActivity", "World creation failed: $error")
+                Toast.makeText(this, "Failed to create new game: $error", Toast.LENGTH_LONG).show()
             }
         )
     }

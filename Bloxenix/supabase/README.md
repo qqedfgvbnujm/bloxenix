@@ -12,7 +12,7 @@ supabase link --project-ref jnfggwdcicbayjttxuhd
 supabase db push
 ```
 
-The first migration creates the Auth-linked `public.users` profile, profile-creation trigger, base RLS policies, and server-controlled field protection. The second migration adds role-gated moderator/admin access, the bans table, a server-generated action log, and a 24-hour reversal RPC. Both migrations are designed for the currently empty users table. If either migration reports a schema/constraint error, stop and inspect the existing schema before manually changing anything.
+The first migration creates the Auth-linked `public.users` profile, profile-creation trigger, base RLS policies, and server-controlled field protection. The second migration adds role-gated moderator/admin access, the bans table, a server-generated action log, and a 24-hour reversal RPC. Migrations 003–009 add social, messaging, server, and presence security. Migration 010 creates the `public.worlds` table used by Studio, .bxw import/export, the game catalog, and world editing. Apply all migrations before testing database-backed features. If a migration reports a schema/constraint error, stop and inspect the existing schema before manually changing anything.
 
 ## 2. Apply the admin/moderation migration
 
