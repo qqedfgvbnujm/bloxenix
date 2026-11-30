@@ -4,6 +4,7 @@
     android:height="24dp"
     android:viewportWidth="1250"
     android:viewportHeight="1250">
+    <group android:pivotX="625" android:pivotY="625" android:scaleX="0.75" android:scaleY="0.75">
 
     <!-- Exact X mark -->
     <path
@@ -14,4 +15,6 @@
     <path
         android:fillColor="#8E24AA"
         android:pathData="M 902 455 L 891 458 L 881 464 L 872 473 L 864 492 L 864 564 L 792 565 L 781 568 L 768 576 L 760 586 L 754 603 L 754 647 L 756 655 L 766 671 L 785 683 L 863 685 L 864 757 L 872 776 L 882 786 L 896 793 L 946 794 L 964 787 L 972 780 L 980 768 L 983 758 L 983 686 L 986 684 L 1057 684 L 1067 681 L 1078 674 L 1089 660 L 1093 648 L 1093 601 L 1086 584 L 1079 576 L 1066 568 L 1055 565 L 985 565 L 983 563 L 983 491 L 981 484 L 972 469 L 962 461 L 946 455 Z" />
+
+    </group>
 </vector>
