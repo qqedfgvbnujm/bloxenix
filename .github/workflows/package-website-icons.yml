@@ -1,0 +1,42 @@
+name: Package Bloxenix website icons
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Bloxenix/app/src/main/res/**"
+      - "Bloxenix/index.html"
+      - "Bloxenix/web/**"
+      - "Bloxenix/verify.html"
+      - "Bloxenix/tools/package_website_icons.py"
+      - ".github/workflows/package-website-icons.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Package app icons and update website ZIP
+        run: python Bloxenix/tools/package_website_icons.py
+      - name: Commit generated website assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Bloxenix/bloxenix.zip Bloxenix/assets/icons/ic_launcher.webp
+          if git diff --cached --quiet; then
+            echo "Website icon assets are already up to date."
+          else
+            git commit -m "Package Android icons for Bloxenix website"
+            git push origin HEAD:main
+          fi
