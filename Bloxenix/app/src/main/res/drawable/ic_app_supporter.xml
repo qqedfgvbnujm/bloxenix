@@ -4,6 +4,7 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
+    <group android:pivotX="12" android:pivotY="12" android:scaleX="0.75" android:scaleY="0.75">
 
     <!-- Outer outline around the rectangle -->
     <path
@@ -27,4 +28,6 @@
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:pathData="M 8,12 L 10.5,14.5 L 16,9.5" />
+
+    </group>
 </vector>
