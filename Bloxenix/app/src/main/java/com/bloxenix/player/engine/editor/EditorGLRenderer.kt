@@ -40,6 +40,17 @@ class EditorGLRenderer(val editorState: EditorState, val camera: Camera) : GLSur
     private val mvpMatrix = FloatArray(16)
     private var aspectRatio = 1f
     private var initializationFailed = false
+    private var hasLoggedFirstFrame = false
+
+    private fun logGlErrors(stage: String) {
+        var error = GLES30.glGetError()
+        var count = 0
+        while (error != GLES30.GL_NO_ERROR && count < 16) {
+            android.util.Log.e("EditorGLRenderer", "OpenGL error at $stage: 0x${error.toString(16)}")
+            error = GLES30.glGetError()
+            count++
+        }
+    }
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
         // EGL may recreate the context after pause/resume; old VBO handles are no longer valid.
@@ -47,6 +58,7 @@ class EditorGLRenderer(val editorState: EditorState, val camera: Camera) : GLSur
         ParticleSystem.onGlContextCreated()
         program = 0
         initializationFailed = false
+        hasLoggedFirstFrame = false
         try {
             GLES30.glClearColor(0.15f, 0.15f, 0.17f, 1f)
             GLES30.glEnable(GLES30.GL_DEPTH_TEST)
@@ -66,6 +78,19 @@ class EditorGLRenderer(val editorState: EditorState, val camera: Camera) : GLSur
             uLightColorsLoc = GLES30.glGetUniformLocation(program, "uLightColors")
             uLightRangesLoc = GLES30.glGetUniformLocation(program, "uLightRanges")
             uLightIntensitiesLoc = GLES30.glGetUniformLocation(program, "uLightIntensities")
+
+            val bindings = listOf(
+                "aPosition" to aPositionLoc, "aNormal" to aNormalLoc,
+                "uMVPMatrix" to uMVPMatrixLoc, "uModelMatrix" to uModelMatrixLoc,
+                "uColor" to uColorLoc, "uLightDir" to uLightDirLoc, "uEmissive" to uEmissiveLoc,
+                "uNumLights" to uNumLightsLoc, "uLightPositions" to uLightPositionsLoc,
+                "uLightColors" to uLightColorsLoc, "uLightRanges" to uLightRangesLoc,
+                "uLightIntensities" to uLightIntensitiesLoc
+            )
+            val missing = bindings.filter { it.second < 0 }.map { it.first }
+            check(missing.isEmpty()) { "Shader program is missing bindings: ${missing.joinToString()}" }
+            android.util.Log.i("EditorGLRenderer", "OpenGL context: version=${GLES30.glGetString(GLES30.GL_VERSION)}, renderer=${GLES30.glGetString(GLES30.GL_RENDERER)}")
+            logGlErrors("surface-created")
         } catch (e: Exception) {
             initializationFailed = true
             program = 0
@@ -106,6 +131,12 @@ class EditorGLRenderer(val editorState: EditorState, val camera: Camera) : GLSur
         }
 
         ParticleSystem.render(vpMatrix, aPositionLoc, uColorLoc, uMVPMatrixLoc, uEmissiveLoc)
+
+        if (!hasLoggedFirstFrame) {
+            android.util.Log.i("EditorGLRenderer", "First frame rendered: objects=${editorState.worldData.objects.size}, selected=${editorState.selectedObjectIds.size}")
+            hasLoggedFirstFrame = true
+        }
+        logGlErrors("frame")
     }
 
     private fun setupPointLights() {
