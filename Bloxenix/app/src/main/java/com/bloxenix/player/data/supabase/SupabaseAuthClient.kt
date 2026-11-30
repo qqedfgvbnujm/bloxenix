@@ -128,7 +128,7 @@ object SupabaseAuthClient {
                 addProperty("birth_date", birthDateMillis)
             })
         }
-        executeAuth(context, "/auth/v1/signup", body, null, onSuccess, onError)
+        executeAuth(context, "/auth/v1/signup?redirect_to=https%3A%2F%2Fbloxenix.netlify.app%2Fverify", body, null, onSuccess, onError)
     }
 
     fun signInAnonymously(

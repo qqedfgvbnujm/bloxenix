@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0A0A0A">
+  <title>Verify email — Bloxenix</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px;display:grid;place-items:center;background:#0A0A0A;color:#fff;font-family:Inter,system-ui,-apple-system,sans-serif}
+    main{width:min(100%,440px);padding:32px 26px;background:#141414;border:1px solid #303030;border-radius:22px;text-align:center}
+    .logo{font-size:28px;font-weight:900;letter-spacing:-1px}.logo span{color:#E53935}
+    .mark{width:58px;height:58px;margin:28px auto 18px;border-radius:50%;display:grid;place-items:center;background:#183322;color:#4ade80;font-size:30px}
+    h1{font-size:22px;margin:0 0 12px}p{color:#aaa;line-height:1.6;margin:0 0 22px}
+    a{display:inline-flex;justify-content:center;align-items:center;min-height:48px;padding:0 24px;border-radius:24px;background:#E53935;color:#fff;text-decoration:none;font-weight:700}
+    .error .mark{background:#3a2020;color:#ff6b6b}
+  </style>
+</head>
+<body>
+  <main id="card">
+    <div class="logo">Blo<span>x</span>enix</div>
+    <div class="mark" id="mark" aria-hidden="true">✓</div>
+    <h1 id="title">Checking your email link…</h1>
+    <p id="message">Please wait while we check the confirmation result.</p>
+    <a id="action" href="https://bloxenix.netlify.app/web">Open Bloxenix</a>
+  </main>
+  <script>
+    (() => {
+      const params = new URLSearchParams(location.search);
+      const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+      const error = params.get("error_description") || params.get("error") || hash.get("error_description") || hash.get("error");
+      const card = document.getElementById("card");
+      const title = document.getElementById("title");
+      const message = document.getElementById("message");
+      const mark = document.getElementById("mark");
+      const action = document.getElementById("action");
+      if (error) {
+        card.classList.add("error");
+        mark.textContent = "!";
+        title.textContent = "Email verification failed";
+        message.textContent = decodeURIComponent(error.replace(/\+/g, " "));
+        action.textContent = "Return to Bloxenix";
+      } else {
+        title.textContent = "Email verified";
+        message.textContent = "Your email confirmation link was processed. Return to Bloxenix and sign in with your account.";
+        action.textContent = "Continue to Bloxenix";
+      }
+    })();
+  </script>
+</body>
+</html>
