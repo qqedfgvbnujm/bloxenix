@@ -45,6 +45,17 @@ class GLRenderer(var worldData: WorldData, val camera: Camera, val player: Playe
 
     private var aspectRatio = 1f
     private var lastFrameTimeNanos = 0L
+    private var hasLoggedFirstFrame = false
+
+    private fun logGlErrors(stage: String) {
+        var error = GLES30.glGetError()
+        var count = 0
+        while (error != GLES30.GL_NO_ERROR && count < 16) {
+            android.util.Log.e("GLRenderer", "OpenGL error at $stage: 0x${error.toString(16)}")
+            error = GLES30.glGetError()
+            count++
+        }
+    }
 
     var moveInputX = 0f
     var moveInputZ = 0f
@@ -63,6 +74,7 @@ class GLRenderer(var worldData: WorldData, val camera: Camera, val player: Playe
         meshBufferCache.clear()
         ParticleSystem.onGlContextCreated()
         lastFrameTimeNanos = 0L
+        hasLoggedFirstFrame = false
         GLES30.glClearColor(0.53f, 0.71f, 0.90f, 1f)
         GLES30.glEnable(GLES30.GL_DEPTH_TEST)
         GLES30.glEnable(GLES30.GL_CULL_FACE)
@@ -87,6 +99,24 @@ class GLRenderer(var worldData: WorldData, val camera: Camera, val player: Playe
         uLightColorsLoc = GLES30.glGetUniformLocation(program, "uLightColors")
         uLightRangesLoc = GLES30.glGetUniformLocation(program, "uLightRanges")
         uLightIntensitiesLoc = GLES30.glGetUniformLocation(program, "uLightIntensities")
+
+        val bindings = listOf(
+            "aPosition" to aPositionLoc, "aNormal" to aNormalLoc,
+            "uMVPMatrix" to uMVPMatrixLoc, "uModelMatrix" to uModelMatrixLoc,
+            "uColor" to uColorLoc, "uLightDir" to uLightDirLoc, "uEmissive" to uEmissiveLoc,
+            "uNumLights" to uNumLightsLoc, "uLightPositions" to uLightPositionsLoc,
+            "uLightColors" to uLightColorsLoc, "uLightRanges" to uLightRangesLoc,
+            "uLightIntensities" to uLightIntensitiesLoc
+        )
+        val missing = bindings.filter { it.second < 0 }.map { it.first }
+        if (missing.isNotEmpty()) {
+            android.util.Log.e("GLRenderer", "Shader program is missing bindings: ${missing.joinToString()}")
+            GLES30.glDeleteProgram(program)
+            program = 0
+            return
+        }
+        android.util.Log.i("GLRenderer", "OpenGL context: version=${GLES30.glGetString(GLES30.GL_VERSION)}, renderer=${GLES30.glGetString(GLES30.GL_RENDERER)}")
+        logGlErrors("surface-created")
     }
 
     override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
@@ -156,6 +186,12 @@ class GLRenderer(var worldData: WorldData, val camera: Camera, val player: Playe
             
             drawHumanoid(remote.x, remote.y + 1.2f, remote.z, remote.yaw, newTimer, "#1E88E5")
         }
+
+        if (!hasLoggedFirstFrame) {
+            android.util.Log.i("GLRenderer", "First frame rendered: objects=${worldData.objects.size}, remotePlayers=${remotePlayers.size}")
+            hasLoggedFirstFrame = true
+        }
+        logGlErrors("frame")
     }
 
     private fun setupPointLights() {
