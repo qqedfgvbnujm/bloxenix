@@ -12,6 +12,7 @@ object SessionManager {
 
     private const val PREFS_NAME = "bloxenix_session_prefs"
     private const val KEY_ACTIVE_USER_ID = "active_user_id"
+    private const val KEY_LOCAL_TEST_MODE = "local_test_mode"
 
     private var cachedUser: User? = null
     private var desktopUserId: String? = null
@@ -34,7 +35,9 @@ object SessionManager {
 
     fun isLoggedIn(context: Context): Boolean {
         val activeId = currentUserId(context) ?: return false
-        return isImpersonating(context) ||
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return prefs.getBoolean(KEY_LOCAL_TEST_MODE, false) ||
+            isImpersonating(context) ||
             SupabaseAuthClient.getSession()?.userId == activeId
     }
 
@@ -175,6 +178,26 @@ object SessionManager {
         )
     }
 
+    /**
+     * Temporary local-only test session. Not a real authenticated account.
+     */
+    fun startLocalTestSession(context: Context) {
+        val testId = "local_test_guest"
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_LOCAL_TEST_MODE, true)
+            .apply()
+        saveActiveUserId(context, testId)
+        cachedUser = User(
+            id = testId,
+            username = "test_guest",
+            nickname = "Test Guest",
+            isGuest = true,
+            createdAt = System.currentTimeMillis(),
+            lastActiveAt = System.currentTimeMillis()
+        )
+    }
+
     fun loginAsGuest(
         context: Context,
         onSuccess: () -> Unit,
@@ -283,7 +306,11 @@ object SessionManager {
         SupabaseAuthClient.clearSession(appContext)
 
         context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            ?.edit()?.remove(KEY_ACTIVE_USER_ID)?.remove("admin_impersonator_id")?.apply()
+            ?.edit()
+            ?.remove(KEY_ACTIVE_USER_ID)
+            ?.remove(KEY_LOCAL_TEST_MODE)
+            ?.remove("admin_impersonator_id")
+            ?.apply()
         desktopUserId = null
         try {
             java.util.prefs.Preferences.userRoot().node("bloxenix_session").remove(KEY_ACTIVE_USER_ID)

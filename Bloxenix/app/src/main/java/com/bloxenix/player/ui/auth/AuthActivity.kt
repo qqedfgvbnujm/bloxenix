@@ -40,6 +40,7 @@ class AuthActivity : AppCompatActivity() {
     private lateinit var etSignUpConfirmPassword: EditText
     private lateinit var btnSignUp: Button
     private lateinit var btnGuestLogIn: Button
+    private lateinit var btnSkipAuth: Button
 
     private var selectedBirthDateMillis: Long = 0L
 
@@ -127,6 +128,7 @@ class AuthActivity : AppCompatActivity() {
         etSignUpConfirmPassword = findViewById(R.id.etSignUpConfirmPassword)
         btnSignUp = findViewById(R.id.btnSignUp)
         btnGuestLogIn = findViewById(R.id.btnGuestLogIn)
+        btnSkipAuth = findViewById(R.id.btnSkipAuth)
 
         val switchAuthAnim = findViewById<android.widget.Switch>(R.id.switchHideAnimationAuth)
         val decorView = findViewById<com.bloxenix.player.ui.custom.DynamicDecorationView>(R.id.authDecorationView)
@@ -346,6 +348,11 @@ class AuthActivity : AppCompatActivity() {
                     showError(message)
                 }
             )
+        }
+
+        btnSkipAuth.setOnClickListener {
+            SessionManager.startLocalTestSession(this)
+            navigateToMain()
         }
 
         btnGuestLogIn.setOnClickListener {
