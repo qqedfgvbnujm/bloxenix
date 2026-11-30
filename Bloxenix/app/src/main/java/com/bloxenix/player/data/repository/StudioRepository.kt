@@ -4,6 +4,8 @@ import com.bloxenix.player.data.firebase.FirebaseClient
 import com.bloxenix.player.data.model.StudioGame
 import com.bloxenix.player.util.Constants
 import com.google.gson.Gson
+import com.google.gson.JsonParser
+import com.bloxenix.player.data.model.WorldData
 
 object StudioRepository {
 
@@ -143,13 +145,32 @@ object StudioRepository {
         onError: (String) -> Unit
     ) {
         FirebaseClient.getRecord(Constants.COLLECTION_WORLDS, gameId, { json ->
-            val studioGame = FirebaseClient.gson.fromJson(json, StudioGame::class.java)
-            if (studioGame == null) {
-                onError("Game not found")
-                return@getRecord
+            try {
+                val studioGame = FirebaseClient.gson.fromJson(json, StudioGame::class.java)
+                if (studioGame == null) {
+                    onError("Game not found")
+                    return@getRecord
+                }
+
+                val storedWorldJson = json.get("worldJson")
+                    ?.takeIf { !it.isJsonNull }
+                    ?.asString
+                    ?.takeIf { it.isNotBlank() }
+                    ?: gson.toJson(WorldData(worldId = gameId))
+
+                // Validate the scene before placing it into the portable bundle.
+                val worldData = gson.fromJson(storedWorldJson, WorldData::class.java)
+                    ?: throw IllegalArgumentException("World data is empty or invalid")
+                worldData.worldId = gameId
+
+                val bundle = com.bloxenix.player.data.model.ExportedGameBundle(
+                    studioGame,
+                    gson.toJson(worldData)
+                )
+                onSuccess(gson.toJson(bundle))
+            } catch (e: Exception) {
+                onError("Failed to export world: ${e.localizedMessage ?: "invalid world data"}")
             }
-            val bundle = com.bloxenix.player.data.model.ExportedGameBundle(studioGame, "{}")
-            onSuccess(gson.toJson(bundle))
         }, { err -> onError(err) })
     }
 
@@ -160,18 +181,79 @@ object StudioRepository {
         onError: (String) -> Unit
     ) {
         try {
-            val bundle = gson.fromJson(jsonBundleString, com.bloxenix.player.data.model.ExportedGameBundle::class.java)
-            val game = bundle.studioGame ?: StudioGame(name = "Imported Game")
+            val root = JsonParser.parseString(jsonBundleString)
+            if (!root.isJsonObject) {
+                throw IllegalArgumentException("The .bxw file must contain a JSON object")
+            }
+            val rootObject = root.asJsonObject
+
+            // Accept the current bundle format and older files containing WorldData directly.
+            val gameElement = rootObject.get("studioGame")
+            val game = if (gameElement != null && !gameElement.isJsonNull) {
+                gson.fromJson(gameElement, StudioGame::class.java)
+                    ?: StudioGame(name = "Imported Game")
+            } else {
+                StudioGame(name = "Imported Game")
+            }
+
+            val worldElement = rootObject.get("worldDataJson")
+            val worldJson = when {
+                worldElement == null || worldElement.isJsonNull ->
+                    if (rootObject.has("objects") || rootObject.has("spawnPoint")) rootObject.toString()
+                    else throw IllegalArgumentException("The file does not contain worldDataJson")
+                worldElement.isJsonPrimitive && worldElement.asJsonPrimitive.isString ->
+                    worldElement.asString
+                worldElement.isJsonObject -> worldElement.toString()
+                else -> throw IllegalArgumentException("worldDataJson has an unsupported format")
+            }
+
+            val worldData = if (worldJson.isBlank()) {
+                WorldData()
+            } else {
+                gson.fromJson(worldJson, WorldData::class.java)
+                    ?: throw IllegalArgumentException("World data is empty or invalid")
+            }
+
+            // Reject malformed scene data instead of creating an empty project silently.
+            val objects = worldData.objects.orEmpty()
+            if (objects.any { it == null }) {
+                throw IllegalArgumentException("World contains an invalid object")
+            }
+
+            worldData.worldId = ""
+            val normalizedWorldJson = gson.toJson(worldData)
+
             game.id = ""
             game.authorId = authorId
-            game.name = "${game.name} (Imported)"
+            game.name = "${game.name.ifBlank { "Imported Game" }} (Imported)"
             game.createdAt = System.currentTimeMillis()
             game.updatedAt = System.currentTimeMillis()
             game.published = false
 
-            val map = FirebaseClient.gson.fromJson(FirebaseClient.gson.toJson(game), Map::class.java) as Map<String, Any?>
-            FirebaseClient.createRecord(Constants.COLLECTION_WORLDS, map, { json ->
-                onSuccess(json.get("id")?.asString ?: "")
+            val gameMap = FirebaseClient.gson.fromJson(
+                FirebaseClient.gson.toJson(game),
+                Map::class.java
+            ) as Map<String, Any?>
+            val record = gameMap + mapOf("worldJson" to normalizedWorldJson)
+
+            FirebaseClient.createRecord(Constants.COLLECTION_WORLDS, record, { response ->
+                val newGameId = response.get("id")?.asString.orEmpty()
+                if (newGameId.isBlank()) {
+                    onError("The game record was created without an ID")
+                } else {
+                    worldData.worldId = newGameId
+                    val finalWorldJson = gson.toJson(worldData)
+                    FirebaseClient.updateRecord(
+                        collection = Constants.COLLECTION_WORLDS,
+                        id = newGameId,
+                        dataMap = mapOf(
+                            "worldJson" to finalWorldJson,
+                            "updatedAt" to System.currentTimeMillis()
+                        ),
+                        onSuccess = { onSuccess(newGameId) },
+                        onError = { err -> onError("Game created, but world data could not be saved: $err") }
+                    )
+                }
             }, { err -> onError(err) })
         } catch (e: Exception) {
             onError(e.localizedMessage ?: "Invalid game file format")
