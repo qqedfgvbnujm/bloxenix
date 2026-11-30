@@ -238,3 +238,6 @@ URL: https://jnfggwdcicbayjttxuhd.supabase.co
 - [ ] Mathematically validate all six face grids of PartHead, PartTorso and PartLimb: triangle winding must face outward, rounded-edge normals must be finite and normalized, and adjacent face seams must not contain inverted patches.
 - [ ] Validate Humanoid mesh winding and normals for torso, head, both arms and both legs with back-face culling enabled; confirm every exterior face remains visible and lighting stays correct under non-uniform and negative object scales.
 - [ ] Check rounded-part edge/corner samples at every grid subdivision for finite positions, non-zero normals and outward-facing triangle cross products; repeat in Gameplay and Studio.
+
+- [ ] Capture Gameplay and Studio GL startup logs on a real Android device: confirm OpenGL ES version/renderer, all shader attribute/uniform bindings, first-frame object counts and absence of GL errors; if an error is reported, fix the earliest failing stage before changing mesh geometry.
+- [ ] Verify missing shader bindings fail visibly in Logcat instead of silently rendering an empty viewport; verify frame-level GL errors are logged without flooding Logcat.
