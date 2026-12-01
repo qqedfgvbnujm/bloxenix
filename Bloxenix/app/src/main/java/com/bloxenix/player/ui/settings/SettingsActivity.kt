@@ -13,6 +13,7 @@ import com.google.android.material.tabs.TabLayoutMediator
 class SettingsActivity : BaseActivity() {
 
     private var adapter: SettingsPagerAdapter? = null
+    private var tabMediator: TabLayoutMediator? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,9 +40,9 @@ class SettingsActivity : BaseActivity() {
         this.adapter = initialAdapter
         viewPager.adapter = initialAdapter
 
-        TabLayoutMediator(tabLayout, viewPager) { tab, position ->
-            tab.text = initialAdapter.tabTitle(position)
-        }.attach()
+        tabMediator = TabLayoutMediator(tabLayout, viewPager) { tab, position ->
+            tab.text = adapter?.tabTitle(position).orEmpty()
+        }.also { it.attach() }
 
         ThemeManager.applyToActivity(this)
 
@@ -49,21 +50,35 @@ class SettingsActivity : BaseActivity() {
             val isAdmin = user?.isAdmin == true
             val isModerator = user?.isModerator == true && !isAdmin
 
-            if (isAdmin || isModerator) {
+            if ((isAdmin || isModerator) && !isFinishing && !isDestroyed) {
                 runOnUiThread {
-                    val updatedAdapter = SettingsPagerAdapter(this, includeModerator = isModerator, includeAdmin = isAdmin)
-                    this.adapter = updatedAdapter
+                    if (isFinishing || isDestroyed) return@runOnUiThread
+
+                    val selectedPage = viewPager.currentItem
+                    val updatedAdapter = SettingsPagerAdapter(
+                        this,
+                        includeModerator = isModerator,
+                        includeAdmin = isAdmin
+                    )
+
+                    tabMediator?.detach()
                     viewPager.adapter = updatedAdapter
+                    this.adapter = updatedAdapter
 
                     if (!isWideScreen) {
-                        tabLayout.tabMode = if (updatedAdapter.itemCount > 4) TabLayout.MODE_SCROLLABLE else TabLayout.MODE_FIXED
+                        tabLayout.tabMode = if (updatedAdapter.itemCount > 4) {
+                            TabLayout.MODE_SCROLLABLE
+                        } else {
+                            TabLayout.MODE_FIXED
+                        }
                         tabLayout.tabGravity = TabLayout.GRAVITY_FILL
                     }
 
-                    TabLayoutMediator(tabLayout, viewPager) { tab, position ->
+                    tabMediator = TabLayoutMediator(tabLayout, viewPager) { tab, position ->
                         tab.text = updatedAdapter.tabTitle(position)
-                    }.attach()
+                    }.also { it.attach() }
 
+                    viewPager.setCurrentItem(selectedPage.coerceAtMost(updatedAdapter.itemCount - 1), false)
                     ThemeManager.applyToActivity(this)
                 }
             }
@@ -73,5 +88,12 @@ class SettingsActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         ThemeManager.applyToActivity(this)
+    }
+
+    override fun onDestroy() {
+        tabMediator?.detach()
+        tabMediator = null
+        adapter = null
+        super.onDestroy()
     }
 }
