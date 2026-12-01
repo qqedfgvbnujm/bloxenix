@@ -34,7 +34,13 @@ object GameRepository {
             sort = "-ratingSum",
             perPage = 20,
             onSuccess = { items ->
-                val games = items.mapNotNull { FirebaseClient.gson.fromJson(it, Game::class.java) }
+                val games = items.mapNotNull { item ->
+                    try {
+                        FirebaseClient.gson.fromJson(item, Game::class.java)
+                    } catch (_: Exception) {
+                        null
+                    }
+                }
                 onSuccess(games)
             },
             onError = { err -> onError(err) }
