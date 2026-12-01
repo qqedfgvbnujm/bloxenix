@@ -717,6 +717,7 @@ class EditorActivity : BaseActivity() {
             if (checkLight.isChecked) View.VISIBLE else View.GONE
 
         checkLight.setOnCheckedChangeListener { _, checked ->
+            editorState.pushUndoSnapshot()
             editorState.updateObject(objId) {
                 it.copy(lightColorHex = if (checked) "#FFFFFF" else null)
             }
@@ -731,6 +732,7 @@ class EditorActivity : BaseActivity() {
                     this,
                     obj.lightColorHex ?: "#FFFFFF"
                 ) { hex ->
+                    editorState.pushUndoSnapshot()
                     editorState.updateObject(objId) {
                         it.copy(lightColorHex = hex)
                     }
@@ -756,7 +758,10 @@ class EditorActivity : BaseActivity() {
                     }
                 }
 
-                override fun onStartTrackingTouch(seekBar: android.widget.SeekBar?) {}
+                override fun onStartTrackingTouch(seekBar: android.widget.SeekBar?) {
+                    editorState.pushUndoSnapshot()
+                    updateUndoRedoButtonState()
+                }
                 override fun onStopTrackingTouch(seekBar: android.widget.SeekBar?) {}
             }
         )
@@ -780,7 +785,10 @@ class EditorActivity : BaseActivity() {
                     }
                 }
 
-                override fun onStartTrackingTouch(seekBar: android.widget.SeekBar?) {}
+                override fun onStartTrackingTouch(seekBar: android.widget.SeekBar?) {
+                    editorState.pushUndoSnapshot()
+                    updateUndoRedoButtonState()
+                }
                 override fun onStopTrackingTouch(seekBar: android.widget.SeekBar?) {}
             }
         )
@@ -791,6 +799,12 @@ class EditorActivity : BaseActivity() {
         // Avoid adding another TextWatcher every time the selection changes.
         etSound.setText(obj.soundUrl ?: "")
         etSound.tag = objId
+        etSound.setOnFocusChangeListener { _, hasFocus ->
+            if (hasFocus) {
+                editorState.pushUndoSnapshot()
+                updateUndoRedoButtonState()
+            }
+        }
 
         if (etSound.getTag(R.id.etSoundUrl) != true) {
             etSound.addTextChangedListener(
