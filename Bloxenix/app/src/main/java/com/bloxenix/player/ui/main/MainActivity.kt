@@ -283,7 +283,17 @@ class MainActivity : BaseActivity() {
             }
 
             val gl3d = findViewById<android.opengl.GLSurfaceView>(R.id.glPlayerAvatar3D)
-            if (gl3d != null) {
+            if (!user.avatarUrl.isNullOrBlank()) {
+                gl3d?.visibility = android.view.View.GONE
+                ivPlayerAvatar.visibility = android.view.View.VISIBLE
+                Glide.with(this)
+                    .load(user.avatarUrl)
+                    .placeholder(R.drawable.ic_tab_profile)
+                    .error(R.drawable.ic_tab_profile)
+                    .into(ivPlayerAvatar)
+            } else if (gl3d != null) {
+                ivPlayerAvatar.visibility = android.view.View.GONE
+                gl3d.visibility = android.view.View.VISIBLE
                 try {
                     val existingRenderer = gl3d.getTag(R.id.glPlayerAvatar3D) as? com.bloxenix.player.engine.AvatarGLRenderer
                     if (existingRenderer != null) {
@@ -293,22 +303,26 @@ class MainActivity : BaseActivity() {
                     } else {
                         gl3d.setEGLContextClientVersion(3)
                         val renderer = com.bloxenix.player.engine.AvatarGLRenderer()
-                        if (!user.avatarColorHex.isNullOrBlank()) {
-                            renderer.avatarColorHex = user.avatarColorHex
-                        }
-                        if (!user.skinColorHex.isNullOrBlank()) {
-                            renderer.skinColorHex = user.skinColorHex
-                        }
+                        if (!user.avatarColorHex.isNullOrBlank()) renderer.avatarColorHex = user.avatarColorHex
+                        if (!user.skinColorHex.isNullOrBlank()) renderer.skinColorHex = user.skinColorHex
                         gl3d.setRenderer(renderer)
                         gl3d.renderMode = android.opengl.GLSurfaceView.RENDERMODE_CONTINUOUSLY
                         renderer.attachTouchRotation(gl3d)
                         gl3d.setTag(R.id.glPlayerAvatar3D, renderer)
                     }
-                } catch (_: Throwable) {}
+                } catch (_: Throwable) {
+                    gl3d.visibility = android.view.View.GONE
+                    ivPlayerAvatar.visibility = android.view.View.VISIBLE
+                    Glide.with(this)
+                        .load(R.drawable.ic_tab_profile)
+                        .into(ivPlayerAvatar)
+                }
             } else {
+                ivPlayerAvatar.visibility = android.view.View.VISIBLE
                 Glide.with(this)
-                    .load(user.avatarUrl)
-                    .placeholder(R.color.background_card)
+                    .load(if (user.avatarUrl.isNullOrBlank()) R.drawable.ic_tab_profile else user.avatarUrl)
+                    .placeholder(R.drawable.ic_tab_profile)
+                    .error(R.drawable.ic_tab_profile)
                     .into(ivPlayerAvatar)
             }
 
