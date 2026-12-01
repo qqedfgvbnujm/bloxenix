@@ -82,7 +82,7 @@ fun CurrencyScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "Currency",
+                    text = "Bloxys Shop",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = colorResource(R.color.text_primary)
