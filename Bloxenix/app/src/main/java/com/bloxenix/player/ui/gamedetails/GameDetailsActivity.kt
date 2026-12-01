@@ -154,7 +154,7 @@ class GameDetailsActivity : BaseActivity() {
                     Toast.makeText(this, "Not enough Bloxys!", Toast.LENGTH_SHORT).show()
                     return@AppCustomDialog
                 }
-                val newUnlocked = user.unlockedGameIds.toMutableList()
+                val newUnlocked = user.unlockedGameIds.orEmpty().toMutableList()
                 if (!newUnlocked.contains(game.id)) {
                     newUnlocked.add(game.id)
                 }
@@ -176,12 +176,12 @@ class GameDetailsActivity : BaseActivity() {
     }
 
     private fun useTicketToJoin(game: Game, user: User) {
-        val currentTickets = user.gameTickets[game.id] ?: 0
+        val currentTickets = user.gameTickets.orEmpty()[game.id] ?: 0
         if (currentTickets <= 0) {
             Toast.makeText(this, "No tickets available for this game!", Toast.LENGTH_SHORT).show()
             return
         }
-        val newTicketsMap = user.gameTickets.toMutableMap()
+        val newTicketsMap = user.gameTickets.orEmpty().toMutableMap()
         newTicketsMap[game.id] = currentTickets - 1
         FirebaseClient.updateRecord(Constants.COLLECTION_USERS, user.id, mapOf("gameTickets" to newTicketsMap), {
             SessionManager.clearCache()
@@ -246,7 +246,7 @@ fun GameDetailsScreen(
     val isUnlocked = isOwnerOrAdmin || (game != null && currentUser != null && (currentUser.unlockedGameIds ?: emptyList()).contains(game.id))
     val isPayToJoinLocked = game != null && game.payToJoin && !isUnlocked
 
-    val ticketCount = if (game != null && currentUser != null) (currentUser.gameTickets[game.id] ?: 0) else 0
+    val ticketCount = if (game != null && currentUser != null) (currentUser.gameTickets.orEmpty()[game.id] ?: 0) else 0
 
     var showBxAiDialog by remember { mutableStateOf(false) }
     var aiQuery by remember { mutableStateOf("") }
