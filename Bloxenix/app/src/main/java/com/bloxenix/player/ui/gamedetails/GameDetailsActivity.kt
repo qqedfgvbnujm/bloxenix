@@ -240,7 +240,7 @@ fun GameDetailsScreen(
     onAchievements: () -> Unit
 ) {
     val isOwnerOrAdmin = game != null && currentUser != null && (game.authorId == currentUser.id || currentUser.isAdmin)
-    val isUnlocked = isOwnerOrAdmin || (game != null && currentUser != null && currentUser.unlockedGameIds.contains(game.id))
+    val isUnlocked = isOwnerOrAdmin || (game != null && currentUser != null && (currentUser.unlockedGameIds ?: emptyList()).contains(game.id))
     val isPayToJoinLocked = game != null && game.payToJoin && !isUnlocked
 
     val ticketCount = if (game != null && currentUser != null) (currentUser.gameTickets[game.id] ?: 0) else 0
@@ -317,7 +317,7 @@ fun GameDetailsScreen(
                         .padding(16.dp)
                 ) {
                     val shots = remember(game) {
-                        val list = (game.screenshots ?: emptyList()).toMutableList()
+                        val list = game.screenshots.orEmpty().toMutableList()
                         val preview = game.previewUrl.orEmpty()
                         if (list.isEmpty() && preview.isNotBlank()) {
                             list.add(preview)
@@ -415,7 +415,7 @@ fun GameDetailsScreen(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
 
-                            var userRatingValue by remember(game) { mutableStateOf(game.ratings[currentUser?.id ?: ""] ?: 5.0) }
+                            var userRatingValue by remember(game) { mutableStateOf((game.ratings ?: emptyMap())[currentUser?.id ?: ""] ?: 5.0) }
                             Text(
                                 text = "Your Rating: ★ ${String.format(java.util.Locale.US, "%.1f", userRatingValue)} / 10.0",
                                 fontSize = 14.sp,
