@@ -3,6 +3,8 @@ package com.bloxenix.player.ui.gamedetails
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
+import android.widget.ImageView
+import android.view.ViewGroup
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -20,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -317,7 +320,7 @@ fun GameDetailsScreen(
                         .padding(16.dp)
                 ) {
                     val shots = remember(game) {
-                        val list = game.screenshots.orEmpty().toMutableList()
+                        val list = game.screenshots.orEmpty().filter { it.isNotBlank() }.toMutableList()
                         val preview = game.previewUrl.orEmpty()
                         if (list.isEmpty() && preview.isNotBlank()) {
                             list.add(preview)
@@ -353,11 +356,29 @@ fun GameDetailsScreen(
                                             .background(colorResource(R.color.background_card)),
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        Image(
-                                            painter = painterResource(R.mipmap.ic_launcher),
-                                            contentDescription = "Screenshot",
-                                            contentScale = ContentScale.Crop,
-                                            modifier = Modifier.fillMaxSize()
+                                        AndroidView(
+                                            modifier = Modifier.fillMaxSize(),
+                                            factory = { viewContext ->
+                                                ImageView(viewContext).apply {
+                                                    scaleType = ImageView.ScaleType.CENTER_CROP
+                                                    layoutParams = ViewGroup.LayoutParams(
+                                                        ViewGroup.LayoutParams.MATCH_PARENT,
+                                                        ViewGroup.LayoutParams.MATCH_PARENT
+                                                    )
+                                                    com.bumptech.glide.Glide.with(viewContext)
+                                                        .load(url)
+                                                        .placeholder(R.mipmap.ic_launcher)
+                                                        .error(R.mipmap.ic_launcher)
+                                                        .into(this)
+                                                }
+                                            },
+                                            update = { imageView ->
+                                                com.bumptech.glide.Glide.with(imageView)
+                                                    .load(url)
+                                                    .placeholder(R.mipmap.ic_launcher)
+                                                    .error(R.mipmap.ic_launcher)
+                                                    .into(imageView)
+                                            }
                                         )
                                     }
                                 }
