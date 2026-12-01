@@ -56,8 +56,8 @@ class ProfileActivity : BaseActivity() {
             ivAvatar?.let {
                 Glide.with(this)
                     .load(user.avatarUrl)
-                    .placeholder(R.mipmap.ic_launcher)
-                    .error(R.mipmap.ic_launcher)
+                    .placeholder(R.drawable.ic_tab_profile)
+                    .error(R.drawable.ic_tab_profile)
                     .into(it)
             }
         } else if (glAvatar != null) {
@@ -90,13 +90,13 @@ class ProfileActivity : BaseActivity() {
                 glAvatar.visibility = android.view.View.GONE
                 ivAvatar?.visibility = android.view.View.VISIBLE
                 ivAvatar?.let {
-                    Glide.with(this).load(R.mipmap.ic_launcher).into(it)
+                    Glide.with(this).load(R.drawable.ic_tab_profile).into(it)
                 }
             }
         } else {
             ivAvatar?.visibility = android.view.View.VISIBLE
             ivAvatar?.let {
-                Glide.with(this).load(R.mipmap.ic_launcher).into(it)
+                Glide.with(this).load(R.drawable.ic_tab_profile).into(it)
             }
         }
 
