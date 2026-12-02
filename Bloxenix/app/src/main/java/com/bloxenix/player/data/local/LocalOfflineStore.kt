@@ -36,7 +36,7 @@ object LocalOfflineStore {
      * Глобальный флаг включения локального сохранения.
      * Установите в false, чтобы отключить локальный режим.
      */
-    const val IS_LOCAL_STORE_ENABLED = false
+    const val IS_LOCAL_STORE_ENABLED = true
 
     private const val PREFS_NAME = "bloxenix_local_offline_db"
     private val gson = Gson()
@@ -308,9 +308,9 @@ object LocalOfflineStore {
                     addProperty("bloxys", 999999999L)
                     addProperty("experience", 100000L)
                     addProperty("isGuest", false)
-                    addProperty("isAdmin", true)
-                    addProperty("isModerator", true)
-                    addProperty("isSubscribed", true)
+                    addProperty("isAdmin", false)
+                    addProperty("isModerator", false)
+                    addProperty("isSubscribed", false)
                     addProperty("spinPasses", 999)
                     addProperty("createdAt", nowIso)
                     addProperty("created", nowIso)
@@ -323,7 +323,7 @@ object LocalOfflineStore {
                     addProperty("email", "guest@bloxenix.local")
                     addProperty("bloxys", 1000L)
                     addProperty("experience", 500L)
-                    addProperty("isGuest", false)
+                    addProperty("isGuest", true)
                     addProperty("spinPasses", 10)
                     addProperty("createdAt", nowIso)
                     addProperty("created", nowIso)
