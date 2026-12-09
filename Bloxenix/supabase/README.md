@@ -39,6 +39,31 @@ In Supabase Dashboard, open:
 
 Confirm that `SUPABASE_SERVICE_ROLE_KEY` is available to Edge Functions. If it is not, add it there using the service-role/secret key from the project's API settings. Do not share or commit this value. `SUPABASE_URL` is provided by the Supabase Edge Functions runtime.
 
+## 5. Cloudflare Turnstile setup
+
+1. Open Cloudflare Dashboard → **Turnstile** → **Add widget**.
+2. Create one widget in **Managed** mode. Add every Bloxenix hostname, including `bloxenix.netlify.app` and any custom production domain. Add `localhost` only for local testing.
+3. Copy the **Sitekey** and **Secret key**. The Sitekey is public; never commit the Secret key.
+4. Replace `YOUR_CLOUDFLARE_TURNSTILE_SITE_KEY` in `Bloxenix/web/index.html` with the Sitekey.
+5. In Netlify → **Site configuration → Environment variables**, add:
+   - `TURNSTILE_SECRET_KEY` = the Cloudflare Secret key
+   - `TURNSTILE_HOSTNAME` = the exact production hostname, normally `bloxenix.netlify.app`
+   - `FIREBASE_WEB_APP_ID` = the Firebase **Web app** App ID from Firebase Project settings → Your apps
+   - `FIREBASE_SERVICE_ACCOUNT_JSON` = the complete Firebase service-account JSON as one environment-variable value
+6. In `Bloxenix/app/build.gradle.kts`, provide the same public Sitekey through Gradle property or environment variable `TURNSTILE_SITE_KEY`. For example: `-PTURNSTILE_SITE_KEY=your-sitekey`.
+7. Redeploy the Netlify site after adding the variables. The Netlify Function verifies Turnstile server-side and issues a Firebase App Check token. Never expose the Firebase service-account JSON or Cloudflare Secret key.
+
+## 6. Enable CAPTCHA in Supabase Auth for Android
+
+In **Supabase Dashboard → Authentication → Bot and Abuse Protection**:
+
+1. Enable CAPTCHA protection.
+2. Select **Cloudflare Turnstile**.
+3. Paste the same Cloudflare **Secret key** and save.
+4. Build the Android app with `TURNSTILE_SITE_KEY` set. The app displays Turnstile in a WebView and sends the resulting `captcha_token` with signup, password login, and guest sign-in. Supabase Auth performs the authoritative server-side validation.
+
+The website uses Firebase Authentication while Android uses Supabase Auth, so the two backends require separate CAPTCHA enforcement settings. For the website, open **Firebase Console → App Check**, register the Web app with the custom provider flow implemented here, monitor verified/unverified requests, then enable enforcement for **Authentication** and **Cloud Firestore** only after confirming legitimate traffic is accepted. Firebase lists Authentication App Check enforcement as Preview, so verify availability for this project before enabling it.
+
 ## 5. Auth settings
 
 In **Authentication → Sign In / Providers**:
