@@ -50,7 +50,7 @@ Confirm that `SUPABASE_SERVICE_ROLE_KEY` is available to Edge Functions. If it i
    - `TURNSTILE_HOSTNAME` = the exact production hostname, normally `bloxenix.netlify.app`
    - `FIREBASE_WEB_APP_ID` = the Firebase **Web app** App ID from Firebase Project settings → Your apps
    - `FIREBASE_SERVICE_ACCOUNT_JSON` = the complete Firebase service-account JSON as one environment-variable value. Generate it in Firebase Console → Project settings → Service accounts → Generate new private key; keep it only in Netlify environment variables.
-6. In `Bloxenix/app/build.gradle.kts`, provide the same public Sitekey through Gradle property or environment variable `TURNSTILE_SITE_KEY`. For example: `-PTURNSTILE_SITE_KEY=your-sitekey`. For a signed APK built in GitHub Actions, add `TURNSTILE_SITE_KEY` as a repository Actions variable and pass it to the Gradle release build, or build locally with the Gradle property.
+6. In `Bloxenix/app/build.gradle.kts`, provide the same public Sitekey through Gradle property or environment variable `TURNSTILE_SITE_KEY`. For a signed APK built in GitHub Actions, add repository variable `TURNSTILE_SITE_KEY` under **GitHub → Settings → Secrets and variables → Actions → Variables**. The signed-release workflow now requires this variable and passes it to Gradle. For a local build, use `-PTURNSTILE_SITE_KEY=your-sitekey`.
 7. Redeploy the Netlify site after adding the variables. The Netlify Function verifies Turnstile server-side and issues a Firebase App Check token. Never expose the Firebase service-account JSON or Cloudflare Secret key.
 
 ## 6. Enable CAPTCHA in Supabase Auth for Android
