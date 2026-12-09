@@ -482,6 +482,7 @@
         }
 
         .form-error { color: var(--error-red); font-size: 12px; text-align: left; min-height: 16px; margin: -4px 0 8px; }
+    .turnstile-container { display: flex; justify-content: center; margin: 14px 0; min-height: 0; }
         .form-hint { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
         .date-btn { display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-align: left; }
         .date-btn span.placeholder { color: var(--text-secondary); }
@@ -877,6 +878,7 @@
                     <input type="password" id="authPassword" class="form-input" placeholder="••••••••">
                 </div>
 
+                <div id="turnstile-login" class="turnstile-container"></div>
                 <button class="btn-action" id="authLoginBtn" onclick="handleLogin()">Log In</button>
                 <button class="btn-action btn-secondary" id="authRegisterBtn" style="margin-top: 10px;" onclick="showView('register')">Create account</button>
                 <button class="btn-action btn-secondary" id="authGuestBtn" style="margin-top: 10px;" onclick="handleGuestLogin()">Play as Guest</button>
@@ -918,6 +920,7 @@
                 </div>
 
                 <div class="form-error" id="regError"></div>
+                <div id="turnstile-register" class="turnstile-container"></div>
                 <button class="btn-action" id="regSubmitBtn" onclick="handleRegister()"></button>
                 <button class="btn-action btn-secondary" id="regBackBtn" style="margin-top: 10px;" onclick="showView('auth')"></button>
             </div>
@@ -1212,6 +1215,8 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
     <script>
         // Вставьте сюда конфиг из Firebase Console → Project settings → Your apps → Web app
         const FIREBASE_CONFIG = {
@@ -1222,7 +1227,31 @@
             messagingSenderId: "272029093452",
             appId: "1:272029093452:android:936c5fbe7c4114441beee9"
         };
+        const TURNSTILE_SITE_KEY = 'YOUR_CLOUDFLARE_TURNSTILE_SITE_KEY';
         firebase.initializeApp(FIREBASE_CONFIG);
+
+        // Exchange a server-verified Turnstile response for a Firebase App Check token.
+        // Enable Firebase enforcement only after monitoring the App Check metrics.
+        const fbAppCheck = firebase.appCheck();
+        fbAppCheck.activate({
+            getToken: async () => {
+                const registerView = document.getElementById('view-register');
+                const containerId = registerView && registerView.classList.contains('active')
+                    ? 'turnstile-register' : 'turnstile-login';
+                const turnstileToken = await getTurnstileToken(containerId, 'appcheck');
+                const response = await fetch('/.netlify/functions/app-check-token', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token: turnstileToken, action: 'appcheck' })
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok || !data.token || !data.expireTimeMillis) {
+                    throw new Error(data.error || 'Security verification failed. Please try again.');
+                }
+                return { token: data.token, expireTimeMillis: data.expireTimeMillis };
+            }
+        }, true);
+
         const fbAuth = firebase.auth();
         const fbDb = firebase.firestore();
         const USERNAME_EMAIL_DOMAIN = "users.bloxenix.app";
@@ -1532,6 +1561,36 @@
                 }
             }
             showView('auth');
+        }
+
+        async function getTurnstileToken(containerId, action) {
+            if (!TURNSTILE_SITE_KEY || TURNSTILE_SITE_KEY.startsWith('YOUR_')) {
+                throw new Error('Cloudflare Turnstile site key has not been configured.');
+            }
+            if (!window.turnstile) {
+                throw new Error('Cloudflare Turnstile is still loading. Please try again.');
+            }
+            const container = document.getElementById(containerId);
+            if (!container) throw new Error('Security verification area is unavailable.');
+            container.innerHTML = '';
+            container.style.display = 'flex';
+
+            let widgetId = null;
+            try {
+                return await new Promise((resolve, reject) => {
+                    widgetId = window.turnstile.render(container, {
+                        sitekey: TURNSTILE_SITE_KEY,
+                        action,
+                        callback: resolve,
+                        'expired-callback': () => reject(new Error('Verification expired. Please try again.')),
+                        'error-callback': () => reject(new Error('Verification failed. Please try again.'))
+                    });
+                });
+            } finally {
+                if (widgetId !== null) window.turnstile.remove(widgetId);
+                container.innerHTML = '';
+                container.style.display = 'none';
+            }
         }
 
         async function handleLogin() {
