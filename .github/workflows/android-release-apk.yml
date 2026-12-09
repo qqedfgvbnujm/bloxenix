@@ -14,6 +14,7 @@ jobs:
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -22,14 +23,14 @@ jobs:
         shell: bash
         run: |
           missing=0
-          for name in ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD ANDROID_KEYSTORE_BASE64; do
+          for name in ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD ANDROID_KEYSTORE_BASE64 TURNSTILE_SITE_KEY; do
             if [ -z "${!name}" ]; then
               echo "::error::Missing GitHub Actions secret: $name"
               missing=1
             fi
           done
           if [ "$missing" -ne 0 ]; then
-            echo "Add the four signing secrets in repository Settings > Secrets and variables > Actions."
+            echo "Add the four signing secrets and the TURNSTILE_SITE_KEY repository variable in Settings > Secrets and variables > Actions."
             exit 1
           fi
 
@@ -64,7 +65,7 @@ jobs:
 
       - name: Build signed Release APK
         working-directory: Bloxenix
-        run: ./gradlew --no-daemon :app:assembleRelease
+        run: ./gradlew --no-daemon :app:assembleRelease -PTURNSTILE_SITE_KEY="$TURNSTILE_SITE_KEY"
 
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
