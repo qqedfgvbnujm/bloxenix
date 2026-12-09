@@ -1,6 +1,9 @@
 {
   "private": true,
-  "description": "Bloxenix Netlify function dependencies",
+  "description": "Bloxenix website and Netlify function dependencies",
+  "scripts": {
+    "build:website": "node tools/inject-turnstile-site-key.js"
+  },
   "dependencies": {
     "firebase-admin": "^13.0.0"
   }
