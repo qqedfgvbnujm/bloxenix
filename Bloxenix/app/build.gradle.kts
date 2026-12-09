@@ -27,6 +27,7 @@ android {
         versionCode = 3
         versionName = "1.0.0-β"
         buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"${supabasePublishableKey.replace("\"", "\\\"")}\"")
+        buildConfigField("String", "TURNSTILE_SITE_KEY", "\"${turnstileSiteKey.replace("\"", "\\\\"")}\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
