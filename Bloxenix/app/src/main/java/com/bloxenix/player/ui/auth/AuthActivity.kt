@@ -394,7 +394,7 @@ class AuthActivity : AppCompatActivity() {
         }
     }
 
-    private fun requestTurnstileToken(onToken: (String) -> Unit, onCancel: () -> Unit) {
+    private fun requestTurnstileToken(onVerified: (String) -> Unit, onCancel: () -> Unit) {
         val siteKey = BuildConfig.TURNSTILE_SITE_KEY
         if (siteKey.isBlank() || siteKey.startsWith("YOUR_")) {
             showError("Cloudflare Turnstile site key is not configured.")
@@ -419,7 +419,7 @@ class AuthActivity : AppCompatActivity() {
                     dialog.dismiss()
                     webView.stopLoading()
                     webView.destroy()
-                    onToken(token)
+                    onVerified(token)
                 }
             }
 
