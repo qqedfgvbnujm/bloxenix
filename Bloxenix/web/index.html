@@ -1237,7 +1237,6 @@
         const fbAppCheck = firebase.appCheck();
         fbAppCheck.activate({
             getToken: async () => {
-                const registerView = document.getElementById('view-register');
                 const containerId = 'turnstile-appcheck-widget';
                 const turnstileToken = await getTurnstileToken(containerId, 'appcheck');
                 const response = await fetch('/.netlify/functions/app-check-token', {
@@ -1564,13 +1563,22 @@
             showView('auth');
         }
 
+        async function waitForTurnstile() {
+            if (window.turnstile) return;
+            const script = document.querySelector('script[src^="https://challenges.cloudflare.com/turnstile/"]');
+            if (!script) throw new Error('Cloudflare Turnstile script is missing.');
+            await new Promise((resolve, reject) => {
+                script.addEventListener('load', resolve, { once: true });
+                script.addEventListener('error', () => reject(new Error('Could not load Cloudflare Turnstile.')), { once: true });
+            });
+            if (!window.turnstile) throw new Error('Cloudflare Turnstile did not initialize.');
+        }
+
         async function getTurnstileToken(containerId, action) {
             if (!TURNSTILE_SITE_KEY || TURNSTILE_SITE_KEY.startsWith('YOUR_')) {
                 throw new Error('Cloudflare Turnstile site key has not been configured.');
             }
-            if (!window.turnstile) {
-                throw new Error('Cloudflare Turnstile is still loading. Please try again.');
-            }
+            await waitForTurnstile();
             const container = document.getElementById(containerId);
             if (!container) throw new Error('Security verification area is unavailable.');
             container.innerHTML = '';
