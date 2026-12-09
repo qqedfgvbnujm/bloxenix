@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Bloxenix security check</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#101010;color:#fff;font:15px/1.5 system-ui,Arial,sans-serif}
+    main{width:min(100% - 32px,420px);padding:26px;border:1px solid #303030;border-radius:20px;background:#191919;text-align:center}
+    h1{font-size:20px;margin:0 0 8px}
+    p{color:#aaa;margin:0 0 22px}
+    #turnstile-widget{display:flex;justify-content:center;min-height:65px}
+    #error{color:#ff7773;margin-top:12px;min-height:20px}
+  </style>
+  <script>
+    function onTurnstileLoaded() {
+      const sitekey = new URLSearchParams(location.search).get('sitekey') || '';
+      if (!sitekey || sitekey.startsWith('YOUR_')) {
+        const message = 'Turnstile site key is not configured.';
+        document.getElementById('error').textContent = message;
+        if (window.BloxenixCaptcha) BloxenixCaptcha.onError(message);
+        return;
+      }
+      window.turnstile.render('#turnstile-widget', {
+        sitekey,
+        action: 'app_auth',
+        callback: token => {
+          if (window.BloxenixCaptcha) BloxenixCaptcha.onToken(token);
+        },
+        'expired-callback': () => {
+          const message = 'Verification expired. Please try again.';
+          document.getElementById('error').textContent = message;
+          if (window.BloxenixCaptcha) BloxenixCaptcha.onError(message);
+        },
+        'error-callback': () => {
+          const message = 'Verification failed. Please try again.';
+          document.getElementById('error').textContent = message;
+          if (window.BloxenixCaptcha) BloxenixCaptcha.onError(message);
+        }
+      });
+    }
+  </script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoaded&render=explicit" async defer></script>
+</head>
+<body>
+  <main>
+    <h1>Security check</h1>
+    <p>Complete the Cloudflare check to continue to Bloxenix.</p>
+    <div id="turnstile-widget"></div>
+    <div id="error" role="status"></div>
+  </main>
+</body>
+</html>
