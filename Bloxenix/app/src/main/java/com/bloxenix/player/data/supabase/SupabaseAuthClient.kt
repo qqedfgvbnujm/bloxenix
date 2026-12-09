@@ -117,12 +117,14 @@ object SupabaseAuthClient {
         password: String,
         username: String,
         birthDateMillis: Long,
+        captchaToken: String? = null,
         onSuccess: (AuthSession?) -> Unit,
         onError: (String) -> Unit
     ) {
         val body = JsonObject().apply {
             addProperty("email", email.trim())
             addProperty("password", password)
+            captchaToken?.takeIf { it.isNotBlank() }?.let { addProperty("captcha_token", it) }
             add("data", JsonObject().apply {
                 addProperty("username", username.trim().lowercase())
                 addProperty("birth_date", birthDateMillis)
@@ -133,11 +135,13 @@ object SupabaseAuthClient {
 
     fun signInAnonymously(
         context: Context,
+        captchaToken: String? = null,
         onSuccess: (AuthSession) -> Unit,
         onError: (String) -> Unit
     ) {
         val body = JsonObject().apply {
             add("data", JsonObject().apply { addProperty("is_guest", true) })
+            captchaToken?.takeIf { it.isNotBlank() }?.let { addProperty("captcha_token", it) }
         }
         executeAuth(
             context,
@@ -156,12 +160,14 @@ object SupabaseAuthClient {
         context: Context,
         email: String,
         password: String,
+        captchaToken: String? = null,
         onSuccess: (AuthSession) -> Unit,
         onError: (String) -> Unit
     ) {
         val body = JsonObject().apply {
             addProperty("email", email.trim())
             addProperty("password", password)
+            captchaToken?.takeIf { it.isNotBlank() }?.let { addProperty("captcha_token", it) }
         }
         executeAuth(
             context,
