@@ -84,6 +84,7 @@ object SessionManager {
         password: String,
         email: String,
         birthDateMillis: Long,
+        captchaToken: String,
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
@@ -110,6 +111,7 @@ object SessionManager {
             password = password,
             username = cleanUsername,
             birthDateMillis = birthDateMillis,
+            captchaToken = captchaToken,
             onSuccess = { session ->
                 if (session == null) {
                     requiresEmailConfirmation = true
@@ -136,6 +138,7 @@ object SessionManager {
         context: Context,
         identifier: String,
         password: String,
+        captchaToken: String,
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
@@ -149,6 +152,7 @@ object SessionManager {
             context = context,
             email = email,
             password = password,
+            captchaToken = captchaToken,
             onSuccess = { authSession ->
                 saveActiveUserId(context, authSession.userId)
                 cachedUser = null
@@ -200,11 +204,13 @@ object SessionManager {
 
     fun loginAsGuest(
         context: Context,
+        captchaToken: String,
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
         SupabaseAuthClient.signInAnonymously(
             context = context,
+            captchaToken = captchaToken,
             onSuccess = { authSession ->
                 saveActiveUserId(context, authSession.userId)
                 cachedUser = User(
