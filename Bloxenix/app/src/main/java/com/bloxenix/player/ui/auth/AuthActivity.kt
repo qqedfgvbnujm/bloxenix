@@ -1,6 +1,7 @@
 package com.bloxenix.player.ui.auth
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -8,10 +9,16 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.MotionEvent
 import android.view.View
+import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AlertDialog
+import com.bloxenix.player.BuildConfig
 import com.bloxenix.player.R
 import com.bloxenix.player.data.session.SessionManager
 import com.bloxenix.player.ui.custom.CustomDatePickerDialog
@@ -295,19 +302,24 @@ class AuthActivity : AppCompatActivity() {
             val username = etLoginUsername.text.toString().trim()
             val password = etLoginPassword.text.toString()
             btnLogIn.isEnabled = false
-
-            SessionManager.logIn(
-                context = this,
-                identifier = username,
-                password = password,
-                onSuccess = {
-                    btnLogIn.isEnabled = true
-                    navigateToMain()
+            requestTurnstileToken(
+                onToken = { token ->
+                    SessionManager.logIn(
+                        context = this,
+                        identifier = username,
+                        password = password,
+                        captchaToken = token,
+                        onSuccess = {
+                            btnLogIn.isEnabled = true
+                            navigateToMain()
+                        },
+                        onError = { message ->
+                            btnLogIn.isEnabled = true
+                            showError(message)
+                        }
+                    )
                 },
-                onError = { message ->
-                    btnLogIn.isEnabled = true
-                    showError(message)
-                }
+                onCancel = { btnLogIn.isEnabled = true }
             )
         }
 
@@ -321,32 +333,37 @@ class AuthActivity : AppCompatActivity() {
                 showError("Username must be 3-20 characters long and contain only lowercase letters, numbers, or underscores")
                 return@setOnClickListener
             }
-
             if (password != confirmPassword) {
                 showError("Passwords do not match")
                 return@setOnClickListener
             }
 
             btnSignUp.isEnabled = false
-            SessionManager.signUp(
-                context = this,
-                username = username,
-                password = password,
-                email = email,
-                birthDateMillis = selectedBirthDateMillis,
-                onSuccess = {
-                    btnSignUp.isEnabled = true
-                    if (SessionManager.requiresEmailConfirmation) {
-                        switchTab(loginIdx)
-                        showError("Account created. Verify your email, then sign in.")
-                    } else {
-                        navigateToMain()
-                    }
+            requestTurnstileToken(
+                onToken = { token ->
+                    SessionManager.signUp(
+                        context = this,
+                        username = username,
+                        password = password,
+                        email = email,
+                        birthDateMillis = selectedBirthDateMillis,
+                        captchaToken = token,
+                        onSuccess = {
+                            btnSignUp.isEnabled = true
+                            if (SessionManager.requiresEmailConfirmation) {
+                                switchTab(loginIdx)
+                                showError("Account created. Verify your email, then sign in.")
+                            } else {
+                                navigateToMain()
+                            }
+                        },
+                        onError = { message ->
+                            btnSignUp.isEnabled = true
+                            showError(message)
+                        }
+                    )
                 },
-                onError = { message ->
-                    btnSignUp.isEnabled = true
-                    showError(message)
-                }
+                onCancel = { btnSignUp.isEnabled = true }
             )
         }
 
@@ -357,18 +374,93 @@ class AuthActivity : AppCompatActivity() {
 
         btnGuestLogIn.setOnClickListener {
             btnGuestLogIn.isEnabled = false
-            SessionManager.loginAsGuest(
-                context = this,
-                onSuccess = {
-                    btnGuestLogIn.isEnabled = true
-                    navigateToMain()
+            requestTurnstileToken(
+                onToken = { token ->
+                    SessionManager.loginAsGuest(
+                        context = this,
+                        captchaToken = token,
+                        onSuccess = {
+                            btnGuestLogIn.isEnabled = true
+                            navigateToMain()
+                        },
+                        onError = { message ->
+                            btnGuestLogIn.isEnabled = true
+                            showError(message)
+                        }
+                    )
                 },
-                onError = { message ->
-                    btnGuestLogIn.isEnabled = true
-                    showError(message)
-                }
+                onCancel = { btnGuestLogIn.isEnabled = true }
             )
         }
+    }
+
+    private fun requestTurnstileToken(onToken: (String) -> Unit, onCancel: () -> Unit) {
+        val siteKey = BuildConfig.TURNSTILE_SITE_KEY
+        if (siteKey.isBlank() || siteKey.startsWith("YOUR_")) {
+            showError("Cloudflare Turnstile site key is not configured.")
+            onCancel()
+            return
+        }
+
+        val webView = WebView(this)
+        webView.settings.javaScriptEnabled = true
+        webView.settings.domStorageEnabled = true
+        CookieManager.getInstance().setAcceptCookie(true)
+        CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
+
+        lateinit var dialog: AlertDialog
+        var completed = false
+        webView.addJavascriptInterface(object {
+            @JavascriptInterface
+            fun onToken(token: String) {
+                if (completed || token.isBlank() || token.length > 2048) return
+                completed = true
+                runOnUiThread {
+                    dialog.dismiss()
+                    webView.stopLoading()
+                    webView.destroy()
+                    onToken(token)
+                }
+            }
+
+            @JavascriptInterface
+            fun onError(message: String) {
+                if (completed) return
+                completed = true
+                runOnUiThread {
+                    dialog.dismiss()
+                    webView.stopLoading()
+                    webView.destroy()
+                    showError(message.take(160))
+                    onCancel()
+                }
+            }
+        }, "BloxenixCaptcha")
+
+        dialog = AlertDialog.Builder(this)
+            .setTitle("Security check")
+            .setView(webView)
+            .setNegativeButton("Cancel") { _, _ ->
+                if (!completed) {
+                    completed = true
+                    webView.stopLoading()
+                    webView.destroy()
+                    onCancel()
+                }
+            }
+            .create()
+        dialog.setOnCancelListener {
+            if (!completed) {
+                completed = true
+                webView.stopLoading()
+                webView.destroy()
+                onCancel()
+            }
+        }
+        dialog.show()
+        webView.webViewClient = WebViewClient()
+        val captchaUrl = "https://bloxenix.netlify.app/captcha.html?sitekey=" + Uri.encode(siteKey)
+        webView.loadUrl(captchaUrl)
     }
 
     private fun setupAdminSecretTrigger() {
