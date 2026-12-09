@@ -44,7 +44,7 @@ Confirm that `SUPABASE_SERVICE_ROLE_KEY` is available to Edge Functions. If it i
 1. Open Cloudflare Dashboard → **Turnstile** → **Add widget**.
 2. Create one widget in **Managed** mode. Add every Bloxenix hostname, including `bloxenix.netlify.app` and any custom production domain. Add `localhost` only for local testing.
 3. Copy the **Sitekey** and **Secret key**. The Sitekey is public; never commit the Secret key.
-4. Replace `YOUR_CLOUDFLARE_TURNSTILE_SITE_KEY` in `Bloxenix/web/index.html` with the Sitekey.
+4. Replace `YOUR_CLOUDFLARE_TURNSTILE_SITE_KEY` in `Bloxenix/web/index.html` with the Sitekey. In the same file, set `FIREBASE_CONFIG.appId` to the **Web app** App ID (not the Android app ID); it must exactly match `FIREBASE_WEB_APP_ID` below.
 5. In Netlify → **Site configuration → Environment variables**, add:
    - `TURNSTILE_SECRET_KEY` = the Cloudflare Secret key
    - `TURNSTILE_HOSTNAME` = the exact production hostname, normally `bloxenix.netlify.app`
@@ -64,7 +64,7 @@ In **Supabase Dashboard → Authentication → Bot and Abuse Protection**:
 
 The website uses Firebase Authentication while Android uses Supabase Auth, so the two backends require separate CAPTCHA enforcement settings. For the website, open **Firebase Console → App Check**, register the Web app with the custom provider flow implemented here, monitor verified/unverified requests, then enable enforcement for **Authentication** and **Cloud Firestore** only after confirming legitimate traffic is accepted. Firebase lists Authentication App Check enforcement as Preview, so verify availability for this project before enabling it.
 
-## 5. Auth settings
+## 7. Auth settings
 
 In **Authentication → Sign In / Providers**:
 
@@ -72,7 +72,7 @@ In **Authentication → Sign In / Providers**:
 - Enable Anonymous Sign-Ins if guest mode should be available.
 - Configure email confirmation and SMTP before testing production registration.
 
-## 6. Test before release
+## 8. Test before release
 
 1. Register with a new email and username.
 2. Confirm the email if confirmation is enabled.
