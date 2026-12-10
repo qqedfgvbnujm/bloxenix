@@ -225,9 +225,7 @@ object DynamicXmlInflater {
             else -> ViewGroup.MarginLayoutParams(w, h)
         }
 
-        if (lp is ViewGroup.MarginLayoutParams) {
-            lp.setMargins(marginLeft, marginTop, marginRight, marginBottom)
-        }
+        lp.setMargins(marginLeft, marginTop, marginRight, marginBottom)
         return lp
     }
 

@@ -39,14 +39,31 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="bloxenix" />
             </intent-filter>
+            <!-- Only game links (/download/<GAME_ID>) open the app; /web, /verify etc. stay in the browser. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" />
-                <data android:scheme="http" />
-                <data android:host="bloxenix-download.netlify.app" />
                 <data android:host="bloxenix.netlify.app" />
+                <data android:pathPrefix="/download" />
+            </intent-filter>
+            <!-- Legacy download site (redirects to bloxenix.netlify.app/download). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="bloxenix-download.netlify.app" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="bloxenix.app"
+                    android:pathPrefix="/game/" />
             </intent-filter>
         </activity>
 
@@ -296,21 +313,6 @@
             android:launchMode="singleTask"
             android:taskAffinity="com.bloxenix.player"
             android:screenOrientation="portrait">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="bloxenix" />
-            </intent-filter>
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" />
-                <data android:scheme="http" />
-                <data android:host="bloxenix-download.netlify.app" />
-                <data android:host="bloxenix.netlify.app" />
-            </intent-filter>
         </activity>
 
         <activity
@@ -318,30 +320,6 @@
             android:exported="true"
             android:launchMode="singleTop"
             android:screenOrientation="portrait">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="bloxenix" />
-            </intent-filter>
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" />
-                <data android:scheme="http" />
-                <data android:host="bloxenix-download.netlify.app" />
-                <data android:host="bloxenix.netlify.app" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:scheme="https"
-                    android:host="bloxenix.app"
-                    android:pathPrefix="/game/" />
-            </intent-filter>
         </activity>
 
         <activity

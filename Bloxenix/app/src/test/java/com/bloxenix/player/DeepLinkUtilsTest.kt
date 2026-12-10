@@ -10,7 +10,7 @@ class DeepLinkUtilsTest {
     @Test
     fun testBuildGameLink() {
         val link = DeepLinkUtils.buildGameLink("game_12345")
-        assertEquals("https://bloxenix-download.netlify.app/?gameId=game_12345", link)
+        assertEquals("https://bloxenix.netlify.app/download/game_12345", link)
     }
 
     @Test
@@ -60,5 +60,30 @@ class DeepLinkUtilsTest {
         assertNull(DeepLinkUtils.parseGameIdFromUrlString("bloxenix://game/"))
         assertNull(DeepLinkUtils.parseGameIdFromUrlString("bloxenix://other/"))
         assertNull(DeepLinkUtils.parseGameIdFromUrlString(null))
+    }
+
+    @Test
+    fun testBuildGameLink_encodesSpecialCharacters() {
+        assertEquals("https://bloxenix.netlify.app/download/a%20b%2Fc", DeepLinkUtils.buildGameLink("a b/c"))
+    }
+
+    @Test
+    fun testParseGameIdFromUrlString_downloadPath() {
+        assertEquals("my_game_777", DeepLinkUtils.parseGameIdFromUrlString("https://bloxenix.netlify.app/download/my_game_777"))
+        assertEquals("my_game_777", DeepLinkUtils.parseGameIdFromUrlString("https://bloxenix.netlify.app/download/my_game_777/?ref=share#x"))
+    }
+
+    @Test
+    fun testParseGameIdFromUrlString_roundTrip() {
+        val id = "игра 42+x"
+        assertEquals(id, DeepLinkUtils.parseGameIdFromUrlString(DeepLinkUtils.buildGameLink(id)))
+    }
+
+    @Test
+    fun testParseGameIdFromUrlString_nonGamePages() {
+        assertNull(DeepLinkUtils.parseGameIdFromUrlString("https://bloxenix.netlify.app/download/"))
+        assertNull(DeepLinkUtils.parseGameIdFromUrlString("https://bloxenix.netlify.app/download/index.html"))
+        assertNull(DeepLinkUtils.parseGameIdFromUrlString("https://bloxenix.netlify.app/verify.html"))
+        assertNull(DeepLinkUtils.parseGameIdFromUrlString("https://bloxenix.netlify.app/web"))
     }
 }

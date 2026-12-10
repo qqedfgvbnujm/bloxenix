@@ -53,7 +53,7 @@ class ScriptEditorActivity : AppCompatActivity() {
                     scriptOutputState.value = ""
                     val result = luaEngine.runScript(scriptSourceState.value)
                     result.onSuccess { value ->
-                        if (value != null && !value.isnil()) {
+                        if (!value.isnil()) {
                             scriptOutputState.value += "Return: $value\n"
                         }
                     }.onFailure { error ->

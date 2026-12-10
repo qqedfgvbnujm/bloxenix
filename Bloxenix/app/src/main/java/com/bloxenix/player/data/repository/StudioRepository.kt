@@ -216,7 +216,8 @@ object StudioRepository {
 
             // Reject malformed scene data instead of creating an empty project silently.
             val objects = worldData.objects.orEmpty()
-            if (objects.any { it == null }) {
+            // Gson can put nulls into non-null Kotlin lists, so check through Any?.
+            if (objects.any { (it as Any?) == null }) {
                 throw IllegalArgumentException("World contains an invalid object")
             }
 

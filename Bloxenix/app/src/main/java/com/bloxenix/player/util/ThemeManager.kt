@@ -579,7 +579,7 @@ object ThemeManager {
             }
 
             // 2. ImageViews & ImageButtons
-            if (view is ImageView && view !is Switch && view !is CompoundButton) {
+            if (view is ImageView) {
                 if (view.isClickable) {
                     AnimationUtils.applyPressScale(view)
                 }

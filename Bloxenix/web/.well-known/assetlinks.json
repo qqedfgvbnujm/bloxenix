@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.bloxenix.player",
+      "sha256_cert_fingerprints": [
+        "1E:7F:A7:AE:33:D7:60:A8:74:12:46:BD:F4:A2:DD:A7:12:3A:19:A3:28:BB:4D:90:B7:C1:BA:44:1E:C8:7B:B1"
+      ]
+    }
+  }
+]
