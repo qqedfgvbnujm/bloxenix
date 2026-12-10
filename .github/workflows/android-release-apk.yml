@@ -14,7 +14,7 @@ jobs:
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-      TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+      TURNSTILE_SITE_KEY: ${{ secrets.TURNSTILE_SITE_KEY || vars.TURNSTILE_SITE_KEY }}
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -30,7 +30,7 @@ jobs:
             fi
           done
           if [ "$missing" -ne 0 ]; then
-            echo "Add the four signing secrets and the TURNSTILE_SITE_KEY repository variable in Settings > Secrets and variables > Actions."
+            echo "Add the four signing secrets and the TURNSTILE_SITE_KEY secret in Settings > Secrets and variables > Actions."
             exit 1
           fi
 
