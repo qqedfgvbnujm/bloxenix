@@ -1,46 +1,69 @@
-# Unified Bloxenix website
+# Bloxenix website on Netlify
 
-Deploy one Netlify site from this repository:
+The whole website (all 4 pages) is self-contained in **`Bloxenix/web`**.
+That folder is the publish root: a ZIP of its contents can be imported into Netlify as-is.
 
-- Production branch: `main`
-- Base directory: `Bloxenix`
-- Build command: configured in `netlify.toml` as `npm run build:website`
-- Publish directory: `.`
+| URL | File in `web/` |
+|---|---|
+| `/` | `landing.html` (forced rewrite in `_redirects`) |
+| `/web`, `/web/*` | `index.html` (Bloxenix Web app) |
+| `/download`, `/download/<GAME_ID>` | `download/index.html` |
+| `/verify` (and `/verify.html`) | `verify.html` |
 
-The single site contains:
+Also served: `/captcha.html` (Android Turnstile captcha), `/assets/icons/ic_launcher.svg`,
+`/.netlify/functions/app-check-token` (Netlify function).
 
-- `/` — landing page (`index.html`)
-- `/web` — main Bloxenix Web application (`web/index.html`)
-- `/download` and `/download/<GAME_ID>` — download page (`web/download/index.html`)
-- `/verify` — email confirmation result page (`verify.html`)
+## Contents of `Bloxenix/web`
 
-The root `_redirects` file provides the friendly routes. The root `netlify.toml` is the production configuration; do not deploy `Bloxenix/web` as a separate Netlify site because it depends on files and the serverless function in the parent directory.
+```
+web/
+├── landing.html                       # /
+├── index.html                         # /web
+├── download/index.html                # /download, /download/<GAME_ID>
+├── verify.html                        # /verify
+├── captcha.html                       # used by the Android app
+├── assets/icons/ic_launcher.svg
+├── _redirects                         # routes for the 4 pages
+├── _headers                           # security headers (also works for drag-and-drop)
+├── netlify.toml                       # build command, publish ".", functions dir
+├── package.json                       # firebase-admin for the function, build script
+├── tools/inject-turnstile-site-key.js # injects TURNSTILE_SITE_KEY into index.html at build
+├── netlify/functions/app-check-token.js
+└── .env.example                       # names of the required environment variables
+```
+
+## Option A — Git deploy (recommended, everything works)
+
+- Repository: `qqedfgvbnujm/bloxenix`, production branch `main`
+- **Base directory: `Bloxenix/web`** (build command and publish dir come from `web/netlify.toml`)
+- Set the environment variables below.
+
+An existing site with Base directory `Bloxenix` still works: `Bloxenix/netlify.toml`
+builds and publishes the `web` folder.
+
+## Option B — ZIP import / drag-and-drop (static only)
+
+Use the ready archive `Bloxenix/bloxenix.zip` (rebuilt by the
+"Package Bloxenix website ZIP" workflow from `Bloxenix/web`; the public
+`TURNSTILE_SITE_KEY` repository secret is injected into the ZIP copy of `index.html`),
+or zip the **contents** of `Bloxenix/web` yourself (`index.html` must be at the ZIP root):
+
+```bash
+cd Bloxenix/web && zip -r ../bloxenix-site.zip . -x 'node_modules/*'
+```
+
+Limitations of drag-and-drop: no build runs and Netlify Functions with npm dependencies
+are not deployed, so `/.netlify/functions/app-check-token` (Turnstile → Firebase App Check)
+will not work. If you zip by hand, replace `YOUR_CLOUDFLARE_TURNSTILE_SITE_KEY` in
+`index.html` first. For full functionality use Option A or `netlify deploy --build`
+from `Bloxenix/web`.
 
 ## Required Netlify environment variables
 
-Copy the names from `.env.example` into Netlify Site configuration → Environment variables. Do not commit real secret values.
+- `TURNSTILE_SITE_KEY` — public Cloudflare Turnstile site key (build fails if missing).
+- `TURNSTILE_SECRET_KEY` — private Turnstile secret, used only by the function.
+- `TURNSTILE_HOSTNAME` — normally `bloxenix.netlify.app` (or the custom domain).
+- `FIREBASE_WEB_APP_ID` — Firebase **Web app** ID used for App Check tokens.
+- `FIREBASE_SERVICE_ACCOUNT_JSON` — Firebase service-account JSON (keep private).
 
-- `TURNSTILE_SITE_KEY` — public Cloudflare Turnstile site key. The build script injects it into `web/index.html`. The build intentionally fails if it is missing.
-- `TURNSTILE_SECRET_KEY` — private Cloudflare Turnstile secret key, used only by the Netlify function.
-- `TURNSTILE_HOSTNAME` — expected hostname, normally `bloxenix.netlify.app` (or the production custom domain).
-- `FIREBASE_WEB_APP_ID` — App ID of the Firebase **Web app** used for App Check token issuance.
-- `FIREBASE_SERVICE_ACCOUNT_JSON` — service-account JSON for the Firebase project. Keep this value private.
-
-The web app also uses its existing Firebase web configuration embedded in `web/index.html`. Firebase App Check must be configured for the same Firebase project and Web app. Do not enable Firebase enforcement until valid tokens are confirmed in App Check metrics.
-
-## Files required by the unified site
-
-- `index.html`, `assets/icons/ic_launcher.svg`
-- `_redirects`, `netlify.toml`, `package.json`, `.env.example`
-- `verify.html`, `captcha.html`
-- `netlify/functions/app-check-token.js`
-- `tools/inject-turnstile-site-key.js`
-- `web/index.html`, `web/download/index.html`
-
-The `web/netlify.toml` file is retained for reference/legacy use. The unified production deployment must use `Bloxenix/netlify.toml`.
-
-## Existing Netlify sites
-
-The old download-site source is retained as a compatibility redirect to the unified `/download` route. Visitors using `bloxenix-web.netlify.app` should be forwarded to `bloxenix.netlify.app/web`.
-
-Netlify site names must be available; repository changes alone cannot reserve or rename a Netlify site.
+Do not enable Firebase App Check enforcement until valid tokens appear in App Check metrics.

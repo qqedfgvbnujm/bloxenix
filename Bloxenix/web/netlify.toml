@@ -1,5 +1,12 @@
+# Netlify config when the site is deployed with Base directory = Bloxenix/web
+# (Git deploy) or when this folder is uploaded as a ZIP / via Netlify CLI.
 [build]
+  command = "npm run build:website"
   publish = "."
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
 
 [[headers]]
   for = "/*"

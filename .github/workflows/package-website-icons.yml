@@ -1,13 +1,11 @@
-name: Package Bloxenix website icons
+name: Package Bloxenix website ZIP (from Bloxenix/web)
 
 on:
   push:
     branches: [main]
     paths:
       - "Bloxenix/app/src/main/res/**"
-      - "Bloxenix/index.html"
       - "Bloxenix/web/**"
-      - "Bloxenix/verify.html"
       - "Bloxenix/tools/package_website_icons.py"
       - ".github/workflows/package-website-icons.yml"
   workflow_dispatch:
@@ -28,12 +26,14 @@ jobs:
         with:
           python-version: "3.x"
       - name: Package app icons and update website ZIP
+        env:
+          TURNSTILE_SITE_KEY: ${{ secrets.TURNSTILE_SITE_KEY }}
         run: python Bloxenix/tools/package_website_icons.py
       - name: Commit generated website assets
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A Bloxenix/bloxenix.zip Bloxenix/assets/icons
+          git add -A Bloxenix/bloxenix.zip Bloxenix/web/assets/icons
           if git diff --cached --quiet; then
             echo "Website icon assets are already up to date."
           else

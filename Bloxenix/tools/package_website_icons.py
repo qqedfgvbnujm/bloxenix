@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Package Bloxenix Android icon resources into the Netlify website ZIP."""
+"""Build the Netlify import ZIP (bloxenix.zip) from the self-contained Bloxenix/web folder.
+
+The ZIP root is the content of Bloxenix/web, so it can be imported into Netlify as-is.
+If TURNSTILE_SITE_KEY is set in the environment, the public key is injected into the
+ZIP copy of index.html (the repository copy keeps the placeholder).
+"""
+import os
 from pathlib import Path
 import re
 import tempfile
@@ -8,9 +14,12 @@ import zipfile
 
 BASE = Path(__file__).resolve().parents[1]
 RES = BASE / "app" / "src" / "main" / "res"
+WEB = BASE / "web"
 ZIP_PATH = BASE / "bloxenix.zip"
-WEB_ICON = BASE / "assets" / "icons" / "ic_launcher.svg"
-OLD_WEB_ICON = BASE / "assets" / "icons" / "ic_launcher.webp"
+WEB_ICON = WEB / "assets" / "icons" / "ic_launcher.svg"
+OLD_WEB_ICON = WEB / "assets" / "icons" / "ic_launcher.webp"
+SKIP_DIRS = {"node_modules", ".netlify"}
+TURNSTILE_DECL = re.compile(r"const TURNSTILE_SITE_KEY = ['\"][^'\"]*['\"];")
 ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 SUPPORTED = {".xml", ".png", ".webp", ".jpg", ".jpeg", ".svg"}
 
@@ -133,20 +142,26 @@ def main():
     icon_files = sorted(set(icon_files))
 
     entries = {}
-    if ZIP_PATH.exists():
-        with zipfile.ZipFile(ZIP_PATH, "r") as archive:
-            for info in archive.infolist():
-                if not info.is_dir():
-                    entries[info.filename] = archive.read(info.filename)
+    for path in sorted(WEB.rglob("*")):
+        if not path.is_file():
+            continue
+        relative = path.relative_to(WEB)
+        if any(part in SKIP_DIRS for part in relative.parts) or path.name == ".DS_Store":
+            continue
+        entries[relative.as_posix()] = path.read_bytes()
 
-    website_files = [
-        "index.html", "verify.html", "_redirects", "netlify.toml",
-        "NETLIFY_DEPLOY.md", "web/index.html", "web/download/index.html",
-    ]
-    for relative in website_files:
-        path = BASE / relative
-        if path.is_file():
-            entries[relative] = path.read_bytes()
+    site_key = os.environ.get("TURNSTILE_SITE_KEY", "").strip()
+    if site_key:
+        if not re.fullmatch(r"[A-Za-z0-9_-]{10,}", site_key):
+            raise SystemExit("TURNSTILE_SITE_KEY has an unexpected format.")
+        html = entries["index.html"].decode("utf-8")
+        if not TURNSTILE_DECL.search(html):
+            raise SystemExit("TURNSTILE_SITE_KEY declaration not found in web/index.html.")
+        entries["index.html"] = TURNSTILE_DECL.sub(
+            lambda _m: "const TURNSTILE_SITE_KEY = " + repr(site_key) + ";", html).encode("utf-8")
+        print("Injected the public Turnstile site key into the ZIP copy of index.html.")
+    else:
+        print("TURNSTILE_SITE_KEY is not set: index.html in the ZIP keeps the placeholder.")
 
     entries.pop("assets/icons/ic_launcher.webp", None)
     entries["assets/icons/ic_launcher.svg"] = WEB_ICON.read_bytes()

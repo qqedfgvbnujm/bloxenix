@@ -1,0 +1,7 @@
+# Bloxenix — all 4 pages from a single Netlify site (publish root = this "web" folder)
+/                /landing.html          200!
+/web             /index.html            200
+/web/*           /index.html            200
+/download        /download/index.html   200
+/download/*      /download/index.html   200
+/verify          /verify.html           200

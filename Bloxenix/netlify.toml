@@ -1,13 +1,9 @@
+# Compatibility config for an existing Netlify site with Base directory = Bloxenix.
+# The whole website now lives in Bloxenix/web — prefer setting Base directory to Bloxenix/web.
 [build]
-  command = "npm run build:website"
-  publish = "."
+  command = "cd web && npm install && npm run build:website"
+  publish = "web"
 
 [functions]
-  directory = "netlify/functions"
-
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    X-Frame-Options = "SAMEORIGIN"
+  directory = "web/netlify/functions"
+  node_bundler = "esbuild"

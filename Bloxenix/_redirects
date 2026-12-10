@@ -1,5 +1,0 @@
-/verify /verify.html 200
-/download /web/download/index.html 200
-/download/* /web/download/index.html 200
-/web /web/index.html 200
-/web/* /web/index.html 200
