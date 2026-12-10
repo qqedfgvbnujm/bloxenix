@@ -303,7 +303,7 @@ class AuthActivity : AppCompatActivity() {
             val password = etLoginPassword.text.toString()
             btnLogIn.isEnabled = false
             requestTurnstileToken(
-                onToken = { token ->
+                onVerified = { token ->
                     SessionManager.logIn(
                         context = this,
                         identifier = username,
@@ -340,7 +340,7 @@ class AuthActivity : AppCompatActivity() {
 
             btnSignUp.isEnabled = false
             requestTurnstileToken(
-                onToken = { token ->
+                onVerified = { token ->
                     SessionManager.signUp(
                         context = this,
                         username = username,
@@ -375,7 +375,7 @@ class AuthActivity : AppCompatActivity() {
         btnGuestLogIn.setOnClickListener {
             btnGuestLogIn.isEnabled = false
             requestTurnstileToken(
-                onToken = { token ->
+                onVerified = { token ->
                     SessionManager.loginAsGuest(
                         context = this,
                         captchaToken = token,
