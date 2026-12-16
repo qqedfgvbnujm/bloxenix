@@ -594,6 +594,46 @@ object SupabaseClient {
         })
     }
 
+    /** Calls a Supabase RPC with arbitrary JSON arguments and returns the raw response body. */
+    fun callJsonRpc(
+        context: Context,
+        functionName: String,
+        arguments: Map<String, Any?>,
+        onSuccess: (String) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        if (!functionName.matches(Regex("[A-Za-z_][A-Za-z0-9_]*"))) {
+            handler.post { onError("Invalid RPC name") }
+            return
+        }
+        val body = gson.toJson(arguments).toRequestBody("application/json".toMediaType())
+        val request = Request.Builder()
+            .url("${getEndpoint(context)}/rest/v1/rpc/$functionName")
+            .addHeader("apikey", getApiKey(context))
+            .addHeader("Content-Type", "application/json")
+            .addHeader("Accept", "application/json")
+            .post(body)
+            .build()
+
+        client.newCall(request).enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                handler.post { onError(e.localizedMessage ?: "Network error") }
+            }
+
+            override fun onResponse(call: Call, response: Response) {
+                val responseBody = response.body?.string().orEmpty()
+                if (response.isSuccessful) {
+                    handler.post { onSuccess(responseBody.trim()) }
+                } else {
+                    val message = try {
+                        gson.fromJson(responseBody, JsonObject::class.java)?.get("message")?.asString
+                    } catch (_: Exception) { null }
+                    handler.post { onError(message ?: "Supabase Error ${response.code}: $responseBody") }
+                }
+            }
+        })
+    }
+
     fun reverseAdminAction(
         context: Context,
         actionId: String,

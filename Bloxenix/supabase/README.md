@@ -83,3 +83,13 @@ In **Authentication → Sign In / Providers**:
 7. Check that a normal user cannot update role, currency, subscription, or progression fields through the REST API.
 
 Do not test deletion with an account containing production data.
+
+## Gifts (202612160001_gifts.sql)
+
+Apply `migrations/202612160001_gifts.sql` to enable sending Bloxys / subscriptions as gifts:
+
+- `bloxenix_find_gift_recipient(p_query)` – checks that an account exists by username, `@username` or UID.
+- `bloxenix_create_gift(p_recipient_id, p_product_id, p_purchase_token)` – called after a confirmed payment; stores a pending gift and sends the recipient a `gift` notification. Purchase tokens are unique (one payment = one gift).
+- `bloxenix_respond_gift(p_gift_id, p_accept)` – accept credits the recipient; decline returns the same Bloxys / subscription time to the sender. The sender gets a `giftResult` notification.
+
+Before production, verify Google Play purchase tokens server-side (Edge Function + Play Developer API) before calling `bloxenix_create_gift`.

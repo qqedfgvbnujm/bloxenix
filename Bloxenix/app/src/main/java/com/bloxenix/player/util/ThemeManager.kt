@@ -389,6 +389,20 @@ object ThemeManager {
         return getColor(context, KEY_ACCENT_COLOR, "#E53935")
     }
 
+    /**
+     * Color opposite to the user's main (accent) color: RGB inversion of the accent.
+     * Recomputed on every call, so it follows the accent chosen in theme settings.
+     */
+    fun getOppositeAccentColor(context: Context): Int = oppositeColor(getCachedAccentColor(context))
+
+    /** RGB inversion of [color] (opaque). */
+    fun oppositeColor(color: Int): Int =
+        Color.rgb(255 - Color.red(color), 255 - Color.green(color), 255 - Color.blue(color))
+
+    /** Readable content color (black/white) for an element painted with [oppositeColor]. */
+    fun contentColorFor(background: Int): Int =
+        if (isColorDark(background)) Color.WHITE else Color.BLACK
+
     fun getBrandIconDrawableRes(context: Context): Int {
         val hex = String.format("#%06X", 0xFFFFFF and getCachedAccentColor(context))
         val light = isLightTheme(context)

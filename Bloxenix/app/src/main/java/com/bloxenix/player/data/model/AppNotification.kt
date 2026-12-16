@@ -8,5 +8,8 @@ data class  AppNotification(
     var body: String = "",
     var createdAt: Long = 0,
     var read: Boolean = false,
-    var relatedSubscriptionAmount: Double = 0.0
+    var relatedSubscriptionAmount: Double = 0.0,
+    // Gift notifications (category = "gift" / "giftResult")
+    var giftId: String = "",
+    var giftStatus: String = ""
 )

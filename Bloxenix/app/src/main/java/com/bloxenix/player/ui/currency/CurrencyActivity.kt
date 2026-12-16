@@ -22,14 +22,22 @@ import com.bloxenix.player.billing.BillingManager
 import com.bloxenix.player.billing.CurrencyOffer
 import com.bloxenix.player.data.session.SessionManager
 import com.bloxenix.player.ui.base.BaseActivity
+import com.bloxenix.player.ui.gift.GiftFlowHost
+import com.bloxenix.player.ui.gift.GiftSquareButton
+import com.bloxenix.player.util.ThemeManager
 
 class CurrencyActivity : BaseActivity() {
+
+    // Accent color is re-read on resume so the gift button follows theme changes.
+    private var accentState = mutableIntStateOf(0)
+    private var giftProductState = mutableStateOf<String?>(null)
 
     private var balanceState = mutableStateOf("0 Bloxys")
     private var offersState = mutableStateOf<List<CurrencyOffer>>(emptyList())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        accentState.intValue = ThemeManager.getCachedAccentColor(this)
 
         SessionManager.checkGuestRestriction(this) {
             setContent {
@@ -38,10 +46,13 @@ class CurrencyActivity : BaseActivity() {
                         balance = balanceState.value,
                         offers = offersState.value,
                         onClose = { finish() },
+                        accentColor = accentState.intValue,
+                        onGiftOffer = { offer -> giftProductState.value = offer.productId },
                         onBuyOffer = { offer ->
                             BillingManager.launchCurrencyPurchase(this, offer)
                         }
                     )
+                    GiftFlowHost(productId = giftProductState.value, onClose = { giftProductState.value = null })
                 }
             }
 
@@ -55,6 +66,11 @@ class CurrencyActivity : BaseActivity() {
             offersState.value = BillingManager.currencyOffers
         }
     }
+
+    override fun onResume() {
+        super.onResume()
+        accentState.intValue = ThemeManager.getCachedAccentColor(this)
+    }
 }
 
 @Composable
@@ -62,6 +78,8 @@ fun CurrencyScreen(
     balance: String,
     offers: List<CurrencyOffer>,
     onClose: () -> Unit,
+    accentColor: Int,
+    onGiftOffer: (CurrencyOffer) -> Unit,
     onBuyOffer: (CurrencyOffer) -> Unit
 ) {
     Box(
@@ -140,15 +158,25 @@ fun CurrencyScreen(
                                 color = colorResource(R.color.text_secondary)
                             )
                             Spacer(modifier = Modifier.height(12.dp))
-                            Button(
-                                onClick = { onBuyOffer(offer) },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.primary,
-                                    contentColor = Color.White
-                                ),
-                                modifier = Modifier.fillMaxWidth()
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("Buy")
+                                Button(
+                                    onClick = { onBuyOffer(offer) },
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = Color.White
+                                    ),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text("Buy")
+                                }
+                                Spacer(modifier = Modifier.width(8.dp))
+                                GiftSquareButton(
+                                    accentColor = accentColor,
+                                    onClick = { onGiftOffer(offer) }
+                                )
                             }
                         }
                     }

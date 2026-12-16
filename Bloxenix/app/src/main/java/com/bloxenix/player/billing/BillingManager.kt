@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Context
 import com.android.billingclient.api.*
 import com.bloxenix.player.data.firebase.FirebaseClient
+import com.bloxenix.player.data.repository.GiftRecipient
+import com.bloxenix.player.data.repository.GiftRepository
 import com.bloxenix.player.data.session.SessionManager
 import com.bloxenix.player.util.Constants
 
@@ -29,12 +31,34 @@ object BillingManager {
 
     private var billingClient: BillingClient? = null
 
+    /** Gift purchase in progress: the paid item goes to [recipient], not to the buyer. */
+    private data class PendingGift(
+        val productId: String,
+        val recipient: GiftRecipient,
+        val onSent: (GiftRecipient) -> Unit,
+        val onError: (String) -> Unit
+    )
+
+    private var pendingGift: PendingGift? = null
+
+    fun offerLabel(productId: String): String =
+        currencyOffers.find { it.productId == productId }?.let { "${it.bloxysAmount} Bloxys" }
+            ?: subscriptionOffers.find { it.productId == productId }?.let { "Subscription (${it.durationLabel})" }
+            ?: productId
+
     fun initialize(context: Context, onReady: () -> Unit) {
         billingClient = BillingClient.newBuilder(context)
             .setListener { billingResult, purchases ->
                 if (billingResult.responseCode == BillingClient.BillingResponseCode.OK && purchases != null) {
                     for (purchase in purchases) {
                         handlePurchase(purchase)
+                    }
+                } else if (billingResult.responseCode == BillingClient.BillingResponseCode.USER_CANCELED) {
+                    pendingGift = null
+                } else {
+                    pendingGift?.let { gift ->
+                        pendingGift = null
+                        gift.onError("Payment failed (${billingResult.debugMessage.ifBlank { billingResult.responseCode.toString() }})")
                     }
                 }
             }
@@ -59,10 +83,35 @@ object BillingManager {
         launchPurchaseFlow(activity, offer.productId, BillingClient.ProductType.SUBS)
     }
 
-    private fun launchPurchaseFlow(activity: Activity, productId: String, productType: String) {
+    /**
+     * Gift flow, step 2: opens the payment window for [productId]. After a confirmed payment the
+     * gift is registered server-side and the recipient gets a notification to accept or decline it.
+     */
+    fun launchGiftPurchase(
+        activity: Activity,
+        productId: String,
+        recipient: GiftRecipient,
+        onSent: (GiftRecipient) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        val productType = if (currencyOffers.any { it.productId == productId }) {
+            BillingClient.ProductType.INAPP
+        } else {
+            BillingClient.ProductType.SUBS
+        }
+        pendingGift = PendingGift(productId, recipient, onSent, onError)
+        launchPurchaseFlow(activity, productId, productType) { simulateDevGiftPaymentPrompt(activity) }
+    }
+
+    private fun launchPurchaseFlow(
+        activity: Activity,
+        productId: String,
+        productType: String,
+        fallback: () -> Unit = { simulateDevPurchasePrompt(activity, productId) }
+    ) {
         val client = billingClient
         if (client == null || !client.isReady) {
-            simulateDevPurchasePrompt(activity, productId)
+            fallback()
             return
         }
 
@@ -91,9 +140,7 @@ object BillingManager {
 
                 client.launchBillingFlow(activity, flowParams)
             } else {
-                activity.runOnUiThread {
-                    simulateDevPurchasePrompt(activity, productId)
-                }
+                activity.runOnUiThread { fallback() }
             }
         }
     }
@@ -130,10 +177,52 @@ object BillingManager {
         ).show()
     }
 
+    private fun simulateDevGiftPaymentPrompt(activity: Activity) {
+        val gift = pendingGift ?: return
+        com.bloxenix.player.ui.custom.AppCustomDialog(
+            context = activity,
+            title = "Pay for gift",
+            message = "Send ${offerLabel(gift.productId)} to @${gift.recipient.username}?\n\n" +
+                "Google Play Billing is not configured for this test build, so this is a test payment.",
+            positiveText = "Pay",
+            negativeText = "Cancel",
+            onPositive = { finishGift("dev-${java.util.UUID.randomUUID()}") },
+            onNegative = { pendingGift = null }
+        ).show()
+    }
+
+    private fun finishGift(purchaseToken: String) {
+        val gift = pendingGift ?: return
+        pendingGift = null
+        GiftRepository.createGift(
+            com.bloxenix.player.BloxenixApp.instance,
+            gift.recipient.id,
+            gift.productId,
+            purchaseToken,
+            onSuccess = { gift.onSent(gift.recipient) },
+            onError = { gift.onError("Payment received, but the gift could not be delivered: $it") }
+        )
+    }
+
     private fun handlePurchase(purchase: Purchase) {
         if (purchase.purchaseState != Purchase.PurchaseState.PURCHASED) return
 
         val client = billingClient ?: return
+
+        val gift = pendingGift
+        if (gift != null && purchase.products.contains(gift.productId)) {
+            if (currencyOffers.any { it.productId == gift.productId }) {
+                // Consumable: consuming also acknowledges and allows buying the pack again.
+                val consumeParams = ConsumeParams.newBuilder().setPurchaseToken(purchase.purchaseToken).build()
+                client.consumeAsync(consumeParams) { _, _ -> finishGift(purchase.purchaseToken) }
+            } else if (!purchase.isAcknowledged) {
+                val ackParams = AcknowledgePurchaseParams.newBuilder().setPurchaseToken(purchase.purchaseToken).build()
+                client.acknowledgePurchase(ackParams) { finishGift(purchase.purchaseToken) }
+            } else {
+                finishGift(purchase.purchaseToken)
+            }
+            return
+        }
         if (!purchase.isAcknowledged) {
             val ackParams = AcknowledgePurchaseParams.newBuilder()
                 .setPurchaseToken(purchase.purchaseToken)

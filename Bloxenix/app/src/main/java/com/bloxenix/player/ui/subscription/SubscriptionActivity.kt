@@ -23,11 +23,18 @@ import com.bloxenix.player.billing.SubscriptionOffer
 import com.bloxenix.player.data.firebase.FirebaseClient
 import com.bloxenix.player.data.session.SessionManager
 import com.bloxenix.player.ui.base.BaseActivity
+import com.bloxenix.player.ui.gift.GiftFlowHost
+import com.bloxenix.player.ui.gift.GiftSquareButton
+import com.bloxenix.player.util.ThemeManager
 import com.bloxenix.player.util.Constants
 import java.text.SimpleDateFormat
 import java.util.*
 
 class SubscriptionActivity : BaseActivity() {
+
+    // Accent color is re-read on resume so the gift button follows theme changes.
+    private var accentState = mutableIntStateOf(0)
+    private var giftProductState = mutableStateOf<String?>(null)
 
     private var statusState = mutableStateOf("Checking subscription...")
     private var autoPayState = mutableStateOf(false)
@@ -35,6 +42,7 @@ class SubscriptionActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        accentState.intValue = ThemeManager.getCachedAccentColor(this)
 
         SessionManager.checkGuestRestriction(this) {
             setContent {
@@ -49,10 +57,13 @@ class SubscriptionActivity : BaseActivity() {
                             val uid = SessionManager.currentUserId() ?: return@SubscriptionScreen
                             FirebaseClient.updateRecord(Constants.COLLECTION_USERS, uid, mapOf("autoPaySubscription" to checked), {}, {})
                         },
+                        accentColor = accentState.intValue,
+                        onGiftOffer = { offer -> giftProductState.value = offer.productId },
                         onBuyOffer = { offer ->
                             BillingManager.launchSubscriptionPurchase(this, offer)
                         }
                     )
+                    GiftFlowHost(productId = giftProductState.value, onClose = { giftProductState.value = null })
                 }
             }
 
@@ -66,6 +77,11 @@ class SubscriptionActivity : BaseActivity() {
                 updateStatus(user?.isSubscribed == true, user?.subscriptionEndDate ?: 0)
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        accentState.intValue = ThemeManager.getCachedAccentColor(this)
     }
 
     private fun updateStatus(isSubscribed: Boolean, endDate: Long) {
@@ -84,6 +100,8 @@ fun SubscriptionScreen(
     autoPay: Boolean,
     offers: List<SubscriptionOffer>,
     onClose: () -> Unit,
+    accentColor: Int,
+    onGiftOffer: (SubscriptionOffer) -> Unit,
     onAutoPayChange: (Boolean) -> Unit,
     onBuyOffer: (SubscriptionOffer) -> Unit
 ) {
@@ -178,14 +196,21 @@ fun SubscriptionScreen(
                                     color = colorResource(R.color.text_secondary)
                                 )
                             }
-                            Button(
-                                onClick = { onBuyOffer(offer) },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.primary,
-                                    contentColor = Color.White
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Button(
+                                    onClick = { onBuyOffer(offer) },
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = Color.White
+                                    )
+                                ) {
+                                    Text("Subscribe")
+                                }
+                                Spacer(modifier = Modifier.width(8.dp))
+                                GiftSquareButton(
+                                    accentColor = accentColor,
+                                    onClick = { onGiftOffer(offer) }
                                 )
-                            ) {
-                                Text("Subscribe")
                             }
                         }
                     }
