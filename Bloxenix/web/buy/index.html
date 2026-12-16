@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="Buy Bloxys and Bloxenix X+ subscriptions.">
+  <title>Bloxenix — Store</title>
+  <link rel="icon" href="/assets/icons/ic_launcher.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#090909;--panel:#151515;--card:#1d1d1d;--line:#303030;--red:#e53935;--muted:#a3a3a3;--white:#fff;--gold:#ffd54a}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#351313 0,transparent 48%),var(--bg);color:var(--white);font:15px/1.55 Inter,system-ui,sans-serif;min-height:100vh}
+    a{color:inherit;text-decoration:none}.wrap{width:min(980px,calc(100% - 32px));margin:auto}
+    header{height:68px;border-bottom:1px solid #ffffff16;display:flex;align-items:center}.brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:850}.brand img{width:32px;height:32px;object-fit:contain}.brand span span{color:var(--red)}
+    .toplink{margin-left:auto;color:#ddd;font-size:13px}.hero{padding:48px 0 24px}.eyebrow{color:#ff7773;text-transform:uppercase;letter-spacing:1.8px;font-size:11px;font-weight:800}.hero h1{font-size:clamp(32px,6vw,52px);letter-spacing:-1.8px;line-height:1.08;margin:12px 0}.hero p{color:#bbb;max-width:660px;margin:0}
+    .notice{margin:18px 0;padding:13px 15px;border:1px solid #654a20;background:#211b10;border-radius:12px;color:#e8d6ad;font-size:13px}
+    .section-title{font-size:17px;font-weight:800;margin:28px 0 12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
+    .product{border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#202020,#141414);padding:19px;display:flex;flex-direction:column;min-height:190px}
+    .product .type{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}.product h2{font-size:23px;margin:8px 0 2px}.product p{color:#aaa;font-size:13px;margin:0 0 14px}.price{font-size:19px;font-weight:800;color:var(--gold);margin-top:auto;padding-bottom:13px}
+    .btn{border:0;border-radius:10px;background:var(--red);color:white;min-height:43px;padding:0 16px;font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.btn:hover{filter:brightness(1.12)}.btn.secondary{background:#292929;border:1px solid #444}
+    .panel{border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:20px;margin-top:18px}.panel h2{margin:0 0 7px;font-size:22px}.muted{color:var(--muted);font-size:13px}
+    label{display:block;font-size:12px;font-weight:700;color:#ccc;margin:14px 0 6px}input{width:100%;height:46px;border:1px solid #454545;border-radius:10px;background:#0e0e0e;color:white;padding:0 13px;font:inherit;outline:none}input:focus{border-color:var(--red)}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row input{flex:1;min-width:170px}.result{margin-top:12px;color:#e7c4c4;font-size:13px;min-height:20px}
+    .hidden{display:none!important}.back{display:inline-block;color:#bbb;font-size:13px;margin:12px 0}.footer{border-top:1px solid #ffffff16;margin-top:48px;padding:20px 0 30px;color:#888;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    @media(max-width:540px){.hero{padding-top:34px}.product{min-height:170px}.footer{display:block}.footer span{display:block;margin:4px 0}}
+  </style>
+</head>
+<body>
+<header><div class="wrap" style="display:flex;align-items:center;width:min(980px,calc(100% - 32px))">
+  <a class="brand" href="/"><img src="/assets/icons/ic_launcher.svg" alt=""><span>Blo<span>x</span>enix</span></a>
+  <a class="toplink" href="/web">Open Bloxenix Web →</a>
+</div></header>
+<main class="wrap">
+  <a class="back" href="/buy" id="backLink">← Store</a>
+  <section class="hero">
+    <div class="eyebrow">Bloxenix store</div>
+    <h1 id="pageTitle">Choose your Bloxys</h1>
+    <p id="pageSubtitle">Top up your balance or upgrade to X+. You can also send an offer as a gift to another Bloxenix account.</p>
+  </section>
+  <div class="notice" role="status"><strong>Online checkout is being prepared.</strong> Prices below match the current in-app offer catalogue. Payment will be enabled after merchant verification and secure server-side payment processing are configured.</div>
+  <section id="catalog">
+    <h2 class="section-title">Bloxys</h2>
+    <div class="grid" id="currencyGrid"></div>
+    <h2 class="section-title">X+ subscription</h2>
+    <div class="grid" id="subscriptionGrid"></div>
+    <div class="panel">
+      <h2>Custom Bloxys amount</h2>
+      <p class="muted">Enter a quantity to prepare a custom order. A custom price is not part of the current in-app catalogue yet.</p>
+      <label for="customAmount">Bloxys amount</label>
+      <input id="customAmount" type="number" min="150" max="100000" step="1" placeholder="For example, 750">
+      <p class="result" id="customPrice">Custom pricing is not configured.</p>
+      <button class="btn secondary" type="button" disabled>Continue — unavailable</button>
+    </div>
+  </section>
+  <section id="detail" class="panel hidden">
+    <div class="eyebrow" id="detailType">Purchase</div>
+    <h2 id="detailName"></h2>
+    <p class="muted" id="detailDescription"></p>
+    <div class="price" id="detailPrice"></div>
+    <div id="giftFields" class="hidden">
+      <label for="recipient">Recipient username or UID</label>
+      <div class="row"><input id="recipient" maxlength="128" autocomplete="off" placeholder="@username or user ID"><button class="btn secondary" id="checkRecipient" type="button" disabled>Check account</button></div>
+      <p class="result" id="recipientResult">Recipient verification will be enabled with the secure account-lookup service.</p>
+    </div>
+    <button class="btn" type="button" disabled style="width:100%;margin-top:14px">Checkout is not enabled yet</button>
+    <p class="muted" style="margin-top:12px">No payment will be taken on this page at this stage.</p>
+  </section>
+</main>
+<footer class="wrap footer"><span>© <span id="year"></span> Bloxenix</span><span>Secure checkout will be provided by the configured payment partner.</span></footer>
+<script>
+  const offers = [
+    {id:'150_bl',kind:'currency',name:'150 Bloxys',description:'Starter pack',price:1.00},
+    {id:'500_bl',kind:'currency',name:'500 Bloxys',description:'Bloxys pack',price:3.00},
+    {id:'1000_bl',kind:'currency',name:'1,000 Bloxys',description:'Bloxys pack',price:5.00},
+    {id:'2500_bl',kind:'currency',name:'2,500 Bloxys',description:'Bloxys pack',price:10.00},
+    {id:'5000_bl',kind:'currency',name:'5,000 Bloxys',description:'Bloxys pack',price:17.50},
+    {id:'10000_bl',kind:'currency',name:'10,000 Bloxys',description:'Best value pack',price:20.00},
+    {id:'1_month',kind:'subscription',name:'X+ — 1 month',description:'One month of X+',price:10.00},
+    {id:'6_months',kind:'subscription',name:'X+ — 6 months',description:'Six months of X+',price:45.00},
+    {id:'1_year',kind:'subscription',name:'X+ — 1 year',description:'Twelve months of X+',price:60.00}
+  ];
+  const money = n => '$' + n.toFixed(2);
+  const path = location.pathname.replace(/\\/+$/, '') || '/buy';
+  const gift = path === '/gift' || path.startsWith('/gift/');
+  const productId = path.split('/').filter(Boolean)[1] || '';
+  const offer = offers.find(x => x.id === productId);
+  document.getElementById('year').textContent = new Date().getFullYear();
+  function card(o){return '<article class="product"><div class="type">'+(o.kind==='currency'?'Bloxys':'X+ subscription')+'</div><h2>'+o.name+'</h2><p>'+o.description+'</p><div class="price">'+money(o.price)+'</div><div class="row"><a class="btn" href="/buy/'+o.id+'">Buy</a><a class="btn secondary" href="/gift/'+o.id+'">Gift</a></div></article>';}
+  document.getElementById('currencyGrid').innerHTML = offers.filter(x=>x.kind==='currency').map(card).join('');
+  document.getElementById('subscriptionGrid').innerHTML = offers.filter(x=>x.kind==='subscription').map(card).join('');
+  if (offer) {
+    document.getElementById('catalog').classList.add('hidden');
+    document.getElementById('detail').classList.remove('hidden');
+    document.getElementById('pageTitle').textContent = gift ? 'Send a gift' : 'Complete your order';
+    document.getElementById('pageSubtitle').textContent = gift ? 'Confirm which Bloxenix account should receive this offer.' : 'Review the selected offer before checkout.';
+    document.getElementById('detailType').textContent = gift ? 'Gift purchase' : 'Selected offer';
+    document.getElementById('detailName').textContent = offer.name;
+    document.getElementById('detailDescription').textContent = offer.description;
+    document.getElementById('detailPrice').textContent = money(offer.price);
+    if (gift) document.getElementById('giftFields').classList.remove('hidden');
+    document.getElementById('backLink').href = '/buy';
+  } else if (productId) {
+    document.getElementById('pageTitle').textContent = 'Offer not found';
+    document.getElementById('pageSubtitle').textContent = 'This offer is not in the current Bloxenix catalogue.';
+    document.getElementById('catalog').classList.add('hidden');
+  } else if (gift) {
+    document.getElementById('pageTitle').textContent = 'Gift store';
+    document.getElementById('pageSubtitle').textContent = 'Choose an offer to send to another Bloxenix account.';
+    document.getElementById('backLink').classList.add('hidden');
+  }
+  const amount = document.getElementById('customAmount');
+  amount.addEventListener('input',()=>{const n=Number(amount.value);document.getElementById('customPrice').textContent=Number.isInteger(n)&&n>=150&&n<=100000?'Quantity selected: '+n.toLocaleString('en-US')+' Bloxys. Price will be shown after custom pricing is configured.':'Enter a whole number from 150 to 100,000.';});
+  document.getElementById('recipient').addEventListener('input',e=>{document.getElementById('checkRecipient').disabled=!e.target.value.trim();});
+  document.getElementById('checkRecipient').addEventListener('click',()=>{document.getElementById('recipientResult').textContent='Account lookup is not active yet. No account data has been checked.';});
+</script>
+</body>
+</html>
