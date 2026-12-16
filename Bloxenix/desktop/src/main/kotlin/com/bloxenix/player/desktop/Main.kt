@@ -690,7 +690,6 @@ fun DesktopMainContent(
                         "Friends" to ("FRIENDS" to DesktopScreen.FRIENDS),
                         "Avatar Shop" to ("SHOP" to DesktopScreen.SHOP),
                         "Bloxenix Studio" to ("STUDIO" to DesktopScreen.STUDIO),
-                        "Currency Shop" to ("CURRENCY" to DesktopScreen.CURRENCY),
                         "Promo Codes" to ("PROMOS" to DesktopScreen.PROMOS),
                         "Daily Streak" to ("STREAK" to DesktopScreen.STREAK),
                         "Lucky Wheel" to ("LUCKY_WHEEL" to DesktopScreen.LUCKY_WHEEL),
