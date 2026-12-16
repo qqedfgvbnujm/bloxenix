@@ -1,4 +1,3 @@
-# Bloxenix — Netlify routes for the website and store
 /                /landing.html          200!
 /web             /index.html            200
 /web/*           /index.html            200
