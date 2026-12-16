@@ -83,7 +83,7 @@
     {id:'1_year',kind:'subscription',name:'X+ — 1 year',description:'Twelve months of X+',price:60.00}
   ];
   const money = n => '$' + n.toFixed(2);
-  const path = location.pathname.replace(/\\/+$/, '') || '/buy';
+  const path = location.pathname.replace(/\/+$/, '') || '/buy';
   const gift = path === '/gift' || path.startsWith('/gift/');
   const productId = path.split('/').filter(Boolean)[1] || '';
   const offer = offers.find(x => x.id === productId);
