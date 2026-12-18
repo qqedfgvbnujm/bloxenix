@@ -141,6 +141,7 @@ private fun BloxenixDesktop() {
                     )
                 } else {
                     SectionPage(page = page, search = search, onSearch = { search = it },
+                        session = authSession!!,
                         onBack = { page = "Home" },
                         onGame = { selectedGame = it; gameRunning = true; page = "Home" })
                 }
@@ -271,7 +272,7 @@ private fun GameTile(game: GameCard, onOpen: (GameCard) -> Unit) {
 }
 
 @Composable
-private fun SectionPage(page: String, search: String, onSearch: (String) -> Unit, onBack: () -> Unit, onGame: (GameCard) -> Unit) {
+private fun SectionPage(page: String, search: String, onSearch: (String) -> Unit, session: DesktopAuthSession, onBack: () -> Unit, onGame: (GameCard) -> Unit) {
     val descriptions = mapOf(
         "Bloxys" to "Currency balance, earning history and available offers.",
         "Subscription" to "Subscription plans, benefits and renewal information.",
@@ -411,21 +412,7 @@ private fun SectionPage(page: String, search: String, onSearch: (String) -> Unit
                         Text("Settings controls will be connected to the shared account preferences during the data-layer port.", color = Muted)
                     }
                 }
-                "Profile" -> {
-                    SectionPanel("Player profile", "Your avatar, nickname, username, level and public profile details.") {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(64.dp).background(Accent, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Default.Person, null, modifier = Modifier.size(36.dp), tint = Color.White)
-                            }
-                            Spacer(Modifier.width(14.dp))
-                            Column {
-                                Text("Bloxenix player", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                                Text("@username · Level —", color = Muted)
-                            }
-                        }
-                    }
-                    EmptyPanel(when (selectedTab) { "Showcase" -> "No showcase items"; "Statistics" -> "Statistics unavailable"; "Inventory" -> "Inventory not loaded"; else -> "Profile data not connected" }, "The profile UI is prepared; account data binding is part of the next integration stage.")
-                }
+                "Profile" -> DesktopProfilePage(session = session, selectedTab = selectedTab)
                 else -> {
                     val copy = when (page) {
                         "Bloxys" -> when (selectedTab) { "Offers" -> "Available currency packages and purchase options."; "Transactions" -> "A history of currency changes and purchases."; else -> "Current Bloxys balance and account currency summary." }
