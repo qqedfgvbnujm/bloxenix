@@ -86,6 +86,8 @@ private fun BloxenixDesktop() {
         confirmation = null
     }
 
+    val showMorePanel = !gameRunning && (page == "Home" || page == "Profile" || menuItems.any { it.title == page })
+
     Row(Modifier.fillMaxSize().background(Bg)) {
         Column(Modifier.weight(1f).fillMaxHeight()) {
             // The desktop home header intentionally retains the mobile top-bar structure.
@@ -138,27 +140,29 @@ private fun BloxenixDesktop() {
             }
         }
 
-        // More's destinations are presented as a persistent right-hand list, not a separate screen.
-        Column(
-            Modifier.width(244.dp).fillMaxHeight().background(Panel)
-                .border(BorderStroke(1.dp, Color(0xFF30333E))).padding(14.dp)
-        ) {
-            Text("WORKSPACE", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(12.dp))
-            NavCard("Home", Icons.Default.Home, page == "Home") { page = "Home"; gameRunning = false }
-            Spacer(Modifier.height(8.dp))
-            Text("SECTIONS", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                items(menuItems) { item ->
-                    NavCard(item.title, item.icon, page == item.title) {
-                        page = item.title
-                        gameRunning = false
+        // The More sidebar is visible only on Home and pages opened from its navigation.
+        if (showMorePanel) {
+            Column(
+                Modifier.width(244.dp).fillMaxHeight().background(Panel)
+                    .border(BorderStroke(1.dp, Color(0xFF30333E))).padding(14.dp)
+            ) {
+                Text("WORKSPACE", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(12.dp))
+                NavCard("Home", Icons.Default.Home, page == "Home") { page = "Home"; gameRunning = false }
+                Spacer(Modifier.height(8.dp))
+                Text("SECTIONS", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    items(menuItems) { item ->
+                        NavCard(item.title, item.icon, page == item.title) {
+                            page = item.title
+                            gameRunning = false
+                        }
                     }
                 }
+                Spacer(Modifier.weight(1f))
+                HorizontalDivider(color = Color(0xFF343744))
+                NavCard("Profile", Icons.Default.AccountCircle, page == "Profile") { page = "Profile"; gameRunning = false }
             }
-            Spacer(Modifier.weight(1f))
-            HorizontalDivider(color = Color(0xFF343744))
-            NavCard("Profile", Icons.Default.AccountCircle, page == "Profile") { page = "Profile"; gameRunning = false }
         }
     }
 
