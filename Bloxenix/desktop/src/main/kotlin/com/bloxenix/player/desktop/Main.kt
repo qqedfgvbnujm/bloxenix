@@ -286,41 +286,194 @@ private fun SectionPage(page: String, search: String, onSearch: (String) -> Unit
         "Settings" to "Account, privacy, appearance and in-game settings.",
         "Profile" to "Player identity, avatar, statistics and profile showcase."
     )
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(34.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Column(Modifier.widthIn(max = 1000.dp).fillMaxWidth()) {
+    val tabs = when (page) {
+        "Bloxys" -> listOf("Overview", "Offers", "Transactions")
+        "Subscription" -> listOf("Plans", "Benefits", "Billing")
+        "Search" -> listOf("Games", "Players", "Groups")
+        "Messages" -> listOf("Inbox", "Unread", "Archived")
+        "Friends" -> listOf("All friends", "Requests", "Find players")
+        "Groups" -> listOf("Discover", "My groups", "Create group")
+        "Notifications" -> listOf("All", "Unread", "Mentions")
+        "Streak" -> listOf("My streak", "Rewards", "History")
+        "Exp" -> listOf("Progress", "Level rewards", "Leaderboard")
+        "Promos" -> listOf("Redeem code", "Active promos", "My rewards")
+        "Lucky Wheel" -> listOf("Wheel 1", "Wheel 2", "Wheel 3", "History")
+        "Giveaways" -> listOf("Active", "My entries", "Ended")
+        "Avatar Shop" -> listOf("Featured", "Characters", "Clothing", "Accessories", "Inventory")
+        "Achievements" -> listOf("All", "Unlocked", "In progress")
+        "Studio" -> listOf("My games", "Create game", "Drafts", "Published")
+        "Plugins" -> listOf("Installed", "Discover", "Create plugin")
+        "BxAI Assistant" -> listOf("New chat", "Conversations", "Tools")
+        "Settings" -> listOf("General", "Privacy", "Appearance", "In-game", "Studio", "Security")
+        "Profile" -> listOf("Overview", "Showcase", "Statistics", "Inventory")
+        else -> listOf("Overview", "Recent activity")
+    }
+    var selectedTab by remember(page) { mutableStateOf(tabs.first()) }
+    var localQuery by remember(page, selectedTab) { mutableStateOf("") }
+    var draft by remember(page, selectedTab) { mutableStateOf("") }
+    val isSearch = page == "Search" || (page == "Friends" && selectedTab == "Find players") ||
+        (page == "Groups" && selectedTab == "Discover") || page == "Avatar Shop" ||
+        page == "Plugins" || page == "Messages"
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 34.dp, vertical = 26.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Column(Modifier.widthIn(max = 1080.dp).fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(page, fontSize = 27.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.weight(1f))
-                TextButton(onClick = onBack) { Text("Home") }
-            }
-            Spacer(Modifier.height(8.dp))
-            Text(descriptions[page] ?: "Bloxenix $page", color = Muted)
-            Spacer(Modifier.height(20.dp))
-            if (page == "Search") {
-                OutlinedTextField(value = search, onValueChange = onSearch, modifier = Modifier.fillMaxWidth(), label = { Text("Search games and players") }, leadingIcon = { Icon(Icons.Default.Search, null) })
-                Spacer(Modifier.height(18.dp))
-                games.filter { it.name.contains(search, true) }.forEach { GameTile(it, onGame) }
-            } else {
-                val actions = when (page) {
-                    "Studio" -> listOf("My games", "Create new game", "Drafts", "Published games")
-                    "Settings" -> listOf("General", "Privacy", "Theme & appearance", "In-game settings", "Studio settings", "Security")
-                    "Friends" -> listOf("All friends", "Requests", "Find players")
-                    "Groups" -> listOf("Discover groups", "My groups", "Create group")
-                    "Messages" -> listOf("Inbox", "Unread", "Archived")
-                    "Avatar Shop" -> listOf("Featured", "Characters", "Clothing", "Accessories", "Inventory")
-                    "Achievements" -> listOf("All achievements", "Unlocked", "Progress")
-                    "Notifications" -> listOf("All", "Unread", "Mentions")
-                    "Plugins" -> listOf("Installed", "Discover", "Create plugin")
-                    else -> listOf("Overview", "Recent activity", "View all")
+                Column(Modifier.weight(1f)) {
+                    Text(page, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+                    Text(descriptions[page] ?: "Bloxenix $page", color = Muted)
                 }
-                actions.forEach { action ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp).background(Card, RoundedCornerShape(12.dp)).clickable { }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(action, modifier = Modifier.weight(1f))
-                        Icon(Icons.Default.ChevronRight, null, tint = Muted)
+                TextButton(onClick = onBack) { Icon(Icons.Default.Home, null); Spacer(Modifier.width(5.dp)); Text("Home") }
+            }
+            Spacer(Modifier.height(20.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                tabs.forEach { tab ->
+                    if (selectedTab == tab) {
+                        Button(onClick = { selectedTab = tab }, contentPadding = PaddingValues(horizontal = 15.dp, vertical = 9.dp)) { Text(tab) }
+                    } else {
+                        OutlinedButton(onClick = { selectedTab = tab }, contentPadding = PaddingValues(horizontal = 15.dp, vertical = 9.dp)) { Text(tab) }
                     }
                 }
             }
+            Spacer(Modifier.height(18.dp))
+            if (isSearch) {
+                OutlinedTextField(
+                    value = if (page == "Search") search else localQuery,
+                    onValueChange = { if (page == "Search") onSearch(it) else localQuery = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(when (page) {
+                        "Search" -> "Search games, players and groups"
+                        "Friends" -> "Find a player"
+                        "Groups" -> "Search public groups"
+                        "Avatar Shop" -> "Search avatar items"
+                        "Plugins" -> "Search plugins"
+                        else -> "Search conversations"
+                    }) },
+                    leadingIcon = { Icon(Icons.Default.Search, null) },
+                    singleLine = true
+                )
+                Spacer(Modifier.height(16.dp))
+            }
+            when (page) {
+                "Search" -> {
+                    val filtered = games.filter { it.name.contains(search, true) || it.creator.contains(search, true) }
+                    if (selectedTab == "Games") {
+                        if (filtered.isEmpty()) EmptyPanel("No matching games", "Try another search phrase.")
+                        else filtered.forEach { GameTile(it, onGame); Spacer(Modifier.height(10.dp)) }
+                    } else EmptyPanel(if (selectedTab == "Players") "No player results" else "No group results", "Search results from your Bloxenix community will appear here.")
+                }
+                "Promos" -> {
+                    SectionPanel("Redeem a promotional code", "Enter a code to check whether it can be applied.") {
+                        OutlinedTextField(draft, { draft = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Promo code") }, singleLine = true)
+                        Button(onClick = { }, enabled = draft.isNotBlank()) { Text("Redeem code") }
+                    }
+                }
+                "BxAI Assistant" -> {
+                    SectionPanel("Bloxenix AI", "Ask about game creation, scripting, or how to use Bloxenix.") {
+                        OutlinedTextField(draft, { draft = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Message BxAI") })
+                        Button(onClick = { draft = "" }, enabled = draft.isNotBlank()) { Icon(Icons.Default.Send, null); Spacer(Modifier.width(6.dp)); Text("Send") }
+                    }
+                    EmptyPanel("Start a conversation", "Your BxAI chat history will appear in this area.")
+                }
+                "Studio" -> {
+                    SectionPanel(when (selectedTab) {
+                        "Create game" -> "Create a new experience"
+                        "Drafts" -> "Your saved drafts"
+                        "Published" -> "Published experiences"
+                        else -> "Your games"
+                    }, "Manage your projects, edit game settings, and open the desktop editor.") {
+                        if (selectedTab == "Create game") OutlinedTextField(draft, { draft = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Game name") })
+                        Button(onClick = { }, enabled = selectedTab != "Create game" || draft.isNotBlank()) {
+                            Text(when (selectedTab) { "Create game" -> "Create project"; "Drafts" -> "Open drafts"; "Published" -> "Manage published"; else -> "Open Studio" })
+                        }
+                    }
+                    EmptyPanel("No project data loaded", "Connect the Studio repository to show your actual projects here.")
+                }
+                "Settings" -> {
+                    val detail = when (selectedTab) {
+                        "Privacy" -> "Profile visibility, messages, blocking and social permissions."
+                        "Appearance" -> "Theme, accent colors, interface density and animations."
+                        "In-game" -> "Audio, graphics, camera and keyboard controls."
+                        "Studio" -> "Editor preferences, autosave and publishing defaults."
+                        "Security" -> "Password, active sessions and account protection."
+                        else -> "Profile details, notifications, language and general preferences."
+                    }
+                    SectionPanel(selectedTab, detail) {
+                        Text("Settings controls will be connected to the shared account preferences during the data-layer port.", color = Muted)
+                    }
+                }
+                "Profile" -> {
+                    SectionPanel("Player profile", "Your avatar, nickname, username, level and public profile details.") {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(64.dp).background(Accent, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
+                                Icon(Icons.Default.Person, null, modifier = Modifier.size(36.dp), tint = Color.White)
+                            }
+                            Spacer(Modifier.width(14.dp))
+                            Column {
+                                Text("Bloxenix player", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                                Text("@username · Level —", color = Muted)
+                            }
+                        }
+                    }
+                    EmptyPanel(when (selectedTab) { "Showcase" -> "No showcase items"; "Statistics" -> "Statistics unavailable"; "Inventory" -> "Inventory not loaded"; else -> "Profile data not connected" }, "The profile UI is prepared; account data binding is part of the next integration stage.")
+                }
+                else -> {
+                    val copy = when (page) {
+                        "Bloxys" -> when (selectedTab) { "Offers" -> "Available currency packages and purchase options."; "Transactions" -> "A history of currency changes and purchases."; else -> "Current Bloxys balance and account currency summary." }
+                        "Subscription" -> when (selectedTab) { "Benefits" -> "Subscriber perks and account benefits."; "Billing" -> "Subscription renewal and payment information."; else -> "Available subscription plans." }
+                        "Messages" -> "Your $selectedTab conversations will be listed here."
+                        "Friends" -> "Your $selectedTab will appear here, including online status and profile shortcuts."
+                        "Groups" -> "Browse groups, view memberships, or create a community."
+                        "Notifications" -> "Your $selectedTab notifications will appear here."
+                        "Streak" -> "Daily activity progress, reward milestones and streak history."
+                        "Exp" -> "Experience progress, level milestones and rewards."
+                        "Lucky Wheel" -> "Wheel availability, spin requirements and prize history."
+                        "Giveaways" -> "Giveaway details, eligibility and entry status."
+                        "Avatar Shop" -> "Browse avatar catalog items and manage owned items."
+                        "Achievements" -> "Achievement descriptions, unlock conditions and progress."
+                        "Plugins" -> "Plugin information, permissions and installation state."
+                        else -> "Your Bloxenix content for $selectedTab."
+                    }
+                    SectionPanel(selectedTab, copy) {
+                        if (page == "Lucky Wheel") Button(onClick = { }) { Icon(Icons.Default.Casino, null); Spacer(Modifier.width(7.dp)); Text("Spin") }
+                        else if (page == "Groups" && selectedTab == "Create group") Button(onClick = { }) { Text("Create group") }
+                        else if (page == "Friends" && selectedTab == "Requests") OutlinedButton(onClick = { }) { Text("Review requests") }
+                        else Text("This section is ready for its corresponding mobile feature and data source.", color = Muted)
+                    }
+                    EmptyPanel("No content loaded", "Live account data and actions will be wired to the existing Bloxenix repositories in the next integration stage.")
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun SectionPanel(title: String, description: String, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().background(Card, RoundedCornerShape(16.dp))
+            .border(1.dp, Color(0xFF343744), RoundedCornerShape(16.dp)).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        content = {
+            Text(title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+            Text(description, color = Muted)
+            content()
+        }
+    )
+}
+
+@Composable
+private fun EmptyPanel(title: String, description: String) {
+    Column(
+        Modifier.fillMaxWidth().padding(top = 14.dp).background(Panel, RoundedCornerShape(14.dp))
+            .border(1.dp, Color(0xFF30333E), RoundedCornerShape(14.dp)).padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Icon(Icons.Default.Inbox, null, tint = Muted, modifier = Modifier.size(30.dp))
+        Spacer(Modifier.height(9.dp))
+        Text(title, fontWeight = FontWeight.SemiBold)
+        Text(description, color = Muted, fontSize = 13.sp)
     }
 }
 
