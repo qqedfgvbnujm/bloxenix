@@ -164,7 +164,7 @@ internal fun DesktopProfilePage(session: DesktopAuthSession, selectedTab: String
 
 @Composable
 private fun ProfileStat(label: String, value: String) {
-    Card(Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = Color(0xFF222530))) {
+    Card(Modifier.width(150.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF222530))) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(label, color = Color(0xFF9BA0AE), fontSize = 12.sp)
             Text(value, fontWeight = FontWeight.Bold, fontSize = 18.sp)
