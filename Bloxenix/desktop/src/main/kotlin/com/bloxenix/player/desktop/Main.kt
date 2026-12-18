@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import java.util.concurrent.CompletableFuture
 
 private val Bg = Color(0xFF101116)
 private val Panel = Color(0xFF1A1C24)
@@ -63,7 +64,12 @@ fun main() = application {
 }
 
 @Composable
-private fun BloxenixDesktop() {\n    var authSession by remember { mutableStateOf<DesktopAuthSession?>(null) }\n    if (authSession == null) {\n        DesktopAuthScreen(onAuthenticated = { authSession = it })\n        return\n    }
+private fun BloxenixDesktop() {
+    var authSession by remember { mutableStateOf<DesktopAuthSession?>(null) }
+    if (authSession == null) {
+        DesktopAuthScreen(onAuthenticated = { authSession = it })
+        return
+    }
     var page by remember { mutableStateOf("Home") }
     var selectedGame by remember { mutableStateOf<GameCard?>(null) }
     var gameRunning by remember { mutableStateOf(false) }
@@ -109,7 +115,8 @@ private fun BloxenixDesktop() {\n    var authSession by remember { mutableStateO
                 Spacer(Modifier.width(10.dp))
                 Text("B  1,250", color = Color.White, modifier = Modifier.clickable { page = "Bloxys" }.padding(10.dp))
                 Spacer(Modifier.width(12.dp))
-                Text(authSession?.email?.take(1)?.uppercase() ?: "G", color = Color.White, modifier = Modifier.background(Accent, RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 8.dp))\n                TextButton(onClick = { val active = authSession; authSession = null; if (active != null) CompletableFuture.runAsync { DesktopAuthClient.signOut(active) } }) { Text("Sign out", color = Muted) }
+                Text(authSession?.email?.take(1)?.uppercase() ?: "G", color = Color.White, modifier = Modifier.background(Accent, RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 8.dp))
+                TextButton(onClick = { val active = authSession; authSession = null; if (active != null) CompletableFuture.runAsync { DesktopAuthClient.signOut(active) } }) { Text("Sign out", color = Muted) }
             }
 
             Box(Modifier.weight(1f).fillMaxWidth()) {

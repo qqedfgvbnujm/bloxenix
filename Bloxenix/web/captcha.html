@@ -12,7 +12,10 @@
     h1{font-size:20px;margin:0 0 8px}
     p{color:#aaa;margin:0 0 22px}
     #turnstile-widget{display:flex;justify-content:center;min-height:65px}
-    #error{color:#ff7773;margin-top:12px;min-height:20px}\n    #manual{display:none;margin-top:18px;text-align:left}\n    #token{width:100%;min-height:88px;padding:10px;border-radius:8px;border:1px solid #555;background:#101010;color:#fff;overflow-wrap:anywhere}\n    #copy-token{margin-top:8px;padding:9px 14px;border:0;border-radius:8px;background:#e44855;color:#fff;font-weight:600;cursor:pointer}
+    #error{color:#ff7773;margin-top:12px;min-height:20px}
+    #manual{display:none;margin-top:18px;text-align:left}
+    #token{width:100%;min-height:88px;padding:10px;border-radius:8px;border:1px solid #555;background:#101010;color:#fff;overflow-wrap:anywhere}
+    #copy-token{margin-top:8px;padding:9px 14px;border:0;border-radius:8px;background:#e44855;color:#fff;font-weight:600;cursor:pointer}
   </style>
   <script>
     function onTurnstileLoaded() {
@@ -27,7 +30,11 @@
         sitekey,
         action: 'app_auth',
         callback: token => {
-          if (window.BloxenixCaptcha) { BloxenixCaptcha.onToken(token); return; }\n          if (new URLSearchParams(location.search).get('manual') === '1') {\n            document.getElementById('manual').style.display = 'block';\n            document.getElementById('token').value = token;\n          }
+          if (window.BloxenixCaptcha) { BloxenixCaptcha.onToken(token); return; }
+          if (new URLSearchParams(location.search).get('manual') === '1') {
+            document.getElementById('manual').style.display = 'block';
+            document.getElementById('token').value = token;
+          }
         },
         'expired-callback': () => {
           const message = 'Verification expired. Please try again.';
