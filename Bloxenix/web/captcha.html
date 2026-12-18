@@ -12,7 +12,7 @@
     h1{font-size:20px;margin:0 0 8px}
     p{color:#aaa;margin:0 0 22px}
     #turnstile-widget{display:flex;justify-content:center;min-height:65px}
-    #error{color:#ff7773;margin-top:12px;min-height:20px}
+    #error{color:#ff7773;margin-top:12px;min-height:20px}\n    #manual{display:none;margin-top:18px;text-align:left}\n    #token{width:100%;min-height:88px;padding:10px;border-radius:8px;border:1px solid #555;background:#101010;color:#fff;overflow-wrap:anywhere}\n    #copy-token{margin-top:8px;padding:9px 14px;border:0;border-radius:8px;background:#e44855;color:#fff;font-weight:600;cursor:pointer}
   </style>
   <script>
     function onTurnstileLoaded() {
@@ -27,7 +27,7 @@
         sitekey,
         action: 'app_auth',
         callback: token => {
-          if (window.BloxenixCaptcha) BloxenixCaptcha.onToken(token);
+          if (window.BloxenixCaptcha) { BloxenixCaptcha.onToken(token); return; }\n          if (new URLSearchParams(location.search).get('manual') === '1') {\n            document.getElementById('manual').style.display = 'block';\n            document.getElementById('token').value = token;\n          }
         },
         'expired-callback': () => {
           const message = 'Verification expired. Please try again.';
@@ -50,6 +50,11 @@
     <p>Complete the Cloudflare check to continue to Bloxenix.</p>
     <div id="turnstile-widget"></div>
     <div id="error" role="status"></div>
+    <section id="manual">
+      <p>Verification complete. Copy this temporary token and paste it into the Bloxenix Desktop app.</p>
+      <textarea id="token" readonly aria-label="Verification token"></textarea>
+      <button id="copy-token" type="button" onclick="document.getElementById('token').select(); navigator.clipboard.writeText(document.getElementById('token').value).then(() => { this.textContent = 'Copied'; }).catch(() => { this.textContent = 'Select and copy the token'; });">Copy token</button>
+    </section>
   </main>
 </body>
 </html>
