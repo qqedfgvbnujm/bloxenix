@@ -31,6 +31,9 @@ jobs:
         uses: android-actions/setup-android@v3
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+      - name: Make Gradle wrapper executable
+        working-directory: Bloxenix
+        run: chmod +x ./gradlew
       - name: Compile Desktop Kotlin
         working-directory: Bloxenix
         run: ./gradlew --no-daemon :desktop:compileKotlin
