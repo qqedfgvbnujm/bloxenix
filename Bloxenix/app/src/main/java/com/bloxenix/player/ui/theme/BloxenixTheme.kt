@@ -48,7 +48,7 @@ fun BloxenixTheme(content: @Composable () -> Unit) {
         darkColorScheme(
             primary = accent,
             onPrimary = if (ThemeManager.isColorLight(accentInt)) Color.Black else Color.White,
-            primaryContainer = BloxenixRedDark,
+            primaryContainer = Color(ThemeManager.darkenColor(accentInt, 0.25f)),
             secondary = BackgroundSecondary,
             onSecondary = TextPrimary,
             background = background,
