@@ -117,12 +117,13 @@ object AppOnboardingHelper {
         val prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         if (!prefs.getBoolean(KEY_ACTIVE, false)) return
         val visited = prefs.getStringSet(KEY_VISITED, emptySet())?.toSet() ?: emptySet()
+        val accentColor = ThemeManager.getCachedAccentColor(activity)
         val rows = items.map { item -> if (item.id in visited) "✓  ${item.title}" else "●  ${item.title}" }.toTypedArray()
         val list = ListView(activity)
         list.adapter = object : ArrayAdapter<String>(activity, android.R.layout.simple_list_item_1, rows) {
             override fun getView(position: Int, convertView: View?, parent: android.view.ViewGroup): View {
                 return (super.getView(position, convertView, parent) as TextView).apply {
-                    setTextColor(if (items[position].id in visited) Color.GRAY else Color.RED)
+                    setTextColor(if (items[position].id in visited) Color.GRAY else accentColor)
                     textSize = 16f
                     setPadding(28, 20, 24, 20)
                 }
