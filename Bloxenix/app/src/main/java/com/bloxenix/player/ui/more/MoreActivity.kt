@@ -80,4 +80,9 @@ class MoreActivity : BaseActivity() {
         super.onResume()
         com.bloxenix.player.util.AppOnboardingHelper.resumeMoreWalkthrough(this)
     }
+
+    override fun onDestroy() {
+        if (isFinishing) com.bloxenix.player.util.AppOnboardingHelper.onMoreClosed(this)
+        super.onDestroy()
+    }
 }
