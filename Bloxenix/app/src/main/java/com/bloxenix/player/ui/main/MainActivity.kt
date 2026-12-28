@@ -90,6 +90,7 @@ class MainActivity : BaseActivity() {
         }
 
         checkAndShowDbConnectionStatus()
+        com.bloxenix.player.util.AppOnboardingHelper.resumeMainWalkthrough(this)
     }
 
     private fun bindViews() {
