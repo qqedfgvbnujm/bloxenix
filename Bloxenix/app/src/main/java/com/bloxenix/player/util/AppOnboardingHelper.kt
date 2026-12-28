@@ -132,8 +132,10 @@ object AppOnboardingHelper {
             .setTitle("$section walkthrough")
             .setView(list)
             .setNegativeButton("Finish walkthrough") { _, _ -> finishWalkthrough(activity) }
-            .setNeutralButton("Close menu", null)
-            .create()
+            .create().apply {
+                setCancelable(false)
+                setCanceledOnTouchOutside(false)
+            }
         list.setOnItemClickListener { _, _, position, _ ->
             val item = items[position]
             val updated = visited.toMutableSet().apply { add(item.id) }
