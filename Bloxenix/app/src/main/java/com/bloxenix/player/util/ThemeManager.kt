@@ -481,7 +481,7 @@ object ThemeManager {
             val mainText = getColor(ctx, KEY_MAIN_TEXT_COLOR, if (lightTheme) "#121212" else "#FFFFFF")
             val secondText = getColor(ctx, KEY_SECOND_TEXT_COLOR, if (lightTheme) "#616161" else "#B0B0B0")
             var cardBg = getColor(ctx, KEY_CARD_BG_COLOR, if (lightTheme) "#FFFFFF" else "#1E1E1E")
-            val primaryAction = getColor(ctx, KEY_PRIMARY_ACTION_COLOR, "#E53935")
+            val primaryAction = getColor(ctx, KEY_PRIMARY_ACTION_COLOR, String.format("#%06X", 0xFFFFFF and accent))
             val errorColor = getColor(ctx, KEY_ERROR_COLOR, "#FF1744")
 
             val isAccentDark = isColorDark(accent)
