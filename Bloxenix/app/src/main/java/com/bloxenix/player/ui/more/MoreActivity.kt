@@ -75,4 +75,9 @@ class MoreActivity : BaseActivity() {
             startActivity(Intent(this, InfoActivity::class.java))
         }
     }
+
+    override fun onResume() {
+        super.onResume()
+        com.bloxenix.player.util.AppOnboardingHelper.resumeMoreWalkthrough(this)
+    }
 }
