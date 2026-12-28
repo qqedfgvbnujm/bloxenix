@@ -106,6 +106,12 @@ object AppOnboardingHelper {
         if (p.getBoolean(KEY_ACTIVE, false) && p.getString(KEY_SECTION, "") == "more") showMenu(activity, moreItems(), "More menu")
     }
 
+    fun onMoreClosed(context: Context) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+            .putString(KEY_SECTION, "main")
+            .apply()
+    }
+
     private fun showMenu(activity: Activity, items: List<TourItem>, section: String) {
         if (activity.isFinishing || activity.isDestroyed) return
         val prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
