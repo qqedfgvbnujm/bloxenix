@@ -271,7 +271,7 @@ class MainActivity : BaseActivity() {
             val badgesContainer = findViewById<android.widget.LinearLayout>(R.id.playerBadgesContainer)
             badgesContainer.removeAllViews()
             if (user.isAdmin) {
-                addBadge(badgesContainer, "ADMIN", R.color.bloxenix_red)
+                addBadge(badgesContainer, "ADMIN", com.bloxenix.player.util.ThemeManager.getCachedAccentColor(this))
             }
             if (user.isModerator) {
                 addBadge(badgesContainer, "MOD", R.color.bloxenix_blue)
