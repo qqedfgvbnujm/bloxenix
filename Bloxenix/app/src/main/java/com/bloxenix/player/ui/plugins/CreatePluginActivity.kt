@@ -59,17 +59,7 @@ class CreatePluginActivity : BaseActivity() {
         ThemeManager.applyToActivity(this)
 
         setContent {
-            // Dark theme compliant MaterialTheme override
-            MaterialTheme(
-                colorScheme = darkColorScheme(
-                    background = Color(0xFF121212),
-                    surface = Color(0xFF1E1E28),
-                    primary = Color(0xFF1E88E5),
-                    onPrimary = Color.White,
-                    onBackground = Color.White,
-                    onSurface = Color.White
-                )
-            ) {
+            com.bloxenix.player.util.BloxenixTheme {
                 CreatePluginScreen(
                     pluginName = pluginNameState.value,
                     pluginCode = pluginCodeState.value,
