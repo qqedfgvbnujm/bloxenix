@@ -21,6 +21,11 @@ class SettingsPagerAdapter(
 
     override fun getItemCount(): Int = tabs.size
 
+    // Keep fragment identity tied to the tab, not its temporary position.
+    override fun getItemId(position: Int): Long = tabs[position].hashCode().toLong()
+
+    override fun containsItem(itemId: Long): Boolean = tabs.any { it.hashCode().toLong() == itemId }
+
     override fun createFragment(position: Int): Fragment {
         return when (tabs[position]) {
             "General" -> GeneralSettingsFragment()
