@@ -7,6 +7,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -14,11 +15,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.animateColor
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -158,14 +164,15 @@ fun StreakScreen(
                     )
 
                     // Synchronized Grids Container
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(sharedScrollState)
-                    ) {
-                        Column(
-                            modifier = Modifier.wrapContentWidth()
+                    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(sharedScrollState)
                         ) {
+                            Column(
+                                modifier = Modifier.wrapContentWidth()
+                            ) {
                             // 1. Subscriber X+ Rewards Grid/Row (Top)
                             Box(
                                 modifier = Modifier
@@ -183,59 +190,22 @@ fun StreakScreen(
                                     }
                                 }
 
-                                // Dimmed Overlay + Subscribe Button if NOT Subscribed
-                                if (!isSubscribed) {
-                                    Box(
-                                        modifier = Modifier
-                                            .matchParentSize()
-                                            .background(Color.Black.copy(alpha = 0.82f))
-                                            .padding(8.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Column(
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.Center
-                                        ) {
-                                            Image(
-                                                painter = painterResource(R.drawable.ic_subscription_x),
-                                                contentDescription = "Subscription",
-                                                modifier = Modifier.size(32.dp)
-                                            )
-
-                                            Spacer(modifier = Modifier.height(6.dp))
-
-                                            Button(
-                                                onClick = {
-                                                    context.startActivity(Intent(context, SubscriptionActivity::class.java))
-                                                },
-                                                colors = ButtonDefaults.buttonColors(
-                                                    containerColor = colorResource(R.color.gold_bloxys),
-                                                    contentColor = Color.Black
-                                                ),
-                                                shape = RoundedCornerShape(20.dp),
-                                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)
-                                            ) {
-                                                Text(
-                                                    text = "Subscribe to claim X+ rewards",
-                                                    fontSize = 12.sp,
-                                                    fontWeight = FontWeight.Bold
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
                             }
 
                             Spacer(modifier = Modifier.height(14.dp))
 
                             // 2. Middle Section: Day Indicators Row
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            StreakProgressLines(
+                                streakCount = streakCount,
+                                dayCount = days.size,
+                                isSubscribed = isSubscribed,
                                 modifier = Modifier.padding(horizontal = 12.dp)
                             ) {
-                                days.forEach { day ->
-                                    val isReached = day <= streakCount
-                                    DayPillLabel(day = day, isReached = isReached, onClick = onDayClick)
+                                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    days.forEach { day ->
+                                        val isReached = day <= streakCount
+                                        DayPillLabel(day = day, isReached = isReached, onClick = onDayClick)
+                                    }
                                 }
                             }
 
@@ -257,11 +227,108 @@ fun StreakScreen(
                                     }
                                 }
                             }
+                            }
+                        }
+
+                        if (!isSubscribed) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(95.dp)
+                                    .align(Alignment.TopCenter)
+                                    .background(Color.Black.copy(alpha = 0.72f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+                                    Image(
+                                        painter = painterResource(R.drawable.ic_subscription_x),
+                                        contentDescription = "Subscription",
+                                        modifier = Modifier.size(28.dp)
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Button(
+                                        onClick = {
+                                            context.startActivity(Intent(context, SubscriptionActivity::class.java))
+                                        },
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = colorResource(R.color.gold_bloxys),
+                                            contentColor = Color.Black
+                                        ),
+                                        shape = RoundedCornerShape(20.dp),
+                                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 5.dp)
+                                    ) {
+                                        Text(
+                                            text = "Subscribe to claim X+ rewards",
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun StreakProgressLines(
+    streakCount: Int,
+    dayCount: Int,
+    isSubscribed: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    val accent = MaterialTheme.colorScheme.primary
+    val pulse = rememberInfiniteTransition(label = "streak-line-pulse")
+    val activeColor by pulse.animateColor(
+        initialValue = accent,
+        targetValue = accent.copy(red = (accent.red + 0.22f).coerceAtMost(1f), green = (accent.green + 0.22f).coerceAtMost(1f), blue = (accent.blue + 0.22f).coerceAtMost(1f)),
+        animationSpec = infiniteRepeatable(
+            animation = keyframes {
+                durationMillis = 5500
+                accent at 0
+                accent at 5000
+                accent.copy(red = (accent.red + 0.22f).coerceAtMost(1f), green = (accent.green + 0.22f).coerceAtMost(1f), blue = (accent.blue + 0.22f).coerceAtMost(1f)) at 5200
+                accent at 5500
+            }
+        ),
+        label = "streak-line-color"
+    )
+    val subdued = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.28f)
+    val topColor = if (isSubscribed) activeColor else subdued
+    val reached = streakCount.coerceIn(0, dayCount)
+    val cell = 90.dp
+    val gap = 12.dp
+    val totalWidth = cell * dayCount + gap * (dayCount - 1)
+    Box(modifier = modifier.width(totalWidth).height(56.dp)) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val centerStart = cell.toPx() / 2f
+            val step = cell.toPx() + gap.toPx()
+            val end = centerStart + (reached.coerceAtLeast(1) - 1) * step
+            val topY = 2.dp.toPx()
+            val upperJoin = 14.dp.toPx()
+            val lowerJoin = 42.dp.toPx()
+            val bottomY = 54.dp.toPx()
+            if (reached > 0) {
+                drawLine(topColor, androidx.compose.ui.geometry.Offset(centerStart, topY), androidx.compose.ui.geometry.Offset(end, topY), 2.dp.toPx(), StrokeCap.Round)
+                drawLine(activeColor, androidx.compose.ui.geometry.Offset(centerStart, bottomY), androidx.compose.ui.geometry.Offset(end, bottomY), 2.dp.toPx(), StrokeCap.Round)
+                for (index in 0 until reached) {
+                    val x = centerStart + index * step
+                    drawLine(topColor, androidx.compose.ui.geometry.Offset(x, topY), androidx.compose.ui.geometry.Offset(x, upperJoin), 2.dp.toPx(), StrokeCap.Round)
+                    drawLine(activeColor, androidx.compose.ui.geometry.Offset(x, lowerJoin), androidx.compose.ui.geometry.Offset(x, bottomY), 2.dp.toPx(), StrokeCap.Round)
+                }
+            }
+        }
+        Box(
+            modifier = Modifier.fillMaxWidth().height(28.dp).align(Alignment.CenterStart),
+            contentAlignment = Alignment.CenterStart
+        ) { content() }
     }
 }
 
