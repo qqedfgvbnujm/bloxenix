@@ -19,7 +19,6 @@ abstract class BaseActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         try {
             ThemeManager.applyToActivity(this)
-            com.bloxenix.player.util.WatermarkManager.attachToActivity(this)
         } catch (_: Throwable) {}
 
         try {
@@ -56,7 +55,6 @@ abstract class BaseActivity : AppCompatActivity() {
         super.onResume()
         try {
             ThemeManager.applyToActivity(this)
-            com.bloxenix.player.util.WatermarkManager.attachToActivity(this)
             handleSystemUI()
             checkConnectionForMenuScreens()
             checkAndApplyPluginUi()
