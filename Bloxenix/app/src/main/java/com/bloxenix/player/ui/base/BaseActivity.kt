@@ -3,6 +3,14 @@ package com.bloxenix.player.ui.base
 import android.content.Context
 import android.os.Bundle
 import android.view.View
+import android.view.Gravity
+import android.widget.ImageButton
+import android.widget.LinearLayout
+import android.widget.FrameLayout
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import androidx.core.view.setPadding
 import androidx.appcompat.app.AppCompatActivity
 import com.bloxenix.player.data.session.SessionManager
 import com.bloxenix.player.util.LocaleManager
@@ -48,6 +56,7 @@ abstract class BaseActivity : AppCompatActivity() {
             ThemeManager.applyToActivity(this)
             handleSystemUI()
             checkAndApplyPluginUi()
+            attachGlobalBottomNavigation()
         } catch (_: Throwable) {}
     }
 
@@ -94,6 +103,79 @@ abstract class BaseActivity : AppCompatActivity() {
         } catch (_: Throwable) {
             false
         }
+    }
+
+    private fun attachGlobalBottomNavigation() {
+        try {
+            val screen = this::class.java.simpleName
+            if (screen == "MainActivity" || screen in setOf("AuthActivity", "GameplayActivity", "GameLoadingActivity", "EditorActivity", "EditorPauseMenuActivity", "NoInternetActivity", "SplashActivity")) return
+
+            val decor = window.decorView as? FrameLayout ?: return
+            if (decor.findViewById<View>(com.bloxenix.player.R.id.global_bottom_nav) != null) return
+
+            val height = (64 * resources.displayMetrics.density).toInt()
+            val content = findViewById<FrameLayout>(android.R.id.content)
+            if (content != null && content.getTag(com.bloxenix.player.R.id.global_bottom_nav) == null) {
+                content.setPadding(content.paddingLeft, content.paddingTop, content.paddingRight, content.paddingBottom + height)
+                content.setTag(com.bloxenix.player.R.id.global_bottom_nav, height)
+            }
+
+            val accent = ThemeManager.getCachedAccentColor(this)
+            val inactive = if (ThemeManager.isLightTheme(this)) Color.DKGRAY else Color.LTGRAY
+            val selected = when (screen) {
+                "ShopActivity" -> "shop"
+                "StudioHomeActivity", "GameSettingsActivity" -> "studio"
+                "MessagesActivity", "ChatActivity" -> "chat"
+                "ProfileActivity" -> "profile"
+                else -> ""
+            }
+
+            val bar = LinearLayout(this).apply {
+                id = com.bloxenix.player.R.id.global_bottom_nav
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+                setBackgroundResource(com.bloxenix.player.R.drawable.bg_top_bar)
+                elevation = 18 * resources.displayMetrics.density
+                contentDescription = "Main navigation"
+            }
+
+            val destinations = listOf(
+                Triple("home", com.bloxenix.player.R.drawable.ic_tab_home, com.bloxenix.player.ui.main.MainActivity::class.java),
+                Triple("shop", com.bloxenix.player.R.drawable.ic_shop, com.bloxenix.player.ui.shop.ShopActivity::class.java),
+                Triple("studio", com.bloxenix.player.R.drawable.ic_tab_studio, com.bloxenix.player.ui.studio.StudioHomeActivity::class.java),
+                Triple("chat", com.bloxenix.player.R.drawable.ic_tab_chat, com.bloxenix.player.ui.messages.MessagesActivity::class.java),
+                Triple("profile", com.bloxenix.player.R.drawable.ic_tab_profile, com.bloxenix.player.ui.profile.ProfileActivity::class.java)
+            )
+
+            destinations.forEach { (key, icon, destination) ->
+                val isSelected = selected == key
+                val button = ImageButton(this).apply {
+                    setImageResource(icon)
+                    imageTintList = ColorStateList.valueOf(if (isSelected) accent else inactive)
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = 16 * resources.displayMetrics.density
+                        setColor(if (isSelected) (accent and 0x00FFFFFF) or 0x18000000 else Color.TRANSPARENT)
+                    }
+                    contentDescription = key.replaceFirstChar { it.uppercase() }
+                    scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
+                    setPadding((14 * resources.displayMetrics.density).toInt())
+                    setOnClickListener {
+                        if (this@BaseActivity::class.java == destination) return@setOnClickListener
+                        val target = android.content.Intent(this@BaseActivity, destination).apply {
+                            addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                        }
+                        startActivity(target)
+                    }
+                }
+                bar.addView(button, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+            }
+
+            decor.addView(
+                bar,
+                FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, height, Gravity.BOTTOM)
+            )
+        } catch (_: Throwable) {}
     }
 
     private fun checkConnectionForMenuScreens() {
