@@ -60,7 +60,7 @@ class UserManagementAdapter(
         }
 
         holder.badgesContainer.removeAllViews()
-        if (user.isAdmin) addBadge(holder, "ADMIN", com.bloxenix.player.util.ThemeManager.getCachedAccentColor(holder.itemView.context))
+        if (user.isAdmin) addBadge(holder, "ADMIN", R.color.bloxenix_red)
         else if (user.isModerator) addBadge(holder, "MOD", R.color.bloxenix_blue)
 
         if (user.isAppSupporter) addBadgeWithIcon(holder, "App supporter", R.drawable.ic_app_supporter, R.color.gold_bloxys)
@@ -132,7 +132,9 @@ class UserManagementAdapter(
     private fun addBadge(holder: UserViewHolder, text: String, colorRes: Int) {
         val tv = TextView(holder.itemView.context)
         tv.text = text
-        tv.setTextColor(holder.itemView.context.getColor(colorRes))
+        val context = holder.itemView.context
+        val badgeColor = if (colorRes == R.color.bloxenix_red) com.bloxenix.player.util.ThemeManager.getCachedAccentColor(context) else context.getColor(colorRes)
+        tv.setTextColor(badgeColor)
         tv.setPadding(0, 0, 12, 0)
         holder.badgesContainer.addView(tv)
     }
