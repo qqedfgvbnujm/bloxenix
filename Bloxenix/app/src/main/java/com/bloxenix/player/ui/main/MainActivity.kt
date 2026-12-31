@@ -271,7 +271,7 @@ class MainActivity : BaseActivity() {
             val badgesContainer = findViewById<android.widget.LinearLayout>(R.id.playerBadgesContainer)
             badgesContainer.removeAllViews()
             if (user.isAdmin) {
-                addBadge(badgesContainer, "ADMIN", com.bloxenix.player.util.ThemeManager.getCachedAccentColor(this))
+                addBadge(badgesContainer, "ADMIN", R.color.bloxenix_red)
             }
             if (user.isModerator) {
                 addBadge(badgesContainer, "MOD", R.color.bloxenix_blue)
@@ -435,7 +435,8 @@ class MainActivity : BaseActivity() {
         val dp2 = (2 * resources.displayMetrics.density).toInt()
         tv.setPadding(dp6, dp2, dp6, dp2)
         tv.background = androidx.appcompat.content.res.AppCompatResources.getDrawable(this, R.drawable.bg_currency_pill)
-        tv.backgroundTintList = android.content.res.ColorStateList.valueOf(getColor(colorRes))
+        val badgeColor = if (colorRes == R.color.bloxenix_red) com.bloxenix.player.util.ThemeManager.getCachedAccentColor(this) else getColor(colorRes)
+        tv.backgroundTintList = android.content.res.ColorStateList.valueOf(badgeColor)
         val params = android.widget.LinearLayout.LayoutParams(
             android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
             android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
