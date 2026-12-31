@@ -291,11 +291,11 @@ private fun StreakProgressLines(
         targetValue = accent.copy(red = (accent.red + 0.22f).coerceAtMost(1f), green = (accent.green + 0.22f).coerceAtMost(1f), blue = (accent.blue + 0.22f).coerceAtMost(1f)),
         animationSpec = infiniteRepeatable(
             animation = keyframes {
-                durationMillis = 5500
+                durationMillis = 5300
                 accent at 0
                 accent at 5000
-                accent.copy(red = (accent.red + 0.22f).coerceAtMost(1f), green = (accent.green + 0.22f).coerceAtMost(1f), blue = (accent.blue + 0.22f).coerceAtMost(1f)) at 5200
-                accent at 5500
+                accent.copy(red = (accent.red + 0.22f).coerceAtMost(1f), green = (accent.green + 0.22f).coerceAtMost(1f), blue = (accent.blue + 0.22f).coerceAtMost(1f)) at 5150
+                accent at 5300
             }
         ),
         label = "streak-line-color"
