@@ -3,4 +3,5 @@
     <item name="etSoundUrl" type="id" />
     <item name="tag_original_drawable" type="id" />
     <item name="global_watermark_view" type="id" />
+    <item name="global_bottom_nav" type="id" />
 </resources>
