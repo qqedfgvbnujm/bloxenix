@@ -47,7 +47,7 @@ class ThemeManagerFragment : Fragment() {
             etMainText?.setText(ThemeManager.getColor(ctx, ThemeManager.KEY_MAIN_TEXT_COLOR, defaultMainText).toHex())
             etSecondText?.setText(ThemeManager.getColor(ctx, ThemeManager.KEY_SECOND_TEXT_COLOR, defaultSecondText).toHex())
             etCardBg?.setText(ThemeManager.getColor(ctx, ThemeManager.KEY_CARD_BG_COLOR, defaultCard).toHex())
-            etPrimary?.setText(ThemeManager.getColor(ctx, ThemeManager.KEY_PRIMARY_ACTION_COLOR, "#E53935").toHex())
+            etPrimary?.setText(ThemeManager.getColor(ctx, ThemeManager.KEY_PRIMARY_ACTION_COLOR, String.format("#%06X", 0xFFFFFF and ThemeManager.getCachedAccentColor(ctx))).toHex())
             etSecondary?.setText(ThemeManager.getColor(ctx, ThemeManager.KEY_SECONDARY_ACTION_COLOR, defaultSecondaryAction).toHex())
             etGlow?.setText(ThemeManager.getColor(ctx, ThemeManager.KEY_ACCENT_GLOW_COLOR, "#FFD700").toHex())
             etDivider?.setText(ThemeManager.getColor(ctx, ThemeManager.KEY_DIVIDER_COLOR, defaultDivider).toHex())
