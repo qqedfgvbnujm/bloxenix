@@ -66,6 +66,7 @@ abstract class BaseActivity : AppCompatActivity() {
             handleSystemUI()
             checkConnectionForMenuScreens()
             checkAndApplyPluginUi()
+            attachGlobalBottomNavigation()
         } catch (_: Throwable) {}
     }
 
@@ -110,7 +111,7 @@ abstract class BaseActivity : AppCompatActivity() {
             if (screen == "MainActivity" || screen in setOf("AuthActivity", "GameplayActivity", "GameLoadingActivity", "EditorActivity", "EditorPauseMenuActivity", "NoInternetActivity", "SplashActivity")) return
 
             val decor = window.decorView as? FrameLayout ?: return
-            if (decor.findViewById<View>(com.bloxenix.player.R.id.global_bottom_nav) != null) return
+            decor.findViewById<View>(com.bloxenix.player.R.id.global_bottom_nav)?.let(decor::removeView)
 
             val height = (64 * resources.displayMetrics.density).toInt()
             val content = findViewById<FrameLayout>(android.R.id.content)
