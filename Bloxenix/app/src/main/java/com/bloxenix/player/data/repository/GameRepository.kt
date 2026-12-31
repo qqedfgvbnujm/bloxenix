@@ -7,6 +7,26 @@ import com.bloxenix.player.util.Constants
 
 object GameRepository {
 
+    private fun normalizeGame(game: Game?, fallbackId: String = ""): Game? {
+        if (game == null) return null
+        return try {
+            game.id = game.id?.takeIf { it.isNotBlank() } ?: fallbackId
+            game.name = game.name?.takeIf { it.isNotBlank() } ?: "Untitled Game"
+            game.description = game.description.orEmpty()
+            game.authorId = game.authorId.orEmpty()
+            game.authorUsername = game.authorUsername.orEmpty()
+            game.iconUrl = game.iconUrl.orEmpty()
+            game.previewUrl = game.previewUrl.orEmpty()
+            game.screenshots = game.screenshots?.filterNotNull().orEmpty()
+            game.version = game.version?.takeIf { it.isNotBlank() } ?: "1.0"
+            game.ageCategory = game.ageCategory?.takeIf { it.isNotBlank() } ?: "Teens (10-18)"
+            game.ratings = game.ratings.orEmpty()
+            game
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     fun getAllGames(onSuccess: (List<Game>) -> Unit, onError: (String) -> Unit) {
         FirebaseClient.getRecordsList(
             collection = Constants.COLLECTION_WORLDS,
@@ -16,7 +36,7 @@ object GameRepository {
             onSuccess = { items ->
                 val games = items.mapNotNull { item ->
                     try {
-                        FirebaseClient.gson.fromJson(item, Game::class.java)
+                        normalizeGame(FirebaseClient.gson.fromJson(item, Game::class.java))
                     } catch (_: Exception) {
                         null
                     }
@@ -106,7 +126,7 @@ object GameRepository {
             id = gameId,
             onSuccess = { json ->
                 try {
-                    val game = FirebaseClient.gson.fromJson(json, Game::class.java)
+                    val game = normalizeGame(FirebaseClient.gson.fromJson(json, Game::class.java), gameId)
                     if (game == null) {
                         onError("Game data is empty or invalid")
                     } else {
