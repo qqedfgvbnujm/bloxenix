@@ -60,7 +60,7 @@ class UserManagementAdapter(
         }
 
         holder.badgesContainer.removeAllViews()
-        if (user.isAdmin) addBadge(holder, "ADMIN", R.color.bloxenix_red)
+        if (user.isAdmin) addBadge(holder, "ADMIN", com.bloxenix.player.util.ThemeManager.getCachedAccentColor(holder.itemView.context))
         else if (user.isModerator) addBadge(holder, "MOD", R.color.bloxenix_blue)
 
         if (user.isAppSupporter) addBadgeWithIcon(holder, "App supporter", R.drawable.ic_app_supporter, R.color.gold_bloxys)
