@@ -781,7 +781,7 @@ fun GameSettingsScreen(
 
                     Button(
                         onClick = { confirmDeleteGame() },
-                        colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.bloxenix_red), contentColor = Color.White),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = Color.White),
                         modifier = Modifier.fillMaxWidth().height(48.dp),
                         shape = RoundedCornerShape(12.dp)
                     ) {
