@@ -267,7 +267,7 @@ fun AiAssistantScreen(
                     Button(
                         onClick = { onSendMessage(inputText) },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = colorResource(R.color.bloxenix_red),
+                            containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = Color.White
                         ),
                         shape = RoundedCornerShape(10.dp),
