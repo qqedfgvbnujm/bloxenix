@@ -105,7 +105,7 @@ fun ExpScreen(
                     text = stringResource(R.string.exp_level_format, level),
                     fontSize = 36.sp,
                     fontWeight = FontWeight.Bold,
-                    color = colorResource(R.color.bloxenix_red)
+                    color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
@@ -119,7 +119,7 @@ fun ExpScreen(
                     modifier = Modifier
                         .width(240.dp)
                         .height(8.dp),
-                    color = colorResource(R.color.bloxenix_red),
+                    color = MaterialTheme.colorScheme.primary,
                     trackColor = colorResource(R.color.background_secondary)
                 )
                 Spacer(modifier = Modifier.height(24.dp))
