@@ -410,7 +410,7 @@ fun CreatePluginScreen(
                     Button(
                         onClick = onCreate,
                         modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.bloxenix_red))
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
                         Text("Publish Plugin")
                     }
