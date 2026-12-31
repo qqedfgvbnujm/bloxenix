@@ -103,7 +103,7 @@ class ProfileActivity : BaseActivity() {
         val badgesContainer = findViewById<android.widget.LinearLayout>(R.id.profileBadgesContainer)
         badgesContainer.removeAllViews()
         if (user.isAdmin) {
-            addBadge(badgesContainer, "ADMIN", com.bloxenix.player.util.ThemeManager.getCachedAccentColor(this))
+            addBadge(badgesContainer, "ADMIN", R.color.bloxenix_red)
         }
         if (user.isModerator) {
             addBadge(badgesContainer, "MOD", R.color.bloxenix_blue)
@@ -140,7 +140,8 @@ class ProfileActivity : BaseActivity() {
         tv.text = text
         tv.setTextColor(Color.WHITE)
         tv.background = androidx.appcompat.content.res.AppCompatResources.getDrawable(this, R.drawable.bg_currency_pill)
-        tv.backgroundTintList = android.content.res.ColorStateList.valueOf(getColor(colorRes))
+        val badgeColor = if (colorRes == R.color.bloxenix_red) com.bloxenix.player.util.ThemeManager.getCachedAccentColor(this) else getColor(colorRes)
+        tv.backgroundTintList = android.content.res.ColorStateList.valueOf(badgeColor)
         tv.textSize = 9f
         tv.setTypeface(null, android.graphics.Typeface.BOLD)
         tv.setPadding(12, 4, 12, 4)
