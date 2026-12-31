@@ -18,7 +18,7 @@ import androidx.compose.runtime.*
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.animateColor
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -286,20 +286,27 @@ private fun StreakProgressLines(
 ) {
     val accent = MaterialTheme.colorScheme.primary
     val pulse = rememberInfiniteTransition(label = "streak-line-pulse")
-    val activeColor by pulse.animateColor(
-        initialValue = accent,
-        targetValue = accent.copy(red = (accent.red + 0.22f).coerceAtMost(1f), green = (accent.green + 0.22f).coerceAtMost(1f), blue = (accent.blue + 0.22f).coerceAtMost(1f)),
+    val lightAccent = Color(
+        red = (accent.red + 0.22f).coerceAtMost(1f),
+        green = (accent.green + 0.22f).coerceAtMost(1f),
+        blue = (accent.blue + 0.22f).coerceAtMost(1f),
+        alpha = accent.alpha
+    )
+    val pulseAmount by pulse.animateFloat(
+        initialValue = 0f,
+        targetValue = 0f,
         animationSpec = infiniteRepeatable(
             animation = keyframes {
                 durationMillis = 5300
-                accent at 0
-                accent at 5000
-                accent.copy(red = (accent.red + 0.22f).coerceAtMost(1f), green = (accent.green + 0.22f).coerceAtMost(1f), blue = (accent.blue + 0.22f).coerceAtMost(1f)) at 5150
-                accent at 5300
+                0f at 0
+                0f at 5000
+                1f at 5150
+                0f at 5300
             }
         ),
-        label = "streak-line-color"
+        label = "streak-line-pulse"
     )
+    val activeColor = androidx.compose.ui.graphics.lerp(accent, lightAccent, pulseAmount)
     val subdued = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.28f)
     val topColor = if (isSubscribed) activeColor else subdued
     val reached = streakCount.coerceIn(0, dayCount)
