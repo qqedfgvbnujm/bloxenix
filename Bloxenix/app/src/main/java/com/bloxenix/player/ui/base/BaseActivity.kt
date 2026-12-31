@@ -10,7 +10,6 @@ import android.widget.FrameLayout
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
-import androidx.core.view.setPadding
 import androidx.appcompat.app.AppCompatActivity
 import com.bloxenix.player.data.session.SessionManager
 import com.bloxenix.player.util.LocaleManager
@@ -159,7 +158,8 @@ abstract class BaseActivity : AppCompatActivity() {
                     }
                     contentDescription = key.replaceFirstChar { it.uppercase() }
                     scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
-                    setPadding((14 * resources.displayMetrics.density).toInt())
+                    val iconPadding = (14 * resources.displayMetrics.density).toInt()
+                    setPadding(iconPadding, iconPadding, iconPadding, iconPadding)
                     setOnClickListener {
                         if (this@BaseActivity::class.java == destination) return@setOnClickListener
                         val target = android.content.Intent(this@BaseActivity, destination).apply {
