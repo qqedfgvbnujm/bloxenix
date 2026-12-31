@@ -478,7 +478,7 @@ class GameplayActivity : BaseActivity() {
         val refresh = {
             if (!isFinishing && !isDestroyed) {
                 list.removeAllViews()
-                addPlayerRow("You", "", "#E53935", true)
+                addPlayerRow("You", "", String.format("#%06X", 0xFFFFFF and com.bloxenix.player.util.ThemeManager.getCachedAccentColor(this)), true)
                 currentRemotePlayers.forEach { remote ->
                     addPlayerRow(remote.nickname, remote.avatarUrl, remote.avatarColorHex, false)
                 }
