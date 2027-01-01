@@ -31,6 +31,14 @@
         android:orientation="horizontal"
         android:padding="4dp">
 
+        <ImageButton
+            android:id="@+id/btnEmojiChat"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="8dp"
+            android:background="@color/background_secondary"
+            android:src="@android:drawable/ic_menu_emoticons" />
+
         <EditText
             android:id="@+id/etChatMessage"
             android:layout_width="0dp"
@@ -50,4 +58,11 @@
             android:background="@color/bloxenix_red"
             android:src="@android:drawable/ic_menu_send" />
     </LinearLayout>
+
+    <GridLayout
+        android:id="@+id/chatEmojiPicker"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:columnCount="6"
+        android:visibility="gone" />
 </LinearLayout>
