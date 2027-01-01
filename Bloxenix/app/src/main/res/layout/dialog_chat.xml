@@ -36,7 +36,7 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:layout_marginEnd="8dp"
-            android:background="@color/background_secondary"
+            android:background="@color/background_primary"
             android:src="@android:drawable/ic_menu_emoticons" />
 
         <EditText
