@@ -4,6 +4,10 @@ import android.app.Dialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.widget.EditText
+import android.widget.GridLayout
+import android.widget.ImageButton
+import android.view.View
+import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.fragment.app.DialogFragment
@@ -27,6 +31,9 @@ class ChatDialog : DialogFragment() {
     private lateinit var adapter: ChatMessageAdapter
     private lateinit var etMessage: EditText
     private lateinit var layoutTabs: LinearLayout
+    private lateinit var emojiPicker: GridLayout
+    private lateinit var btnEmoji: ImageButton
+    private var emojiMode = false
 
     companion object {
         fun newInstance(serverId: String, ownUserId: String, directUserId: String? = null): ChatDialog {
@@ -54,8 +61,11 @@ class ChatDialog : DialogFragment() {
         etMessage = view.findViewById(R.id.etChatMessage)
         layoutTabs = view.findViewById(R.id.chatTabsContainer)
         val btnSend = view.findViewById<android.view.View>(R.id.btnSendChat)
-
+        btnEmoji = view.findViewById(R.id.btnEmojiChat)
+        emojiPicker = view.findViewById(R.id.chatEmojiPicker)
         btnSend.setOnClickListener { sendMessage() }
+        btnEmoji.setOnClickListener { setEmojiMode(!emojiMode) }
+        buildEmojiPicker()
 
         rvMessages.layoutManager = LinearLayoutManager(requireContext()).apply {
             stackFromEnd = true
@@ -126,9 +136,62 @@ class ChatDialog : DialogFragment() {
     private fun privateChatKey(a: String, b: String): String =
         listOf(a, b).sorted().joinToString("_")
 
+    private fun setEmojiMode(enabled: Boolean) {
+        emojiMode = enabled
+        rvMessages.visibility = if (enabled) View.GONE else View.VISIBLE
+        etMessage.visibility = if (enabled) View.GONE else View.VISIBLE
+        emojiPicker.visibility = if (enabled) View.VISIBLE else View.GONE
+        btnEmoji.setImageResource(if (enabled) android.R.drawable.ic_menu_edit else android.R.drawable.ic_menu_emoticons)
+    }
+
+    private fun buildEmojiPicker() {
+        val emojis = listOf("😀", "😂", "🥹", "😍", "😎", "🤔", "😭", "😡", "👍", "👎", "👏", "🙌", "❤️", "🔥", "🎉", "💀", "👋", "🙏", "💯", "🚀", "⭐", "🤝", "💔", "🤣")
+        emojiPicker.removeAllViews()
+        emojis.forEach { emoji ->
+            val button = Button(requireContext()).apply {
+                text = emoji
+                textSize = 25f
+                setPadding(4, 4, 4, 4)
+                minWidth = 0
+                minHeight = 0
+                setOnClickListener { sendEmote(emoji) }
+            }
+            emojiPicker.addView(button, GridLayout.LayoutParams().apply {
+                width = 0
+                height = (52 * resources.displayMetrics.density).toInt()
+                columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                setMargins(2, 2, 2, 2)
+            })
+        }
+    }
+
+    private fun sendEmote(emoji: String) {
+        if (serverId.isEmpty()) {
+            android.widget.Toast.makeText(requireContext(), "Emotes are available in a game server", android.widget.Toast.LENGTH_SHORT).show()
+            return
+        }
+        FirebaseClient.updateRecord("player_emotes", serverId + "_" + ownUserId,
+            mapOf("serverId" to serverId, "userId" to ownUserId, "lastEmote" to emoji, "timestamp" to System.currentTimeMillis()),
+            onSuccess = { setEmojiMode(false) },
+            onError = { error -> android.widget.Toast.makeText(requireContext(), error, android.widget.Toast.LENGTH_LONG).show() })
+    }
+
+    private fun isSingleEmoji(value: String): Boolean {
+        val iterator = android.icu.text.BreakIterator.getCharacterInstance()
+        iterator.setText(value)
+        val firstEnd = iterator.next()
+        return firstEnd == value.length && value.codePoints().anyMatch { cp ->
+            Character.getType(cp) == Character.OTHER_SYMBOL.toInt() || cp in 0x1F000..0x1FAFF || cp in 0x2600..0x27BF
+        }
+    }
     private fun sendMessage() {
         val text = etMessage.text.toString().trim()
         if (text.isEmpty()) return
+
+        if (serverId.isNotEmpty() && isSingleEmoji(text)) {
+            FirebaseClient.updateRecord("player_emotes", serverId + "_" + ownUserId,
+                mapOf("serverId" to serverId, "userId" to ownUserId, "lastEmote" to text, "timestamp" to System.currentTimeMillis()), {}, {})
+        }
 
         com.bloxenix.player.data.session.SessionManager.getCurrentUserProfile { user ->
             val isPriv = activeTabUserId != null
