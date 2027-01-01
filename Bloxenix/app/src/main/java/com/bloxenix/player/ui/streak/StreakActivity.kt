@@ -164,7 +164,7 @@ fun StreakScreen(
                     )
 
                     // Synchronized Grids Container
-                    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                    Box(modifier = Modifier.fillMaxWidth()) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
